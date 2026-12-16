@@ -1,0 +1,210 @@
+[
+  {
+    "PartNumber": "74x00",
+    "isDIP": true,
+    "Description": "Quad 2-input NAND gate",
+    "Description_JP": "4回路2入力NANDゲート",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x01",
+    "isDIP": true,
+    "Description": "Quad 2-input NAND gate, open-collector outputs",
+    "Description_JP": "4回路2入力NANDゲート（オープンコレクタ出力）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x03",
+    "isDIP": true,
+    "Description": "Quad 2-input NAND gate with open-collector outputs",
+    "Description_JP": "4回路2入力NANDゲート（オープンコレクタ出力）",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x08",
+    "isDIP": true,
+    "Description": "Quad 2-input AND gate",
+    "Description_JP": "4回路2入力ANDゲート",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x09",
+    "isDIP": true,
+    "Description": "Quad 2-input AND gate, open-collector outputs",
+    "Description_JP": "4回路2入力ANDゲート（オープンコレクタ出力）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x10",
+    "isDIP": true,
+    "Description": "Triple 3-input NAND gate",
+    "Description_JP": "3回路3入力NANDゲート",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x11",
+    "isDIP": true,
+    "Description": "Triple 3-input AND gate",
+    "Description_JP": "3回路3入力ANDゲート",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x12",
+    "isDIP": true,
+    "Description": "Triple 3-input NAND gate, open-collector outputs",
+    "Description_JP": "3回路3入力NANDゲート（オープンコレクタ出力）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x13",
+    "isDIP": true,
+    "Description": "Dual 4-input NAND gate with Schmitt-trigger inputs",
+    "Description_JP": "2回路4入力NANDゲート（シュミットトリガ入力）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x15",
+    "isDIP": true,
+    "Description": "Triple 3-input AND gate, open-collector outputs",
+    "Description_JP": "3回路3入力ANDゲート（オープンコレクタ出力）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x18",
+    "isDIP": true,
+    "Description": "Dual 4-input NAND gate with Schmitt-trigger inputs",
+    "Description_JP": "2回路4入力NANDゲート（シュミットトリガ入力）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x20",
+    "isDIP": true,
+    "Description": "Dual 4-input NAND gate",
+    "Description_JP": "2回路4入力NANDゲート",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x21",
+    "isDIP": true,
+    "Description": "Dual 4-input AND gate",
+    "Description_JP": "2回路4入力ANDゲート",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x30",
+    "isDIP": true,
+    "Description": "8-input NAND gate",
+    "Description_JP": "8入力NANDゲート",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x50",
+    "isDIP": true,
+    "CompatiblePartNumbers": [
+      "K1x55LR1"
+    ],
+    "Description": "Dual AND-OR-invert gate, two 2-input terms per gate, one gate expandable (e.g., SN7450N)",
+    "Description_JP": "積和反転ゲート2回路（各回路は2入力の積項2組、片方のみ拡張可能、例 SN7450N）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x51",
+    "isDIP": true,
+    "Description": "Dual AND-OR-invert gate (SN74S51N has 2-2 and 2-2 inputs, SN74LS51N has 3-3 and 2-2)",
+    "Description_JP": "積和反転ゲート2回路（SN74S51N は両回路とも2-2入力、SN74LS51N は3-3入力と2-2入力）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x52",
+    "isDIP": true,
+    "Description": "2-3-2-2-input AND-OR gate expandable with SN74H61 (e.g., SN74H52N)",
+    "Description_JP": "2-3-2-2入力の積和ゲート1回路（SN74H61で拡張可能、例 SN74H52N）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x53",
+    "isDIP": true,
+    "CompatiblePartNumbers": [
+      "K1x31LR3"
+    ],
+    "Description": "Expandable AND-OR-invert gate (SN7453N has 2-2-2-2 inputs, SN74H53N has 2-2-3-2)",
+    "Description_JP": "拡張可能な積和反転ゲート1回路（SN7453N は2-2-2-2入力、SN74H53N は2-2-3-2入力）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x55",
+    "isDIP": true,
+    "Description": "AND-OR-invert gate with two 4-input terms (SN74LS55N is fixed, SN74H55N is expandable)",
+    "Description_JP": "積和反転ゲート1回路（4入力の積項2組、SN74LS55N は拡張端子なし、SN74H55N は拡張可能）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x58",
+    "isDIP": true,
+    "Description": "3-3-input AND-OR gate and 2-2-input AND-OR gate",
+    "Description_JP": "3入力×2のAND-ORゲートと2入力×2のAND-ORゲートの組み合わせ",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x59",
+    "Description": "Dual 3-2-input AND-OR-Invert gate",
+    "Description_JP": "2回路3-2入力AND-OR-インバートゲート",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x64",
+    "isDIP": true,
+    "Description": "4-2-3-2-input AND-OR-invert gate with totem-pole output (e.g., SN74S64N)",
+    "Description_JP": "4-2-3-2入力の積和反転ゲート（トーテムポール出力、例 SN74S64N）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x65",
+    "isDIP": true,
+    "Description": "4-2-3-2-input AND-OR-invert gate with open-collector output (e.g., SN74S65N)",
+    "Description_JP": "4-2-3-2入力の積和反転ゲート（オープンコレクタ出力、例 SN74S65N）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x110",
+    "isDIP": true,
+    "Description": "Gated J-K flip-flop with data lockout",
+    "Description_JP": "ゲート入力付きJKフリップフロップ（データロックアウト）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x131",
+    "isDIP": true,
+    "Description": "3-line to 8-line decoder with address register",
+    "Description_JP": "アドレスレジスタ付き3入力8出力デコーダ",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x132",
+    "isDIP": true,
+    "Description": "Quad 2-input NAND gate with Schmitt-trigger inputs",
+    "Description_JP": "4回路2入力NANDゲート（シュミットトリガ入力）",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x133",
+    "isDIP": true,
+    "Description": "13-input NAND gate",
+    "Description_JP": "13入力NANDゲート",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x134",
+    "isDIP": true,
+    "Description": "12-input NAND gate, tri-state outputs",
+    "Description_JP": "12入力NANDゲート（3状態出力）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x1804",
+    "isDIP": true,
+    "Description": "hex 2-input NAND",
+    "Description_JP": "6回路2入力NANDゲート",
+    "Rarity": "ManiacRare(SSR)"
+  }
+]

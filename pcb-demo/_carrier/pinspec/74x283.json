@@ -1,0 +1,92 @@
+{
+  "part": "74x283",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/CD74HC/CD74HC283.PDF",
+    "doc_id": "SCHS176E",
+    "page": 3,
+    "table": "Pin Configuration and Functions（図）",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 93
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "S1",
+      "dir": "output"
+    },
+    "2": {
+      "name": "B1",
+      "dir": "input"
+    },
+    "3": {
+      "name": "A1",
+      "dir": "input"
+    },
+    "4": {
+      "name": "S0",
+      "dir": "output"
+    },
+    "5": {
+      "name": "A0",
+      "dir": "input"
+    },
+    "6": {
+      "name": "B0",
+      "dir": "input"
+    },
+    "7": {
+      "name": "CIN",
+      "dir": "input"
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "COUT",
+      "dir": "output"
+    },
+    "10": {
+      "name": "S3",
+      "dir": "output"
+    },
+    "11": {
+      "name": "B3",
+      "dir": "input"
+    },
+    "12": {
+      "name": "A3",
+      "dir": "input"
+    },
+    "13": {
+      "name": "S2",
+      "dir": "output"
+    },
+    "14": {
+      "name": "A2",
+      "dir": "input"
+    },
+    "15": {
+      "name": "B2",
+      "dir": "input"
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "ビットの番号は 0 始まり（A0/B0 が最下位）。CIN がキャリー入力、COUT がキャリー出力"
+  ]
+}

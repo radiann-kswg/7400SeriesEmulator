@@ -1,0 +1,86 @@
+{
+  "part": "74x1032",
+  "package_pins": 14,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/SN74ALS/SN74ALS1032A,SN74AS1032A.pdf",
+    "doc_id": "D2661（REVISED MAY 1986）",
+    "page": 1,
+    "table": "pin diagram (TOP VIEW, D/J/N) / logic symbol",
+    "checked": "2026-11-22",
+    "method": "PDF を PNG 化して目視（CLAUDE.md の手順）。p.1 のピン配置図と論理記号のピン番号を相互確認。出力形式は p.2 の電気的特性（VOH・IO 規定）からトーテムポールと判断",
+    "confidence": 93
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "1A",
+      "dir": "input"
+    },
+    "2": {
+      "name": "1B",
+      "dir": "input"
+    },
+    "3": {
+      "name": "1Y",
+      "dir": "output"
+    },
+    "4": {
+      "name": "2A",
+      "dir": "input"
+    },
+    "5": {
+      "name": "2B",
+      "dir": "input"
+    },
+    "6": {
+      "name": "2Y",
+      "dir": "output"
+    },
+    "7": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "8": {
+      "name": "3Y",
+      "dir": "output"
+    },
+    "9": {
+      "name": "3A",
+      "dir": "input"
+    },
+    "10": {
+      "name": "3B",
+      "dir": "input"
+    },
+    "11": {
+      "name": "4Y",
+      "dir": "output"
+    },
+    "12": {
+      "name": "4A",
+      "dir": "input"
+    },
+    "13": {
+      "name": "4B",
+      "dir": "input"
+    },
+    "14": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "74x32 と同じピン配置の 2 入力 OR バッファ",
+    "手持ちの実型番 SN74ALS1032AN と同じ TI データシート。スキャン画像のため読み取り信頼度: ピン配置 93%、出力形式 95%",
+    "TI データブックでもピン配置の一致を目視確認（2026-11-23、相互確認）: 1986 ALS/AS Logic Data Book 印刷ページ 2-849 / PDF 888 ページ（datasheets/_download/TI(TexasInstruments)/_databooks/1986_TI_ALS_AS_Logic_Data_Book.pdf。D2661, REVISED MAY 1986。個別 PDF と同じ改訂）"
+  ]
+}

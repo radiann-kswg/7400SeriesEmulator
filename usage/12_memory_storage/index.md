@@ -1,0 +1,121 @@
+# 12_memory_storage
+
+このカテゴリ配下の汎用型番チートシート一覧です。
+
+- [74x170](./74x170/74x170.md) — 16-bit register file (4x4)
+- [74x172](./74x172/74x172.md) — 16-bit multiple-port register file (8x2), tri-state outputs
+- [74x186](./74x186/74x186.md) — 512-bit PROM (64x8) with two active-high chip selects and open-collector outputs (e.g., SN74186N)
+- [74x187](./74x187/74x187.md) — 1024-bit ROM (256x4), open-collector outputs
+- [74x188](./74x188/74x188.md) — 256-bit PROM (32x8), open-collector outputs
+- [74x189](./74x189/74x189.md) — 64-bit random access memory (RAM)
+- [74x200](./74x200/74x200.md) — 256-bit RAM (256x1)
+- [74x201](./74x201/74x201.md) — 256-bit RAM (256x1)
+- [74x202](./74x202/74x202.md) — 256-bit RAM (256x1) with power down
+- [74x206](./74x206/74x206.md) — 256-bit RAM (256x1)
+- [74x207](./74x207/74x207.md) — 1024-bit RAM (256x4)
+- [74x208](./74x208/74x208.md) — 1024-bit RAM (256x4), separate data in/out
+- [74x209](./74x209/74x209.md) — 1024-bit RAM (1024x1)
+- [74x212](./74x212/74x212.md) — 144-bit RAM (16x9)
+- [74x213](./74x213/74x213.md) — 192-bit RAM (16x12)
+- [74x214](./74x214/74x214.md) — 1024-bit RAM (1024x1)
+- [74x215](./74x215/74x215.md) — 1024-bit RAM (1024x1) with power-down
+- [74x216](./74x216/74x216.md) — 256-bit RAM (64x4), common I/O
+- [74x217](./74x217/74x217.md) — 256-bit RAM (64x4)
+- [74x218](./74x218/74x218.md) — 256-bit RAM (32x8)
+- [74x219](./74x219/74x219.md) — 64-bit RAM (16x4), non-inverting outputs
+- [74x222](./74x222/74x222.md) — 64-bit FIFO memory (16x4), sync, I/O ready
+- [74x224](./74x224/74x224.md) — 64-bit FIFO memory (16x4), synchronous
+- [74x225](./74x225/74x225.md) — 80-bit FIFO memory (16x5), asynchronous
+- [74x227](./74x227/74x227.md) — 64-bit FIFO memory (16x4), sync, I/O ready (open-collector)
+- [74x228](./74x228/74x228.md) — 64-bit FIFO memory (16x4), synchronous (open-collector)
+- [74x229](./74x229/74x229.md) — 80-bit FIFO memory (16x5), asynchronous
+- [74x232](./74x232/74x232.md) — 64-bit FIFO memory (16x4), asynchronous
+- [74x233](./74x233/74x233.md) — 80-bit FIFO memory (16x5), asynchronous
+- [74x234](./74x234/74x234.md) — 256-bit asynchronous FIFO (64x4) with output enable
+- [74x235](./74x235/74x235.md) — 320-bit FIFO memory (64x5), asynchronous
+- [74x236](./74x236/74x236.md) — 256-bit asynchronous FIFO (64x4) without an output-enable pin
+- [74x262](./74x262/74x262.md) — 5760-bit ROM (Teletext charset)
+- [74x289](./74x289/74x289.md) — 64-bit RAM (16x4), inverted outputs (open-collector)
+- [74x292](./74x292/74x292.md) — Programmable frequency divider/digital timer
+- [74x294](./74x294/74x294.md) — Programmable frequency divider/digital timer
+- [74x300](./74x300/74x300.md) — 256-bit RAM (256x1), open-collector outputs
+- [74x301](./74x301/74x301.md) — 256-bit RAM (256x1), open-collector outputs
+- [74x302](./74x302/74x302.md) — 256-bit RAM (256x1), open-collector outputs
+- [74x309](./74x309/74x309.md) — 1024-bit RAM (1024x1), open-collector outputs
+- [74x312](./74x312/74x312.md) — 144-bit RAM (16x9), open-collector outputs
+- [74x313](./74x313/74x313.md) — 192-bit RAM (16x12), open-collector outputs
+- [74x314](./74x314/74x314.md) — 1024-bit RAM (1024x1), open-collector outputs
+- [74x315](./74x315/74x315.md) — 1024-bit RAM (1024x1) with power-down mode, open-collector outputs
+- [74x316](./74x316/74x316.md) — 256-bit RAM (64x4), common I/O, open-collector outputs
+- [74x317](./74x317/74x317.md) — 256-bit RAM (64x4), open-collector outputs
+- [74x318](./74x318/74x318.md) — 256-bit RAM (32x8), open-collector outputs
+- [74x319](./74x319/74x319.md) — 64-bit RAM (16x4), open-collector outputs
+- [74x361](./74x361/74x361.md) — bubble memory function timing generator
+- [74x370](./74x370/74x370.md) — 2048-bit ROM (512x4), three-state
+- [74x371](./74x371/74x371.md) — 2048-bit ROM (256x8), three-state
+- [74x387](./74x387/74x387.md) — 1024-bit PROM (256x4), open-collector
+- [74x40105](./74x40105/74x40105.md) — 16-word by 4-bit asynchronous FIFO with three-state data outputs
+- [74x403](./74x403/74x403.md) — 64-bit FIFO memory (16x4)
+- [74x409](./74x409/74x409.md) — Controller/driver for 16k/64k/256k DRAM
+- [74x410](./74x410/74x410.md) — 64-bit RAM (16x4) with output register
+- [74x411](./74x411/74x411.md) — FIFO RAM controller
+- [74x413](./74x413/74x413.md) — 256-bit FIFO memory (64x4)
+- [74x420](./74x420/74x420.md) — 32-bit check/syndrome bit generator
+- [74x429](./74x429/74x429.md) — FIFO RAM controller
+- [74x433](./74x433/74x433.md) — 256-bit FIFO memory (64x4)
+- [74x436](./74x436/74x436.md) — MOS memory interface line/memory driver (damping resistor)
+- [74x437](./74x437/74x437.md) — MOS memory interface line/memory driver
+- [74x470](./74x470/74x470.md) — 2048-bit PROM (256x8), open-collector
+- [74x471](./74x471/74x471.md) — 2048-bit PROM (256x8), three-state
+- [74x472](./74x472/74x472.md) — 4096-bit PROM (512x8), three-state
+- [74x473](./74x473/74x473.md) — 4096-bit PROM (512x8), open-collector
+- [74x474](./74x474/74x474.md) — 4096-bit PROM (512x8), three-state
+- [74x475](./74x475/74x475.md) — 4096-bit PROM (512x8), open-collector
+- [74x476](./74x476/74x476.md) — 4096-bit PROM (1024x4), three-state
+- [74x477](./74x477/74x477.md) — 4096-bit PROM (1024x4), open-collector
+- [74x478](./74x478/74x478.md) — 8192-bit PROM (1024x8), three-state
+- [74x479](./74x479/74x479.md) — 8192-bit PROM (1024x8), open-collector
+- [74x525](./74x525/74x525.md) — 16-bit programmable counter
+- [74x526](./74x526/74x526.md) — Fuse programmable identity comparator, 16-bit
+- [74x527](./74x527/74x527.md) — Fuse programmable identity comparator, 8-bit + 4-bit conventional
+- [74x528](./74x528/74x528.md) — Fuse programmable identity comparator, 12-bit
+- [74x570](./74x570/74x570.md) — 2048-bit PROM (512x4), open-collector
+- [74x571](./74x571/74x571.md) — 2048-bit PROM (512x4), three-state
+- [74x572](./74x572/74x572.md) — 4096-bit PROM (1024x4), open-collector
+- [74x600](./74x600/74x600.md) — Dynamic memory refresh controller, transparent/burst modes, for 4K/16K DRAM
+- [74x601](./74x601/74x601.md) — Dynamic memory refresh controller, transparent/burst modes, for 64K DRAM
+- [74x602](./74x602/74x602.md) — Dynamic memory refresh controller, cycle steal/burst, for 4K/16K DRAM
+- [74x603](./74x603/74x603.md) — Dynamic memory refresh controller, cycle steal/burst, for 64K DRAM
+- [74x608](./74x608/74x608.md) — Memory cycle controller
+- [74x612](./74x612/74x612.md) — Memory mapper, three-state
+- [74x613](./74x613/74x613.md) — Memory mapper, open-collector
+- [74x670](./74x670/74x670.md) — 4 x 4 register file
+- [74x700](./74x700/74x700.md) — Inverting octal DRAM driver, complementary enables, three-state outputs
+- [74x708](./74x708/74x708.md) — 576-bit FIFO memory (64×9)
+- [74x715](./74x715/74x715.md) — Programmable video sync generator
+- [74x716](./74x716/74x716.md) — Programmable decade counter
+- [74x718](./74x718/74x718.md) — Programmable binary counter
+- [74x723](./74x723/74x723.md) — Quad 3-to-1 multiplexer with selectable polarity and three-state outputs (e.g., Signetics N74F723N)
+- [74x725](./74x725/74x725.md) — Quad non-inverting 4-to-1 multiplexer with common select inputs (e.g., Signetics N74F725N)
+- [74x730](./74x730/74x730.md) — Inverting octal DRAM driver, two active-low enables, three-state outputs
+- [74x731](./74x731/74x731.md) — Non-inverting octal DRAM driver, complementary enables, three-state outputs
+- [74x734](./74x734/74x734.md) — Non-inverting octal DRAM driver, two active-low enables, three-state outputs
+- [74x764](./74x764/74x764.md) — Dual-port DRAM controller with an 18-bit address input latch
+- [74x81](./74x81/74x81.md) — 16-bit RAM
+- [74x839](./74x839/74x839.md) — field-programmable logic array 14x32x6
+- [74x84](./74x84/74x84.md) — 16-bit RAM
+- [74x840](./74x840/74x840.md) — field-programmable logic array 14x32x6, open-collector outputs
+- [74x870](./74x870/74x870.md) — dual 16x4 register files
+- [74x871](./74x871/74x871.md) — dual 16x4 register files
+- [74x88](./74x88/74x88.md) — 256-bit ROM (32x8), open-collector outputs
+- [74x89](./74x89/74x89.md) — 64-bit RAM (16x4), inverted data outputs, open-collector
+- [74x895](./74x895/74x895.md) — 8-bit memory address generator
+- [74x910](./74x910/74x910.md) — 256-bit RAM (64x4)
+- [74x920](./74x920/74x920.md) — 1024-bit RAM (256x4), separate data inputs and outputs
+- [74x921](./74x921/74x921.md) — 1024-bit RAM (256x4)
+- [74x968](./74x968/74x968.md) — controller/driver for 16k/64k/256k/1M dRAM
+- [74x989](./74x989/74x989.md) — 64-bit RAM (16x4), inverting output
+
+---
+
+生成日時: 2026-12-12

@@ -1,0 +1,104 @@
+{
+  "part": "74x161",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/SN74HC/SN74HC161.PDF",
+    "doc_id": "SCLS297D",
+    "page": 1,
+    "table": "SN74HC161 ... D, N, NS, OR PW PACKAGE（TOP VIEW）",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 95
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "~{CLR}",
+      "dir": "input",
+      "attr": [
+        "active_low",
+        "clear"
+      ]
+    },
+    "2": {
+      "name": "CLK",
+      "dir": "input",
+      "attr": [
+        "clock"
+      ]
+    },
+    "3": {
+      "name": "A",
+      "dir": "input"
+    },
+    "4": {
+      "name": "B",
+      "dir": "input"
+    },
+    "5": {
+      "name": "C",
+      "dir": "input"
+    },
+    "6": {
+      "name": "D",
+      "dir": "input"
+    },
+    "7": {
+      "name": "ENP",
+      "dir": "input"
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "~{LOAD}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "10": {
+      "name": "ENT",
+      "dir": "input"
+    },
+    "11": {
+      "name": "QD",
+      "dir": "output"
+    },
+    "12": {
+      "name": "QC",
+      "dir": "output"
+    },
+    "13": {
+      "name": "QB",
+      "dir": "output"
+    },
+    "14": {
+      "name": "QA",
+      "dir": "output"
+    },
+    "15": {
+      "name": "RCO",
+      "dir": "output"
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "CLK は立ち上がりエッジ動作。接点 2 に来るため、どの接点にも置けるクロックセル（D37）が前提",
+    "~{CLR} は非同期クリア、~{LOAD} は同期ロード（CLK の立ち上がりで A〜D を取り込む）",
+    "QA が最下位。RCO は ENT=H で計数値が 15 のとき H"
+  ]
+}

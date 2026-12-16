@@ -1,0 +1,122 @@
+{
+  "part": "74x74",
+  "package_pins": 14,
+  "source": {
+    "file": "datasheets/_download/XBLW/SN74HC74N.pdf",
+    "doc_id": "XBLW SN74HC74 (XBLW Version 2.0)",
+    "page": 4,
+    "table": "Pin Configurations / Pin Description",
+    "checked": "2026-11-27",
+    "method": "PDF（画像 PDF、文字層なし）を PNG 化して目視。ピン配置図と Pin Description の表を相互確認",
+    "confidence": 95,
+    "manufacturer": "XBLW",
+    "device": "SN74HC74N",
+    "package": "DIP-14",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/e0bfda0b7e524b411623fd5c0eb5bd99.pdf?productCode=C18723532",
+    "review_pages": "4, 6",
+    "review_date": "2026-12-15"
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "~{1CLR}",
+      "dir": "input",
+      "attr": [
+        "active_low",
+        "clear"
+      ]
+    },
+    "2": {
+      "name": "1D",
+      "dir": "input"
+    },
+    "3": {
+      "name": "1CLK",
+      "dir": "input",
+      "attr": [
+        "clock"
+      ]
+    },
+    "4": {
+      "name": "~{1PRE}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "5": {
+      "name": "1Q",
+      "dir": "output"
+    },
+    "6": {
+      "name": "~{1Q}",
+      "dir": "output",
+      "attr": [
+        "complement"
+      ]
+    },
+    "7": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "8": {
+      "name": "~{2Q}",
+      "dir": "output",
+      "attr": [
+        "complement"
+      ]
+    },
+    "9": {
+      "name": "2Q",
+      "dir": "output"
+    },
+    "10": {
+      "name": "~{2PRE}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "11": {
+      "name": "2CLK",
+      "dir": "input",
+      "attr": [
+        "clock"
+      ]
+    },
+    "12": {
+      "name": "2D",
+      "dir": "input"
+    },
+    "13": {
+      "name": "~{2CLR}",
+      "dir": "input",
+      "attr": [
+        "active_low",
+        "clear"
+      ]
+    },
+    "14": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "CLK は正エッジトリガ。クロックセル（D17）を2系統使う",
+    "CLR/PRE は負論理。両方 L は禁止状態（Q と反転出力がともに H）",
+    "2026-11-27: 所蔵の SN74HC74N は XBLW 製。XBLW の資料でピン数・VCC/GND の位置・各ピンの方向を照合し、以前の TI の資料 datasheets/_download/TI(TexasInstruments)/SN74HC/SN74HC74.PDF（SCLS094F p.3、2026-09-25） による記録と一致した。名前は XBLW では 1RD / 1SD / 1CP（TI の 1CLR / 1PRE / 1CLK にあたる）",
+    "p.4 の相補出力 6・8 は D18 の complement。正相・逆相とも白 LED で H 点灯。"
+  ],
+  "silk_desc": "Dual D flip-flop",
+  "silk_desc_jp": "D フリップフロップ × 2",
+  "silk_reset": "Init: PRE H, CLR L"
+}

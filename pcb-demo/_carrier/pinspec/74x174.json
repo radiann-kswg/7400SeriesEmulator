@@ -1,0 +1,99 @@
+{
+  "part": "74x174",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/SN74HC/SN74HC174.PDF",
+    "doc_id": "SCLS119E",
+    "page": 3,
+    "table": "Pin assignment (top view)",
+    "checked": "2026-12-15",
+    "method": "PDF の端子図を画像で目視し、電源・入出力と負荷の条件を照合",
+    "confidence": 94,
+    "revision": "2022-02",
+    "manufacturer": "Texas Instruments",
+    "device": "SN74HC174N",
+    "package": "DIP-16",
+    "url": "https://www.ti.com/lit/ds/symlink/sn74hc174.pdf",
+    "review_pages": "3, 5, 8",
+    "review_date": "2026-12-15"
+  },
+  "pins": {
+    "1": {
+      "name": "~{CLR}",
+      "dir": "input",
+      "attr": [
+        "active_low",
+        "clear"
+      ]
+    },
+    "2": {
+      "name": "1Q",
+      "dir": "output"
+    },
+    "3": {
+      "name": "1D",
+      "dir": "input"
+    },
+    "4": {
+      "name": "2D",
+      "dir": "input"
+    },
+    "5": {
+      "name": "2Q",
+      "dir": "output"
+    },
+    "6": {
+      "name": "3D",
+      "dir": "input"
+    },
+    "7": {
+      "name": "3Q",
+      "dir": "output"
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "CLK",
+      "dir": "input",
+      "attr": [
+        "clock"
+      ]
+    },
+    "10": {
+      "name": "4Q",
+      "dir": "output"
+    },
+    "11": {
+      "name": "4D",
+      "dir": "input"
+    },
+    "12": {
+      "name": "5Q",
+      "dir": "output"
+    },
+    "13": {
+      "name": "5D",
+      "dir": "input"
+    },
+    "14": {
+      "name": "6D",
+      "dir": "input"
+    },
+    "15": {
+      "name": "6Q",
+      "dir": "output"
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "TI N パッケージに限定。別メーカーの同名品は使用前に再照合する。"
+  ],
+  "silk_desc": "Hex D flip-flop",
+  "silk_desc_jp": "D フリップフロップ × 6",
+  "silk_reset": "Init: CLR L"
+}

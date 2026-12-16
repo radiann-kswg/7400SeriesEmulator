@@ -1,0 +1,44 @@
+.[pP]rivate/
+.[tT]emp/
+.[dD]ocuments/
+
+# Local datasheets (PDFs will be gitignored for public release)
+datasheets/_download/
+datasheets/_download/**
+datasheets/**/*.pdf
+datasheets/**/*.PDF
+
+# Datasheet render cache (PNG images for factcheck interactive session)
+datasheets/.cache/
+
+# Personal collection data (purchase history / plans / wishlist).
+# Kept on disk so scripts keep working, but never tracked.
+getstarting/
+/tools/ledger/node_modules/
+
+# KiCad generated artifacts (gerber / backups / local project state)
+pcb-demo/**/gerber/
+pcb-demo/**/*-backups/
+pcb-demo/**/*.kicad_prl
+*.lck
+~*.lck
+
+# VS Code Local History extension
+.history/
+
+*_temp.json
+.DS_Store
+
+# Python cache
+**/__pycache__/
+*.pyc
+
+# Python virtual environment
+.venv/
+
+# Archive or old folder
+/[._]archive/
+/[._]old/
+
+# 図の書体のうち、単独のリポジトリが無いもの（手で置く。取得先は docs/design/images/README.md）
+third_party/fonts/*.ttf

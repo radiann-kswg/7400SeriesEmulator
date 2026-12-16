@@ -1,0 +1,30 @@
+[
+  {
+    "PartNumber": "74x182",
+    "isDIP": true,
+    "Description": "Lookahead carry generator",
+    "Description_JP": "ルック・アヘッド・キャリー・ジェネレータ",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x264",
+    "isDIP": true,
+    "Description": "Look-ahead carry generator",
+    "Description_JP": "ルックアヘッドキャリー・ジェネレータ",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x282",
+    "isDIP": true,
+    "Description": "Look-ahead carry generator, selectable carry inputs",
+    "Description_JP": "ルックアヘッドキャリー・ジェネレータ（選択キャリー入力）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x882",
+    "isDIP": true,
+    "Description": "32-bit lookahead carry generator",
+    "Description_JP": "32ビット 先行キャリ生成器",
+    "Rarity": "VeryNerd(UR)"
+  }
+]

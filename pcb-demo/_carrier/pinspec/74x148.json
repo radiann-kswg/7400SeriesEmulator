@@ -1,0 +1,135 @@
+{
+  "part": "74x148",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/SN74HC/SN74HC148.PDF",
+    "doc_id": "SCLS109H",
+    "page": 3,
+    "table": "Pin Configuration and Functions（図）、p.9 Table 8-1 Function Table",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 93
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "~{4}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "2": {
+      "name": "~{5}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "3": {
+      "name": "~{6}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "4": {
+      "name": "~{7}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "5": {
+      "name": "~{EI}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "6": {
+      "name": "~{A2}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "7": {
+      "name": "~{A1}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "~{A0}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "10": {
+      "name": "~{0}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "11": {
+      "name": "~{1}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "12": {
+      "name": "~{2}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "13": {
+      "name": "~{3}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "14": {
+      "name": "~{GS}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "15": {
+      "name": "~{EO}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "SCLS109H p.3 にはピン機能表が無く、ピン配置図（上線なしの名前）と p.9 の機能表から方向と極性を読んだ。入力 0〜7・EI と出力 A2〜A0・GS・EO はすべて負論理（機能表: EI=L で有効、入力 L が要求、出力は L がアクティブ）",
+    "GS は入力のどれかが L のとき L、EO は EI=L で入力が全部 H のとき L"
+  ]
+}

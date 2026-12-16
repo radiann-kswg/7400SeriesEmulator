@@ -1,0 +1,121 @@
+{
+  "part": "74x354",
+  "package_pins": 20,
+  "source": {
+    "manufacturer": "Texas Instruments",
+    "exact_part": "CD74HC354E",
+    "package": "20-pin PDIP (N)",
+    "url": "https://www.ti.com/lit/ds/symlink/cd74hc354.pdf",
+    "doc_id": "SCHS277D",
+    "revision": "May 2003",
+    "pages": [
+      1,
+      2
+    ],
+    "checked": "2026-12-10",
+    "confidence": 95,
+    "file": "datasheets/_download/TI(TexasInstruments)/CD74HC/CD74HC354.PDF",
+    "page": 1,
+    "table": "Pinout (PDIP top view), Functional Diagram (p. 2)",
+    "method": "PDF p.1–2 を PNG 化し、PDIP の端子図と機能ブロック図を目視照合。"
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "D7",
+      "dir": "input"
+    },
+    "2": {
+      "name": "D6",
+      "dir": "input"
+    },
+    "3": {
+      "name": "D5",
+      "dir": "input"
+    },
+    "4": {
+      "name": "D4",
+      "dir": "input"
+    },
+    "5": {
+      "name": "D3",
+      "dir": "input"
+    },
+    "6": {
+      "name": "D2",
+      "dir": "input"
+    },
+    "7": {
+      "name": "D1",
+      "dir": "input"
+    },
+    "8": {
+      "name": "D0",
+      "dir": "input"
+    },
+    "9": {
+      "name": "~{E}",
+      "dir": "input"
+    },
+    "10": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "11": {
+      "name": "~{LE}",
+      "dir": "input"
+    },
+    "12": {
+      "name": "S2",
+      "dir": "input"
+    },
+    "13": {
+      "name": "S1",
+      "dir": "input"
+    },
+    "14": {
+      "name": "S0",
+      "dir": "input"
+    },
+    "15": {
+      "name": "~{OE1}",
+      "dir": "input"
+    },
+    "16": {
+      "name": "~{OE2}",
+      "dir": "input"
+    },
+    "17": {
+      "name": "OE3",
+      "dir": "input"
+    },
+    "18": {
+      "name": "~{Y}",
+      "dir": "tri_state",
+      "attr": [
+        "complement"
+      ]
+    },
+    "19": {
+      "name": "Y",
+      "dir": "tri_state"
+    },
+    "20": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "確認対象は TI CD74HC354E（PDIP-20）。",
+    "LE と E は透明ラッチの制御入力として扱う。18番は19番の補出力で、D18 に従って両出力とも白 LED で表示する。"
+  ]
+}

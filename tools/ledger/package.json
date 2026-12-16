@@ -1,0 +1,13 @@
+{
+  "name": "ic-collection-ledger",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ledger.test.js",
+    "check": "node ledger.js",
+    "update": "node ledger.js --apply"
+  },
+  "dependencies": {
+    "@radiann-kswg/trit-logic": "git+https://github.com/radiann-kswg/trit-logic.git#v0.5.0"
+  }
+}

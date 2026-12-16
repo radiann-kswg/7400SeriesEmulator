@@ -1,0 +1,123 @@
+{
+  "part": "74x42",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TOSHIBA/TC74HC42AP.PDF",
+    "doc_id": "TC74HC42AP/AF/AFN（2014-03-01）",
+    "page": 1,
+    "table": "PIN ASSIGNMENT（p.1）/ TRUTH TABLE（p.2）",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 95
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "~{Y0}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "2": {
+      "name": "~{Y1}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "3": {
+      "name": "~{Y2}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "4": {
+      "name": "~{Y3}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "5": {
+      "name": "~{Y4}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "6": {
+      "name": "~{Y5}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "7": {
+      "name": "~{Y6}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "~{Y7}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "10": {
+      "name": "~{Y8}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "11": {
+      "name": "~{Y9}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "12": {
+      "name": "D",
+      "dir": "input"
+    },
+    "13": {
+      "name": "C",
+      "dir": "input"
+    },
+    "14": {
+      "name": "B",
+      "dir": "input"
+    },
+    "15": {
+      "name": "A",
+      "dir": "input"
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "出力は負論理（BCD 入力で選ばれた 1 本だけ L。D18 により赤 LED、点灯 = 選ばれた出力）",
+    "A が下位、D が上位。入力が 10〜15 のときは全出力 H（真理値表 p.2）"
+  ]
+}

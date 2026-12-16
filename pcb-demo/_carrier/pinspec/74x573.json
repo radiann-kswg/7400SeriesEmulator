@@ -1,0 +1,114 @@
+{
+  "part": "74x573",
+  "package_pins": 20,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/SN74HC/SN74HC573N.PDF",
+    "doc_id": "SCLS147E",
+    "page": 1,
+    "table": "SN74HC573A ... N PACKAGE（TOP VIEW）",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 95
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "~{OE}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "2": {
+      "name": "1D",
+      "dir": "input"
+    },
+    "3": {
+      "name": "2D",
+      "dir": "input"
+    },
+    "4": {
+      "name": "3D",
+      "dir": "input"
+    },
+    "5": {
+      "name": "4D",
+      "dir": "input"
+    },
+    "6": {
+      "name": "5D",
+      "dir": "input"
+    },
+    "7": {
+      "name": "6D",
+      "dir": "input"
+    },
+    "8": {
+      "name": "7D",
+      "dir": "input"
+    },
+    "9": {
+      "name": "8D",
+      "dir": "input"
+    },
+    "10": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "11": {
+      "name": "LE",
+      "dir": "input"
+    },
+    "12": {
+      "name": "8Q",
+      "dir": "tri_state"
+    },
+    "13": {
+      "name": "7Q",
+      "dir": "tri_state"
+    },
+    "14": {
+      "name": "6Q",
+      "dir": "tri_state"
+    },
+    "15": {
+      "name": "5Q",
+      "dir": "tri_state"
+    },
+    "16": {
+      "name": "4Q",
+      "dir": "tri_state"
+    },
+    "17": {
+      "name": "3Q",
+      "dir": "tri_state"
+    },
+    "18": {
+      "name": "2Q",
+      "dir": "tri_state"
+    },
+    "19": {
+      "name": "1Q",
+      "dir": "tri_state"
+    },
+    "20": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "出力は 3 ステート。~{OE}=H で Hi-Z になり LED は消灯",
+    "LE はレベル動作のラッチイネーブル（H で透過、L で保持）。エッジ動作のクロックではないのでクロックセルにしない",
+    "入力が片側（ピン 2〜9）、出力が反対側（ピン 19〜12）に並ぶ",
+    "所蔵の SN74HC573N は XBLW 製。XBLW の資料 datasheets/_download/XBLW/SN74HC573N.pdf（XBLW Version 2.0）p.4 の Pin Configurations とも、ピン数・VCC/GND の位置・各ピンの方向が一致した（XBLW は D0〜D7 / Q0〜Q7 の 0 始まり。2026-12-11）"
+  ]
+}

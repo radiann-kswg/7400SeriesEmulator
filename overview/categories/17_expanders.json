@@ -1,0 +1,30 @@
+[
+  {
+    "PartNumber": "74x60",
+    "isDIP": true,
+    "Description": "Dual 4-input expander (SN7460N for SN7423, SN7450 and SN7453, SN74H60N for SN74H50, SN74H53 and SN74H55)",
+    "Description_JP": "4入力エキスパンダ2回路（SN7460N はSN7423・SN7450・SN7453用、SN74H60N はSN74H50・SN74H53・SN74H55用）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x61",
+    "isDIP": true,
+    "Description": "Triple 3-input AND expander for SN74H52 (e.g., SN74H61N)",
+    "Description_JP": "SN74H52用3入力ANDエキスパンダ3回路（例 SN74H61N）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x62",
+    "isDIP": true,
+    "Description": "2-3-3-2-input AND-OR expander for SN74H50, SN74H53 and SN74H55 (e.g., SN74H62N)",
+    "Description_JP": "SN74H50・SN74H53・SN74H55用の2-3-3-2入力積和エキスパンダ（例 SN74H62N）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x482",
+    "isDIP": true,
+    "Description": "4-bit slice expandable control elements",
+    "Description_JP": "4ビットスライス型拡張制御要素",
+    "Rarity": "VeryNerd(UR)"
+  }
+]

@@ -1,0 +1,117 @@
+{
+  "part": "74x244",
+  "package_pins": 20,
+  "source": {
+    "file": "datasheets/_download/XBLW/SN74HC244N.pdf",
+    "doc_id": "XBLW SN74HC244 (XBLW Version 2.0)",
+    "page": 4,
+    "table": "Pin Configurations / Pin Description",
+    "checked": "2026-11-27",
+    "method": "PDF（画像 PDF、文字層なし）を PNG 化して目視。ピン配置図と Pin Description の表を相互確認",
+    "confidence": 95
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "1OE",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "2": {
+      "name": "1A1",
+      "dir": "input"
+    },
+    "3": {
+      "name": "2Y4",
+      "dir": "tri_state"
+    },
+    "4": {
+      "name": "1A2",
+      "dir": "input"
+    },
+    "5": {
+      "name": "2Y3",
+      "dir": "tri_state"
+    },
+    "6": {
+      "name": "1A3",
+      "dir": "input"
+    },
+    "7": {
+      "name": "2Y2",
+      "dir": "tri_state"
+    },
+    "8": {
+      "name": "1A4",
+      "dir": "input"
+    },
+    "9": {
+      "name": "2Y1",
+      "dir": "tri_state"
+    },
+    "10": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "11": {
+      "name": "2A1",
+      "dir": "input"
+    },
+    "12": {
+      "name": "1Y4",
+      "dir": "tri_state"
+    },
+    "13": {
+      "name": "2A2",
+      "dir": "input"
+    },
+    "14": {
+      "name": "1Y3",
+      "dir": "tri_state"
+    },
+    "15": {
+      "name": "2A3",
+      "dir": "input"
+    },
+    "16": {
+      "name": "1Y2",
+      "dir": "tri_state"
+    },
+    "17": {
+      "name": "2A4",
+      "dir": "input"
+    },
+    "18": {
+      "name": "1Y1",
+      "dir": "tri_state"
+    },
+    "19": {
+      "name": "2OE",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "20": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "出力は 3 ステート。OE=H で Hi-Z になり LED は消灯（Rled 4.7k が GND に落とすので浮かない）",
+    "OE は負論理。スイッチ GND 側で出力有効",
+    "2026-11-27: 所蔵の SN74HC244N は XBLW 製。XBLW の資料でピン数・VCC/GND の位置・各ピンの方向を照合し、以前の TI の資料 datasheets/_download/TI(TexasInstruments)/SN74HC/SN74HC244.PDF（SCLS130H p.3、2026-09-16） による記録と一致した。名前の付け方が TI と違う（XBLW は 1A0〜1A3 / 2Y0〜2Y3 の 0 始まり。TI の 2Y4 にあたるピン 3 が XBLW では 2Y0）。ピン番号ごとの役割（入力・3 ステート出力・OE）と VCC/GND の位置は一致",
+    "2026-12-11: 入出力の組を物理ピンで再照合した。XBLW Version 2.0 p.3 Figure 1・3（Logic symbol / Functional diagram）と p.4 の Pin Description、TI SCLS130H（2025-02 改訂）p.3 のピン表を目視（読み取り信頼度 97%）。組は両社とも 2→18、4→16、6→14、8→12（1OE）と 11→9、13→7、15→5、17→3（2OE）で一致する。違うのは 2 組目の番号の向きだけ: TI の 2A1〜2A4（ピン 11・13・15・17）は XBLW の 2A3〜2A0、TI の 1A1〜1A4 は XBLW の 1A0〜1A3。この pinspec とシルクは TI の名前で、配線・セル種別の変更は不要"
+  ]
+}

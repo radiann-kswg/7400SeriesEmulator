@@ -1,0 +1,112 @@
+{
+  "part": "74x1804",
+  "package_pins": 20,
+  "source": {
+    "file": "datasheets/_download/NSC(NationalSemiconductor)/_databooks/1987_ALS_AS_Logic_Databook.pdf",
+    "doc_id": "National Semiconductor 1987 ALS/AS Logic Databook, DM74AS1804（TL/F/8619）",
+    "page": 638,
+    "table": "Connection Diagram（印刷ページ 3-217。Order Number DM74AS1804N / NS Package N20A）",
+    "checked": "2026-11-23",
+    "method": "PDF の 638〜639 ページ（印刷ページ 3-217〜3-218）を PNG 化して目視（CLAUDE.md の手順）。Connection Diagram で全 20 ピンを確認し、TI SN74AS1804（SDAS042C）p.1 のピン配置とも一致。出力形式は 3-218 の推奨動作条件・電気的特性（IOH −48 mA、VOH、IO 規定）からトーテムポールと判断",
+    "confidence": 95
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "5B",
+      "dir": "input"
+    },
+    "2": {
+      "name": "6Y",
+      "dir": "output"
+    },
+    "3": {
+      "name": "6A",
+      "dir": "input"
+    },
+    "4": {
+      "name": "6B",
+      "dir": "input"
+    },
+    "5": {
+      "name": "VCC",
+      "dir": "power"
+    },
+    "6": {
+      "name": "1A",
+      "dir": "input"
+    },
+    "7": {
+      "name": "1B",
+      "dir": "input"
+    },
+    "8": {
+      "name": "1Y",
+      "dir": "output"
+    },
+    "9": {
+      "name": "2A",
+      "dir": "input"
+    },
+    "10": {
+      "name": "2B",
+      "dir": "input"
+    },
+    "11": {
+      "name": "2Y",
+      "dir": "output"
+    },
+    "12": {
+      "name": "3A",
+      "dir": "input"
+    },
+    "13": {
+      "name": "3B",
+      "dir": "input"
+    },
+    "14": {
+      "name": "3Y",
+      "dir": "output"
+    },
+    "15": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "16": {
+      "name": "4Y",
+      "dir": "output"
+    },
+    "17": {
+      "name": "4A",
+      "dir": "input"
+    },
+    "18": {
+      "name": "4B",
+      "dir": "input"
+    },
+    "19": {
+      "name": "5Y",
+      "dir": "output"
+    },
+    "20": {
+      "name": "5A",
+      "dir": "input"
+    }
+  },
+  "notes": [
+    "電源ピンが中央（VCC=5、GND=15）の 6 回路 2 入力 NAND ドライバ",
+    "手持ちの National DM74AS1804N の原典（1987 ALS/AS Logic Databook）で再照合済み（2026-11-23）。2026-11-22 の TI SN74AS1804 による照合（信頼度 80%・ユーザー確認待ち）はこれで解消",
+    "読み取り信頼度（National 原典に対して）: ピン配置 97%（TI 資料との相互一致を含む）、出力形式 95%",
+    "接点 20（5A）が入力で左上ツーリングホールと干渉するため（R11）、タイルは未生成のまま。ピン定義の変更はなし",
+    "TI データブックでもピン配置の一致を目視確認（2026-11-23、相互確認）: 1986 ALS/AS Logic Data Book 印刷ページ 2-893 / PDF 932 ページ（datasheets/_download/TI(TexasInstruments)/_databooks/1986_TI_ALS_AS_Logic_Data_Book.pdf。TI SN74AS1804 / SN74ALS1804A, REVISED MAY 1986。所蔵品の原典は上記 National データブックで、TI 側は相互確認用）"
+  ]
+}

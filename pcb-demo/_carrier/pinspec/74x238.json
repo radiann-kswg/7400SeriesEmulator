@@ -1,0 +1,99 @@
+{
+  "part": "74x238",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/CD74HC/CD74HC138,CD74HC238.PDF",
+    "doc_id": "SCHS147J",
+    "page": 3,
+    "table": "Pin Configuration and Functions / Pin Functions",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 93
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "A0",
+      "dir": "input"
+    },
+    "2": {
+      "name": "A1",
+      "dir": "input"
+    },
+    "3": {
+      "name": "A2",
+      "dir": "input"
+    },
+    "4": {
+      "name": "~{G0}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "5": {
+      "name": "~{G1}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "6": {
+      "name": "G2",
+      "dir": "input"
+    },
+    "7": {
+      "name": "Y7",
+      "dir": "output"
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "Y6",
+      "dir": "output"
+    },
+    "10": {
+      "name": "Y5",
+      "dir": "output"
+    },
+    "11": {
+      "name": "Y4",
+      "dir": "output"
+    },
+    "12": {
+      "name": "Y3",
+      "dir": "output"
+    },
+    "13": {
+      "name": "Y2",
+      "dir": "output"
+    },
+    "14": {
+      "name": "Y1",
+      "dir": "output"
+    },
+    "15": {
+      "name": "Y0",
+      "dir": "output"
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "CD74HC138 と共通のページ。74x238 は出力が正論理（選ばれた 1 本だけ H）で、白 LED のまま",
+    "~{G0}=~{G1}=L かつ G2=H で有効。ピン機能表の見出しは「SOIC or TSSOP NO.」だが、図は PDIP（N）を含む 16 ピン共通の配置"
+  ]
+}

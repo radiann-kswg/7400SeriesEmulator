@@ -1,0 +1,43 @@
+(kicad_sch
+  (version 20231120)
+  (generator "eeschema")
+  (generator_version "8.0")
+  (paper "A4")
+  (title_block
+    (title "74x33 Demo Circuit")
+    (date "2026-06-15")
+    (rev "0.1")
+    (company "7400 Series Collection")
+    (comment 1 "(No description)")
+    (comment 2 "(説明なし)")
+    (comment 3 "Category: 99_other")
+    (comment 4 "IC: SN74ALS33AN")
+  )
+  (lib_symbols
+  )
+  (text "【回路概要】74x33 NORバッファ（オープンコレクタ） 基本動作デモ\n電源: +5V（一次資料で確認）\nIC: SN74ALS33AN"
+    (at 10 15 0)
+    (effects (font (size 1.5 1.5)))
+  )
+  (text "【ピン配置】\n(ピン情報なし — usage/99_other/74x33/ を参照)"
+    (at 10 38 0)
+    (effects (font (size 1.27 1.27)))
+  )
+  (text "【配線要点】\n・電源（VCC/GND）: ピン表で確認した電源ピンに接続。0.1µFのデカップリングコンデンサをIC直近に配置。\n・入力のフローティング禁止: 未使用入力は必ずVCCまたはGNDに接続。"
+    (at 10 68 0)
+    (effects (font (size 1.27 1.27)))
+  )
+  (text "【データシート】\n"
+    (at 10 95 0)
+    (effects (font (size 1.27 1.27)))
+  )
+  (text "TODO: 74xxライブラリから 74x33 シンボルを配置し\n上記ピン配置・配線要点に従って回路を完成させてください。\nusage/99_other/74x33/ の一次資料確認チェックリストも参照。"
+    (at 10 140 0)
+    (effects (font (size 1.5 1.5)) (justify left))
+  )
+  (sheet_instances
+    (path "/"
+      (page "1")
+    )
+  )
+)

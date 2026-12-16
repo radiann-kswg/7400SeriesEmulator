@@ -1,0 +1,95 @@
+{
+  "part": "74x85",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/SN74S/SN7485,SN74LS85,SN74S85.PDF",
+    "doc_id": "SDLS123",
+    "page": 1,
+    "table": "SN7485 ... N PACKAGE（TOP VIEW）/ FUNCTION TABLE",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 93
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "B3",
+      "dir": "input"
+    },
+    "2": {
+      "name": "A<Bi",
+      "dir": "input"
+    },
+    "3": {
+      "name": "A=Bi",
+      "dir": "input"
+    },
+    "4": {
+      "name": "A>Bi",
+      "dir": "input"
+    },
+    "5": {
+      "name": "A>Bo",
+      "dir": "output"
+    },
+    "6": {
+      "name": "A=Bo",
+      "dir": "output"
+    },
+    "7": {
+      "name": "A<Bo",
+      "dir": "output"
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "B0",
+      "dir": "input"
+    },
+    "10": {
+      "name": "A0",
+      "dir": "input"
+    },
+    "11": {
+      "name": "B1",
+      "dir": "input"
+    },
+    "12": {
+      "name": "A1",
+      "dir": "input"
+    },
+    "13": {
+      "name": "A2",
+      "dir": "input"
+    },
+    "14": {
+      "name": "B2",
+      "dir": "input"
+    },
+    "15": {
+      "name": "A3",
+      "dir": "input"
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "所蔵は SN74S85N（TI）。資料は 1988-03 改訂の走査画像で、ピン機能表が無いためピン配置図と機能表から方向を読んだ",
+    "カスケード入力（ピン 2〜4）は単独で使うとき A=Bi を H、A<Bi と A>Bi を L にする（機能表）",
+    "シルクの幅に収めるため、カスケード入力は末尾 i、比較出力は末尾 o と書く（一次資料の表記は A<B IN・A<B OUT など）",
+    "74S は入力電流が大きい。Rd 220Ω 経由の L が VIL(max) を超えないかは REQUIREMENTS R13 と同じ観点で未確認"
+  ]
+}

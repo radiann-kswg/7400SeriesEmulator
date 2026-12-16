@@ -1,0 +1,43 @@
+(kicad_sch
+  (version 20231120)
+  (generator "eeschema")
+  (generator_version "8.0")
+  (paper "A4")
+  (title_block
+    (title "74x157 Demo Circuit")
+    (date "2026-06-15")
+    (rev "0.1")
+    (company "7400 Series Collection")
+    (comment 1 "Quad 2-to-1 multiplexer")
+    (comment 2 "4回路2入力マルチプレクサ")
+    (comment 3 "Category: 07_data_selectors_mux_demux")
+    (comment 4 "IC: SN74HC157N, 74S157, 74F157A, DM74S157N, MC74F157AN")
+  )
+  (lib_symbols
+  )
+  (text "【回路概要】74x157 データセレクタ/MUX 基本動作デモ\n電源: +5V（ロジックファミリにより範囲が異なるため一次資料で確認）\nIC: SN74HC157N, 74S157, 74F157A, DM74S157N, MC74F157AN"
+    (at 10 15 0)
+    (effects (font (size 1.5 1.5)))
+  )
+  (text "【ピン配置】\n1=/A/B  2=1A  3=1B  4=1Y  5=2A  6=2B  7=2Y\n8=GND  9=3Y  10=3B  11=3A  12=4Y  13=4B  14=4A\n15=/G  16=VCC"
+    (at 10 38 0)
+    (effects (font (size 1.27 1.27)))
+  )
+  (text "【配線要点】\n・電源（VCC/GND）: ピン表で確認した電源ピンに接続。0.1µFのデカップリングコンデンサをIC VCC〜GND間の直近（できれば5mm以内）に配置。\n・入力のフローティング禁止: 未使用入力は必ずVCCまたはGNDに接続。CMOS系（74HC等）は特に重要（誤動作・貫通電流の原因）。\n・出力電流: LED駆動電流（目安8〜10mA）が出力定格以内であることを一次資料で確認。"
+    (at 10 68 0)
+    (effects (font (size 1.27 1.27)))
+  )
+  (text "【データシート】\nhttps://www.ti.com/lit/ds/symlink/sn74hc157.pdf"
+    (at 10 95 0)
+    (effects (font (size 1.27 1.27)))
+  )
+  (text "TODO: 74xxライブラリから 74x157 シンボルを配置し\n上記ピン配置・配線要点に従って回路を完成させてください。\nusage/07_data_selectors_mux_demux/74x157/ の一次資料確認チェックリストも参照。"
+    (at 10 140 0)
+    (effects (font (size 1.5 1.5)) (justify left))
+  )
+  (sheet_instances
+    (path "/"
+      (page "1")
+    )
+  )
+)

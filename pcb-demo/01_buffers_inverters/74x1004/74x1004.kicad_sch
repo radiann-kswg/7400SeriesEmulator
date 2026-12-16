@@ -1,0 +1,31 @@
+(kicad_sch
+  (version 20231120)
+  (generator "eeschema")
+  (generator_version "8.0")
+  (paper "A4")
+  (title_block
+    (title "74x1004 Demo Circuit")
+    (date "2026-12-04")
+    (rev "0.1")
+    (company "7400 Series Collection")
+    (comment 1 "hex inverting buffer (driver series)")
+    (comment 2 "反転バッファ×6（ドライバ・シリーズ）")
+    (comment 3 "Category: 01_buffers_inverters")
+    (comment 4 "IC: SN74ALS1004N")
+  )
+  (lib_symbols
+  )
+  (text "TODO: KiCadの標準ライブラリ (74xx) からシンボルを配置して回路を作成してください。\nピン配置・真理値表は usage/01_buffers_inverters/74x1004/ の一次資料確認チェックリストを参照。"
+    (at 50 100 0)
+    (effects
+      (font
+        (size 1.5 1.5)
+      )
+    )
+  )
+  (sheet_instances
+    (path "/"
+      (page "1")
+    )
+  )
+)

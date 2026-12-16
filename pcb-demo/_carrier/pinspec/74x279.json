@@ -1,0 +1,124 @@
+{
+  "part": "74x279",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/SN74LS/SN74LS279A.PDF",
+    "doc_id": "SDLS093",
+    "page": 1,
+    "table": "SN74LS279A ... D OR N PACKAGE（TOP VIEW）/ FUNCTION TABLE / logic symbol",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 93
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "~{1R}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "2": {
+      "name": "~{1S1}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "3": {
+      "name": "~{1S2}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "4": {
+      "name": "1Q",
+      "dir": "output"
+    },
+    "5": {
+      "name": "~{2R}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "6": {
+      "name": "~{2S}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "7": {
+      "name": "2Q",
+      "dir": "output"
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "3Q",
+      "dir": "output"
+    },
+    "10": {
+      "name": "~{3R}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "11": {
+      "name": "~{3S1}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "12": {
+      "name": "~{3S2}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "13": {
+      "name": "4Q",
+      "dir": "output"
+    },
+    "14": {
+      "name": "~{4R}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "15": {
+      "name": "~{4S}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "~{S}・~{R} は負論理。通常は H にしておき、L にするとセット／リセット。両方 L は不安定な状態（機能表の注）",
+    "ラッチ 1・3 は ~{S} 入力が 2 本（どちらか L でセット）",
+    "資料は 1988-03 改訂の走査画像で、ピン機能表が無いためピン配置図・論理記号・機能表から方向を読んだ"
+  ]
+}

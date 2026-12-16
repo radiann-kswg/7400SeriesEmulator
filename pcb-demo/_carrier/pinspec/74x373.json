@@ -1,0 +1,113 @@
+{
+  "part": "74x373",
+  "package_pins": 20,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/SN74HC/SN74HC373.PDF",
+    "doc_id": "SCLS140G",
+    "page": 3,
+    "table": "Pin Configuration and Functions / Table 3-1 Pin Functions",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 95
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "~{OE}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "2": {
+      "name": "1Q",
+      "dir": "tri_state"
+    },
+    "3": {
+      "name": "1D",
+      "dir": "input"
+    },
+    "4": {
+      "name": "2D",
+      "dir": "input"
+    },
+    "5": {
+      "name": "2Q",
+      "dir": "tri_state"
+    },
+    "6": {
+      "name": "3Q",
+      "dir": "tri_state"
+    },
+    "7": {
+      "name": "3D",
+      "dir": "input"
+    },
+    "8": {
+      "name": "4D",
+      "dir": "input"
+    },
+    "9": {
+      "name": "4Q",
+      "dir": "tri_state"
+    },
+    "10": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "11": {
+      "name": "LE",
+      "dir": "input"
+    },
+    "12": {
+      "name": "5Q",
+      "dir": "tri_state"
+    },
+    "13": {
+      "name": "5D",
+      "dir": "input"
+    },
+    "14": {
+      "name": "6D",
+      "dir": "input"
+    },
+    "15": {
+      "name": "6Q",
+      "dir": "tri_state"
+    },
+    "16": {
+      "name": "7Q",
+      "dir": "tri_state"
+    },
+    "17": {
+      "name": "7D",
+      "dir": "input"
+    },
+    "18": {
+      "name": "8D",
+      "dir": "input"
+    },
+    "19": {
+      "name": "8Q",
+      "dir": "tri_state"
+    },
+    "20": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "出力は 3 ステート。~{OE}=H で Hi-Z になり LED は消灯",
+    "LE はレベル動作のラッチイネーブル（H で透過、L で保持）。エッジ動作のクロックではないのでクロックセルにしない",
+    "所蔵の SN74HC373N は TI 製と XBLW 製。XBLW の資料 datasheets/_download/XBLW/SN74HC373N.pdf p.4 の引脚説明・機能表とも、ピン数・VCC/GND の位置・各ピンの方向が一致した（XBLW は D0〜D7 / Q0〜Q7 の 0 始まり。2026-12-11）"
+  ]
+}

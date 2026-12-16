@@ -1,0 +1,254 @@
+[
+  {
+    "PartNumber": "74x80",
+    "isDIP": true,
+    "Description": "Gated full adder",
+    "Description_JP": "ゲート付き全加算器",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x82",
+    "isDIP": true,
+    "Description": "2-bit binary full adder",
+    "Description_JP": "2ビット並列全加算器",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x83",
+    "isDIP": true,
+    "Description": "4-bit binary full adder",
+    "Description_JP": "4ビットバイナリ全加算器",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x87",
+    "isDIP": true,
+    "Description": "4-bit true/complement/zero/one element",
+    "Description_JP": "4ビット真/補数/ゼロ/ワン要素",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x181",
+    "isDIP": true,
+    "Description": "4-bit arithmetic logic unit (ALU)",
+    "Description_JP": "4ビット算術論理演算装置（ALU）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x183",
+    "isDIP": true,
+    "Description": "Dual carry-save full adder",
+    "Description_JP": "2回路キャリーセーブ全加算器",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x184",
+    "isDIP": true,
+    "Description": "BCD to binary converter, open-collector outputs",
+    "Description_JP": "BCD-バイナリ変換器（オープンコレクタ出力）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x185",
+    "isDIP": true,
+    "Description": "6-bit binary to BCD converter, open-collector outputs",
+    "Description_JP": "6ビットバイナリ-BCD変換器（オープンコレクタ出力）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x261",
+    "isDIP": true,
+    "Description": "2x4-bit parallel binary multiplier with latched partial-product outputs and inverted MSB (e.g., SN74LS261N)",
+    "Description_JP": "2×4ビット並列2進乗算器（部分積をラッチし最上位ビットを反転出力、例 SN74LS261N）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x281",
+    "isDIP": true,
+    "Description": "4-bit parallel binary accumulator",
+    "Description_JP": "4ビット並列バイナリアキュムレータ",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x283",
+    "isDIP": true,
+    "Description": "4-bit binary full adder",
+    "Description_JP": "4ビットバイナリ全加算器",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x284",
+    "isDIP": true,
+    "Description": "4x4 parallel binary multiplier (high 4 bits)",
+    "Description_JP": "4×4並列バイナリ乗算器（積の上位4ビット）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x285",
+    "isDIP": true,
+    "Description": "4x4 parallel binary multiplier (low 4 bits)",
+    "Description_JP": "4×4並列バイナリ乗算器（積の下位4ビット）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x350",
+    "isDIP": true,
+    "Description": "4-bit shifter, three-state",
+    "Description_JP": "4ビットシフタ、3状態",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x381",
+    "isDIP": true,
+    "Description": "4-bit arithmetic logic unit(ALU), generate and propagate outputs",
+    "Description_JP": "4ビット算術論理演算装置（ALU、生成・伝播出力付き）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x382",
+    "isDIP": true,
+    "Description": "4-bit arithmetic logic unit(ALU), ripple carry and overflow outputs",
+    "Description_JP": "4ビット算術論理演算装置（ALU、リップルキャリー・オーバーフロー出力付き）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x384",
+    "isDIP": true,
+    "Description": "8-bit by 1-bit two's complement multipliers",
+    "Description_JP": "8ビット×1ビット 2の補数乗算器",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x385",
+    "isDIP": true,
+    "Description": "quad serial adder/subtractor",
+    "Description_JP": "4回路シリアル加算/減算器",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x481",
+    "isDIP": true,
+    "Description": "4-bit slice cascadable processor elements",
+    "Description_JP": "4ビットスライス型カスケード可能プロセッサ要素",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x484",
+    "isDIP": true,
+    "Description": "BCD-to-binary converter",
+    "Description_JP": "BCD→2進変換器",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x485",
+    "isDIP": true,
+    "Description": "Binary-to-BCD converter",
+    "Description_JP": "2進→BCD変換器",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x556",
+    "isDIP": false,
+    "Description": "16x16-bit multiplier slice, three-state",
+    "Description_JP": "16×16ビット乗算器スライス（3状態）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x557",
+    "isDIP": true,
+    "Description": "8x8-bit multiplier with a 16-bit transparent latch, three-state outputs",
+    "Description_JP": "8×8ビット乗算器（16ビット透過ラッチ付き、3状態出力）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x558",
+    "isDIP": true,
+    "Description": "8x8-bit multiplier with separate signed and unsigned rounding inputs, three-state outputs",
+    "Description_JP": "8×8ビット乗算器（符号付き・符号なしの丸め入力を分離、3状態出力）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x582",
+    "isDIP": true,
+    "Description": "4-bit BCD arithmetic logic unit (ALU)",
+    "Description_JP": "4ビットBCD算術論理演算器（ALU）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x583",
+    "isDIP": true,
+    "Description": "4-bit BCD adder",
+    "Description_JP": "4ビットBCD加算器",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x681",
+    "isDIP": true,
+    "Description": "4-bit parallel binary accumulator, three-state",
+    "Description_JP": "4ビット並列バイナリ・アキュムレータ（3状態）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x705",
+    "isDIP": false,
+    "Description": "Arithmetic logic unit for DSP applications",
+    "Description_JP": "DSP用途向けALU",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x784",
+    "isDIP": true,
+    "Description": "8-bit serial/parallel multiplier with adder/subtractor",
+    "Description_JP": "8ビット 直列/並列 乗算器（加算/減算器内蔵）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x881",
+    "isDIP": true,
+    "Description": "4-bit arithmetic logic unit",
+    "Description_JP": "4ビットALU",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x887",
+    "isDIP": false,
+    "Description": "8-bit processor element (non-cascadable version of 74x888)",
+    "Description_JP": "8ビット プロセッサ要素（74x888の非カスケード版）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x888",
+    "isDIP": true,
+    "Description": "8-bit processor slice",
+    "Description_JP": "8ビット プロセッサ・スライス",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x889",
+    "isDIP": false,
+    "Description": "8-bit processor slice",
+    "Description_JP": "8ビット プロセッサ・スライス（派生）",
+    "Rarity": "LegendaryNerd(LU)"
+  },
+  {
+    "PartNumber": "74x897",
+    "isDIP": false,
+    "Description": "16-bit parallel/serial barrel shifter",
+    "Description_JP": "16ビット パラレル/シリアル バレルシフタ",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x1016",
+    "isDIP": true,
+    "Description": "16x16-bit multiplier",
+    "Description_JP": "16×16ビット 乗算器",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x1017",
+    "isDIP": true,
+    "Description": "16x16-bit parallel multiplier",
+    "Description_JP": "16×16ビット 並列乗算器",
+    "Rarity": "LegendaryNerd(LU)"
+  }
+]

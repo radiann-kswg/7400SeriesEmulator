@@ -1,0 +1,825 @@
+[
+  {
+    "PartNumber": "74x54",
+    "isDIP": true,
+    "Description": "4-wide AND-OR-invert gate",
+    "Description_JP": "4組の積をまとめて反転するAND-OR-INVERTゲート",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x67",
+    "isDIP": false,
+    "Description": "AND-gated negative-edge-triggered J-K flip-flop, asynchronous preset and clear (BL74L67Y)",
+    "Description_JP": "ANDゲート入力付き負エッジトリガJKフリップフロップ（非同期プリセット・クリア、BL74L67Y）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x70",
+    "isDIP": true,
+    "Description": "AND-gated positive-edge-triggered J-K flip-flop, asynchronous preset and clear",
+    "Description_JP": "ANDゲート入力付き正エッジトリガJKフリップフロップ（非同期プリセット・クリア）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x71",
+    "isDIP": true,
+    "Description": "AND-OR-gated J-K master-slave flip-flop, preset",
+    "Description_JP": "AND/ORゲート入力付きJKマスタスレーブ・フリップフロップ（プリセット）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x72",
+    "isDIP": true,
+    "Description": "AND-gated J-K master-slave flip-flop, asynchronous preset and clear",
+    "Description_JP": "ANDゲート入力付きJKマスタスレーブ・フリップフロップ（非同期プリセット・クリア）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x73",
+    "isDIP": true,
+    "Description": "Dual JK flip-flop, negative-edge-triggered, clear",
+    "Description_JP": "2回路JKフリップフロップ（負論理エッジトリガ、クリア付き）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x74",
+    "isDIP": true,
+    "Description": "Dual D flip-flop, positive-edge-triggered, set and reset",
+    "Description_JP": "2回路D型フリップフロップ（正論理エッジトリガ、セット・リセット付き）",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x75",
+    "isDIP": true,
+    "Description": "4-bit bistable latch",
+    "Description_JP": "4ビットバイスタブルラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x76",
+    "isDIP": true,
+    "Description": "Dual J-K flip-flop, asynchronous preset and clear",
+    "Description_JP": "2回路JKフリップフロップ（非同期プリセット・クリア）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x77",
+    "isDIP": true,
+    "Description": "4-bit bistable latch",
+    "Description_JP": "4ビットバイスタブルラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x78",
+    "isDIP": true,
+    "Description": "Dual negative-edge-triggered J-K flip-flop, preset, shared clock and clear",
+    "Description_JP": "2回路負エッジトリガJKフリップフロップ（プリセット、共有クロック・クリア）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x79",
+    "isDIP": true,
+    "Description": "Dual D positive-edge-triggered flip-flop, asynchronous preset and clear",
+    "Description_JP": "2回路D型正エッジトリガ・フリップフロップ（非同期プリセット・クリア）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x100",
+    "isDIP": true,
+    "Description": "Dual 4-bit bistable latch",
+    "Description_JP": "2回路4ビットバイスタブルラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x101",
+    "isDIP": true,
+    "Description": "AND-OR-gated JK negative-edge-triggered flip-flop, preset",
+    "Description_JP": "AND-ORゲート付きJK負エッジトリガFF（プリセット）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x102",
+    "isDIP": true,
+    "Description": "AND-gated JK negative-edge-triggered flip-flop, preset and clear",
+    "Description_JP": "ANDゲート付きJK負エッジトリガFF（プリセット・クリア）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x103",
+    "isDIP": true,
+    "Description": "Dual JK negative-edge-triggered flip-flop, clear",
+    "Description_JP": "2回路JK負エッジトリガFF（クリア）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x104",
+    "isDIP": true,
+    "Description": "JK master-slave flip-flop",
+    "Description_JP": "JKマスタ・スレーブフリップフロップ",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x105",
+    "isDIP": true,
+    "Description": "JK master-slave flip-flop, J2 and K2 inverted",
+    "Description_JP": "JKマスタ・スレーブFF（J2/K2反転）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x106",
+    "isDIP": true,
+    "Description": "Dual JK negative-edge-triggered flip-flop, preset and clear",
+    "Description_JP": "2回路JK負エッジトリガFF（プリセット・クリア）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x107",
+    "isDIP": true,
+    "Description": "Dual J-K flip-flop with asynchronous clear (SN74107N positive-pulse-triggered, SN74LS107AN falling-edge-triggered)",
+    "Description_JP": "非同期クリア付きJKフリップフロップ2回路（SN74107N は正パルストリガ、SN74LS107AN は立ち下がりエッジトリガ）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x108",
+    "isDIP": true,
+    "Description": "Dual JK negative-edge-triggered flip-flop, preset, shared clock and clear",
+    "Description_JP": "2回路JK負エッジトリガFF（プリセット、共有クロック・クリア）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x109",
+    "isDIP": true,
+    "Description": "Dual JK flip-flop, positive-edge-triggered, set and reset",
+    "Description_JP": "2回路JKフリップフロップ（正論理エッジトリガ、セット・リセット付き）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x111",
+    "isDIP": true,
+    "Description": "Dual JK master-slave flip-flop, data lockout, reset and set",
+    "Description_JP": "2回路JKマスタ・スレーブFF（データロックアウト、リセット/セット）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x112",
+    "isDIP": true,
+    "Description": "Dual JK flip-flop, negative-edge-triggered, preset and clear",
+    "Description_JP": "2回路JKフリップフロップ（負論理エッジトリガ、プリセット・クリア付き）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x113",
+    "isDIP": true,
+    "Description": "Dual J-K flip-flop with preset",
+    "Description_JP": "2回路JKフリップフロップ（プリセット付き）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x114",
+    "isDIP": true,
+    "Description": "Dual JK negative-edge-triggered flip-flop, preset, shared clock and clear",
+    "Description_JP": "2回路JK負エッジトリガFF（プリセット、共有クロック・クリア）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x115",
+    "isDIP": true,
+    "Description": "Dual JK master-slave flip-flop, data lockout, reset",
+    "Description_JP": "2回路JKマスタ・スレーブFF（データロックアウト、リセット）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x116",
+    "isDIP": true,
+    "Description": "Dual 4-bit latch, clear",
+    "Description_JP": "2回路4ビットラッチ（クリア）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x117",
+    "Description": "AND-gated JK flip-flop, one J and K input inverted",
+    "Description_JP": "ANDゲート付きJKフリップフロップ（片側J/K反転）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x118",
+    "isDIP": true,
+    "Description": "Hex set/reset latch, shared reset",
+    "Description_JP": "6回路セット/リセットラッチ（共有リセット）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x119",
+    "Description": "Hex set/reset latch",
+    "Description_JP": "6回路セット/リセットラッチ",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x171",
+    "isDIP": true,
+    "Description": "Quad D flip-flops, shared clock and clear",
+    "Description_JP": "4回路D型フリップフロップ（共有クロック/クリア）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x174",
+    "isDIP": true,
+    "Description": "Hex D-type flip-flop",
+    "Description_JP": "6回路D型フリップフロップ",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x175",
+    "isDIP": true,
+    "Description": "Quad D-type flip-flop",
+    "Description_JP": "4回路D型フリップフロップ",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x176",
+    "isDIP": true,
+    "Description": "Presettable decade (bi-quinary) counter/latch",
+    "Description_JP": "プリセット可能10進（バイクイナリ）カウンタ/ラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x177",
+    "isDIP": true,
+    "Description": "Presettable binary counter/latch",
+    "Description_JP": "プリセット可能バイナリカウンタ/ラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x196",
+    "isDIP": true,
+    "Description": "Presettable 4-bit decade counter/latch",
+    "Description_JP": "プリセット可能4ビット10進カウンタ/ラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x197",
+    "isDIP": true,
+    "Description": "Presettable 4-bit binary counter/latch",
+    "Description_JP": "プリセット可能4ビットバイナリカウンタ/ラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x211",
+    "isDIP": true,
+    "Description": "144-bit RAM (16x9) with output latch",
+    "Description_JP": "144ビットRAM（16×9、出力ラッチ付）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x226",
+    "isDIP": true,
+    "Description": "4-bit parallel latched bus transceiver",
+    "Description_JP": "4ビット平行ラッチ付バストランシーバ",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x256",
+    "isDIP": true,
+    "Description": "Dual 4-bit addressable latch",
+    "Description_JP": "2回路4ビットアドレサブルラッチ",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x259",
+    "isDIP": true,
+    "Description": "8-bit addressable latch",
+    "Description_JP": "8ビットアドレサブルラッチ",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x268",
+    "isDIP": true,
+    "Description": "Hex D-type latches, shared enable and output control",
+    "Description_JP": "6回路D型ラッチ（共通イネーブル・出力制御）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x273",
+    "isDIP": true,
+    "Description": "Octal D-type flip-flop with clear",
+    "Description_JP": "8ビットD型フリップフロップ（クリア付き）",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x274",
+    "isDIP": true,
+    "Description": "4x4-bit parallel binary multiplier with an 8-bit three-state product output (e.g., SN74S274N)",
+    "Description_JP": "4×4ビット並列2進乗算器（積は8ビット3状態出力、例 SN74S274N）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x279",
+    "isDIP": true,
+    "Description": "Quad SR latch",
+    "Description_JP": "4回路SRラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x311",
+    "Description": "144-bit RAM (16x9) with output latch, open-collector outputs",
+    "Description_JP": "144ビットRAM (16x9)、出力ラッチ付、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x363",
+    "isDIP": true,
+    "Description": "octal transparent latch, three-state",
+    "Description_JP": "8ビット・トランスペアレントラッチ、3状態",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x373",
+    "isDIP": true,
+    "Description": "Octal transparent latch, 3-state outputs",
+    "Description_JP": "8ビットトランスペアレントラッチ（3状態出力）",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x374",
+    "isDIP": true,
+    "Description": "Octal D-type flip-flop, 3-state outputs",
+    "Description_JP": "8ビットD型フリップフロップ（3状態出力）",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x375",
+    "isDIP": true,
+    "Description": "Quad D-type latch",
+    "Description_JP": "4ビットD型ラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x376",
+    "isDIP": true,
+    "Description": "quad J-NotK flip-flop, shared clock and clear",
+    "Description_JP": "4回路J-NotKフリップフロップ（共通クロック/クリア）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x377",
+    "isDIP": true,
+    "Description": "Octal D-type flip-flop",
+    "Description_JP": "8ビットD型フリップフロップ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x412",
+    "isDIP": true,
+    "Description": "Multi-mode buffered 8-bit latches (Intel 3212/8212 equivalent)",
+    "Description_JP": "多モードバッファ付き8ビットラッチ（Intel 3212/8212相当）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x432",
+    "isDIP": true,
+    "Description": "8-bit multi-mode buffered latch",
+    "Description_JP": "8ビット多モードバッファ付きラッチ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x531",
+    "isDIP": true,
+    "Description": "Octal transparent latch, three-state outputs",
+    "Description_JP": "8ビット透過ラッチ（3状態出力）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x533",
+    "isDIP": true,
+    "Description": "Octal D-type transparent latch, inverting, 3-state outputs",
+    "Description_JP": "8ビットD型トランスペアレントラッチ（反転、3状態出力）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x534",
+    "isDIP": true,
+    "Description": "Octal rising-edge-triggered D flip-flop with inverting three-state outputs (e.g., CD74HC534E)",
+    "Description_JP": "立ち上がりエッジトリガD型フリップフロップ8回路（反転3状態出力、例 CD74HC534E）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x535",
+    "isDIP": true,
+    "Description": "Octal transparent latch, inverting outputs, three-state",
+    "Description_JP": "8ビット透過ラッチ（反転出力、3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x547",
+    "isDIP": true,
+    "Description": "8-bit bidirectional latched transceiver, non-inverting, three-state",
+    "Description_JP": "8ビット双方向ラッチ付きトランシーバ（非反転、3状態）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x549",
+    "isDIP": true,
+    "Description": "8-bit two-stage pipelined latch, three-state",
+    "Description_JP": "8ビット2段パイプライン・ラッチ（3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x563",
+    "isDIP": true,
+    "Description": "octal D-type transparent latch, inverting outputs",
+    "Description_JP": "8ビットD型トランスペアレントラッチ（反転出力）",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x564",
+    "isDIP": true,
+    "Description": "Octal D-type flip-flop, inverting, 3-state outputs",
+    "Description_JP": "8ビットD型フリップフロップ（反転、3状態出力）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x567",
+    "isDIP": true,
+    "Description": "8-bit bidirectional latched transceiver, inverting, three-state",
+    "Description_JP": "8ビット双方向ラッチ付きトランシーバ（反転、3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x573",
+    "isDIP": true,
+    "Description": "Octal transparent latch, 3-state outputs",
+    "Description_JP": "8ビットトランスペアレントラッチ（3状態出力）",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x574",
+    "isDIP": true,
+    "Description": "Octal D-type flip-flop, 3-state outputs",
+    "Description_JP": "8ビットD型フリップフロップ（3状態出力）",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x575",
+    "isDIP": true,
+    "Description": "Octal D-type edge-triggered flip-flop, synchronous clear, three-state",
+    "Description_JP": "8ビットD型エッジトリガFF（同期クリア、3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x576",
+    "isDIP": true,
+    "Description": "Octal D-type edge-triggered flip-flop, inverting outputs, three-state",
+    "Description_JP": "8ビットD型エッジトリガFF（反転出力、3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x577",
+    "isDIP": true,
+    "Description": "Octal D-type edge-triggered flip-flop, synchronous clear, inverting outputs, three-state",
+    "Description_JP": "8ビットD型エッジトリガFF（同期クリア、反転出力、3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x580",
+    "isDIP": true,
+    "Description": "Octal D-type transparent latch, inverting outputs, three-state",
+    "Description_JP": "8ビットD型透過ラッチ（反転出力、3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x589",
+    "isDIP": true,
+    "Description": "8-bit parallel-in, serial-out shift register with a rising-edge input register and three-state output (e.g., SN74LS589N)",
+    "Description_JP": "8ビット並列入力・直列出力シフトレジスタ（立ち上がりで入力を記録、3状態出力、例 SN74LS589N）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x594",
+    "isDIP": true,
+    "Description": "8-bit serial-in shift register with buffered parallel outputs and separate clears for shift and storage registers (e.g., SN74LS594N)",
+    "Description_JP": "8ビット直列入力シフトレジスタ（バッファ付き並列出力、シフト部と出力レジスタを個別にクリア、例 SN74LS594N）",
+    "Rarity": "Normal+"
+  },
+  {
+    "PartNumber": "74x595",
+    "isDIP": true,
+    "Description": "8-bit serial-in shift register with serial output and a separately clocked three-state parallel output register (e.g., SN74HC595N)",
+    "Description_JP": "8ビット直列入力シフトレジスタ（直列出力と独立クロックの3状態並列出力レジスタ、例 SN74HC595N）",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x596",
+    "isDIP": true,
+    "Description": "8-bit serial-in shift register with an output register, open-collector parallel outputs and output enable (e.g., SN74LS596N)",
+    "Description_JP": "8ビット直列入力シフトレジスタ（出力レジスタ、オープンコレクタ並列出力、出力許可付き、例 SN74LS596N）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x598",
+    "isDIP": true,
+    "Description": "8-bit shift register with a rising-edge input register, selectable serial inputs and three-state parallel I/O (e.g., SN74LS598N)",
+    "Description_JP": "8ビットシフトレジスタ（立ち上がりで入力を記録、直列入力の選択と3状態並列入出力、例 SN74LS598N）",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x599",
+    "isDIP": true,
+    "Description": "8-bit serial-in shift register with open-collector parallel outputs and separate clears for shift and storage registers (e.g., SN74LS599N)",
+    "Description_JP": "8ビット直列入力シフトレジスタ（オープンコレクタ並列出力、シフト部と出力レジスタを個別にクリア、例 SN74LS599N）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x610",
+    "isDIP": true,
+    "Description": "Latched memory mapper, three-state",
+    "Description_JP": "メモリマッパ（ラッチ内蔵、3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x611",
+    "isDIP": true,
+    "Description": "Latched memory mapper, open-collector",
+    "Description_JP": "メモリマッパ（ラッチ内蔵、オープンコレクタ）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x666",
+    "isDIP": true,
+    "Description": "8-bit D-type transparent read-back latch, non-inverting, three-state",
+    "Description_JP": "8ビットD型透過リードバック・ラッチ（非反転、3状態）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x667",
+    "isDIP": true,
+    "Description": "8-bit D-type transparent read-back latch, inverting, three-state",
+    "Description_JP": "8ビットD型透過リードバック・ラッチ（反転、3状態）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x678",
+    "isDIP": true,
+    "Description": "16-bit address comparator with latch",
+    "Description_JP": "16ビット・アドレス・コンパレータ（ラッチ付）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x679",
+    "isDIP": true,
+    "Description": "12-bit address comparator with active-low enable (SN74ALS679N product preview)",
+    "Description_JP": "12ビットアドレス比較器（Lで有効な許可入力、例 SN74ALS679N 製品予告版）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x765",
+    "isDIP": true,
+    "Description": "Dual-port DRAM controller without an address input latch",
+    "Description_JP": "デュアルポートDRAMコントローラ（アドレス入力ラッチなし）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x776",
+    "isDIP": true,
+    "Description": "8-bit latched transceiver for FutureBus",
+    "Description_JP": "FutureBus向け 8ビット ラッチ付きトランシーバ",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x777",
+    "isDIP": true,
+    "Description": "Triple latched transceiver",
+    "Description_JP": "3回路 ラッチ付きトランシーバ",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x793",
+    "isDIP": true,
+    "Description": "8-bit latch with readback",
+    "Description_JP": "8ビット ラッチ（リードバック機能）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x803",
+    "isDIP": true,
+    "Description": "Quad D flip-flops with matched propagation delays",
+    "Description_JP": "4回路D型フリップフロップ（遅延整合）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x821",
+    "isDIP": true,
+    "Description": "10-bit bus interface flip-flops",
+    "Description_JP": "10ビット バスインタフェース用フリップフロップ",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x822",
+    "isDIP": true,
+    "Description": "10-bit bus interface flip-flops, inverting inputs",
+    "Description_JP": "10ビット バスインタフェース用フリップフロップ（反転入力）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x823",
+    "isDIP": true,
+    "Description": "9-bit D-type flip-flops with clear and clock enable",
+    "Description_JP": "9ビット D型フリップフロップ（クリア・クロックイネーブル付）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x824",
+    "isDIP": true,
+    "Description": "9-bit D-type flip-flops with clear and clock enable, inverting inputs",
+    "Description_JP": "9ビット D型フリップフロップ（クリア・クロックイネーブル付、反転入力）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x825",
+    "isDIP": true,
+    "Description": "8-bit D-type flip-flops with clear and clock enable",
+    "Description_JP": "8ビット D型フリップフロップ（クリア・クロックイネーブル付）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x826",
+    "isDIP": true,
+    "Description": "8-bit D-type flip-flops with clear and clock enable, inverting inputs",
+    "Description_JP": "8ビット D型フリップフロップ（クリア・クロックイネーブル付、反転入力）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x841",
+    "isDIP": true,
+    "Description": "10-bit transparent D latch with non-inverting inputs and three-state outputs (e.g., SN74ALS841NT)",
+    "Description_JP": "10ビット透過Dラッチ（非反転入力、3状態出力、例 SN74ALS841NT）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x842",
+    "isDIP": true,
+    "Description": "10-bit transparent D latch with inverting inputs and three-state outputs (e.g., SN74ALS842NT)",
+    "Description_JP": "10ビット透過Dラッチ（反転入力、3状態出力、例 SN74ALS842NT）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x843",
+    "isDIP": true,
+    "Description": "9-bit transparent D latch with non-inverting inputs, preset, clear and three-state outputs (e.g., SN74ALS843NT)",
+    "Description_JP": "9ビット透過Dラッチ（非反転入力、プリセット・クリア付き、3状態出力、例 SN74ALS843NT）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x844",
+    "isDIP": true,
+    "Description": "9-bit transparent D latch with inverting inputs, preset, clear and three-state outputs (e.g., SN74ALS844NT)",
+    "Description_JP": "9ビット透過Dラッチ（反転入力、プリセット・クリア付き、3状態出力、例 SN74ALS844NT）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x845",
+    "isDIP": true,
+    "Description": "8-bit transparent D latch with non-inverting inputs, preset, clear and three-state outputs (e.g., SN74ALS845NT)",
+    "Description_JP": "8ビット透過Dラッチ（非反転入力、プリセット・クリア付き、3状態出力、例 SN74ALS845NT）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x846",
+    "isDIP": true,
+    "Description": "8-bit transparent D latch with inverting inputs, preset, clear and three-state outputs (e.g., SN74ALS846NT)",
+    "Description_JP": "8ビット透過Dラッチ（反転入力、プリセット・クリア付き、3状態出力、例 SN74ALS846NT）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x853",
+    "isDIP": true,
+    "Description": "8-bit to 9-bit bus transceiver with parity latch, non-inverting",
+    "Description_JP": "8ビット→9ビット パリティラッチ付バス・トランシーバ（非反転）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x854",
+    "isDIP": true,
+    "Description": "8-bit to 9-bit bus transceiver with parity latch, inverting",
+    "Description_JP": "8ビット→9ビット パリティラッチ付バス・トランシーバ（反転）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x866",
+    "isDIP": true,
+    "Description": "8-bit magnitude comparator with latches",
+    "Description_JP": "8ビット 大小比較器（ラッチ付）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x873",
+    "isDIP": true,
+    "Description": "dual 4-bit transparent latch with clear",
+    "Description_JP": "4ビット透過ラッチ×2（クリア付）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x874",
+    "isDIP": true,
+    "Description": "Dual 4-bit rising-edge-triggered D register with asynchronous clear and non-inverting three-state outputs (e.g., SN74AS874NT)",
+    "Description_JP": "4ビットD型レジスタ2組（立ち上がりエッジトリガ、非同期クリア、非反転3状態出力、例 SN74AS874NT）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x876",
+    "isDIP": true,
+    "Description": "Dual 4-bit rising-edge-triggered D register with asynchronous preset and inverting three-state outputs (e.g., SN74AS876NT)",
+    "Description_JP": "4ビットD型レジスタ2組（立ち上がりエッジトリガ、非同期プリセット、反転3状態出力、例 SN74AS876NT）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x878",
+    "isDIP": true,
+    "Description": "Dual 4-bit rising-edge-triggered D register with synchronous clear and non-inverting three-state outputs (e.g., SN74AS878NT)",
+    "Description_JP": "4ビットD型レジスタ2組（立ち上がりエッジトリガ、同期クリア、非反転3状態出力、例 SN74AS878NT）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x879",
+    "isDIP": true,
+    "Description": "Dual 4-bit rising-edge-triggered D register with synchronous clear and inverting three-state outputs (e.g., SN74AS879NT)",
+    "Description_JP": "4ビットD型レジスタ2組（立ち上がりエッジトリガ、同期クリア、反転3状態出力、例 SN74AS879NT）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x880",
+    "isDIP": true,
+    "Description": "Dual 4-bit transparent D latch with asynchronous preset and inverting three-state outputs (e.g., SN74AS880NT)",
+    "Description_JP": "4ビット透過Dラッチ2組（非同期プリセット付き、反転3状態出力、例 SN74AS880NT）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x899",
+    "isDIP": false,
+    "Description": "9-bit latchable transceiver with parity generator/checker",
+    "Description_JP": "9ビット ラッチ付トランシーバ（パリティ生成/検出器付）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x978",
+    "isDIP": true,
+    "Description": "octal flip-flop with serial scanner",
+    "Description_JP": "シリアルスキャナ付 8ビット フリップフロップ",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x990",
+    "isDIP": true,
+    "Description": "8-bit D-type transparent read-back latch, non-inverting",
+    "Description_JP": "8ビット 透過型リードバック・ラッチ（非反転）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x991",
+    "isDIP": true,
+    "Description": "8-bit D-type transparent read-back latch, inverting",
+    "Description_JP": "8ビット 透過型リードバック・ラッチ（反転）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x992",
+    "isDIP": true,
+    "Description": "9-bit D-type transparent read-back latch, non-inverting",
+    "Description_JP": "9ビット 透過型リードバック・ラッチ（非反転）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x993",
+    "isDIP": true,
+    "Description": "9-bit D-type transparent read-back latch, inverting",
+    "Description_JP": "9ビット 透過型リードバック・ラッチ（反転）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x994",
+    "isDIP": true,
+    "Description": "10-bit D-type transparent read-back latch, non-inverting",
+    "Description_JP": "10ビット 透過型リードバック・ラッチ（非反転）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x995",
+    "isDIP": true,
+    "Description": "10-bit D-type transparent read-back latch, inverting",
+    "Description_JP": "10ビット 透過型リードバック・ラッチ（反転）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x996",
+    "isDIP": true,
+    "Description": "8-bit D-type edge-triggered read-back latch",
+    "Description_JP": "8ビット エッジトリガ リードバック・ラッチ",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x5074",
+    "isDIP": true,
+    "Description": "dual positive-edge-triggered D-type flip-flop (metastable immune)",
+    "Description_JP": "2回路正エッジトリガDフリップフロップ（メタステーブル耐性）",
+    "Rarity": "VeryNerd(UR)"
+  }
+]

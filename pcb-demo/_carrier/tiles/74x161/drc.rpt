@@ -1,0 +1,21 @@
+** Drc report for 74x161_tile.kicad_pcb **
+** Created on 2026-12-11T12:18:20 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 1 Footprint errors **
+[net_conflict]: 回路図(unconnected-(UG2-NC-Pad1))で指定されたネットのパッドが見つかりません
+    Local override; warning
+    @(9.5375 mm, 39.3500 mm): Pad 1 [<no net>] of UG2 on F.Cu
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

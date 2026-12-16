@@ -1,0 +1,9 @@
+[
+  {
+    "PartNumber": "74x63",
+    "isDIP": true,
+    "Description": "Hex current sensing interface gates",
+    "Description_JP": "6回路電流検出インタフェースゲート",
+    "Rarity": "Maniac(SR+)"
+  }
+]

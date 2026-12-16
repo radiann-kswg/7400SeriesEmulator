@@ -1,0 +1,44 @@
+[
+  {
+    "PartNumber": "74x86",
+    "isDIP": true,
+    "Description": "Quad 2-input XOR gate",
+    "Description_JP": "4回路2入力XORゲート",
+    "Rarity": "Commons"
+  },
+  {
+    "PartNumber": "74x135",
+    "isDIP": true,
+    "Description": "Quad XOR/XNOR gate with selectable logic function",
+    "Description_JP": "4回路XOR/XNORゲート（論理選択可）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x136",
+    "isDIP": true,
+    "Description": "Quad 2-input XOR gate with open-collector outputs",
+    "Description_JP": "4回路2入力XORゲート（オープンコレクタ出力）",
+    "Rarity": "Normal"
+  },
+  {
+    "PartNumber": "74x265",
+    "isDIP": true,
+    "Description": "Dual buffer/inverter and dual 2-input AND/NAND pairs",
+    "Description_JP": "バッファ／インバータ2組と2入力AND／NAND 2組（相補出力）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x266",
+    "isDIP": true,
+    "Description": "Quad 2-input XNOR gate (open-collector)",
+    "Description_JP": "4回路2入力XNORゲート（オープンコレクタ）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x386",
+    "isDIP": true,
+    "Description": "quad 2-input XOR gate",
+    "Description_JP": "4回路2入力XORゲート",
+    "Rarity": "Rare"
+  }
+]

@@ -1,0 +1,792 @@
+[
+  {
+    "PartNumber": "74x81",
+    "isDIP": true,
+    "Description": "16-bit RAM",
+    "Description_JP": "16ビットRAM",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x84",
+    "isDIP": true,
+    "Description": "16-bit RAM",
+    "Description_JP": "16ビットRAM",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x88",
+    "isDIP": true,
+    "Description": "256-bit ROM (32x8), open-collector outputs",
+    "Description_JP": "256ビットROM（32×8、オープンコレクタ出力）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x89",
+    "isDIP": true,
+    "Description": "64-bit RAM (16x4), inverted data outputs, open-collector",
+    "Description_JP": "64ビットRAM（16×4、反転データ出力、オープンコレクタ）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x170",
+    "isDIP": true,
+    "Description": "16-bit register file (4x4)",
+    "Description_JP": "16ビットレジスタファイル（4×4）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x172",
+    "isDIP": true,
+    "Description": "16-bit multiple-port register file (8x2), tri-state outputs",
+    "Description_JP": "16ビットマルチポートレジスタファイル（8×2、3状態出力）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x186",
+    "isDIP": true,
+    "Description": "512-bit PROM (64x8) with two active-high chip selects and open-collector outputs (e.g., SN74186N)",
+    "Description_JP": "512ビットPROM（64語×8ビット、2本のチップ選択はともにHで有効、オープンコレクタ出力、例 SN74186N）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x187",
+    "isDIP": true,
+    "Description": "1024-bit ROM (256x4), open-collector outputs",
+    "Description_JP": "1024ビットROM（256×4、オープンコレクタ出力）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x188",
+    "isDIP": true,
+    "Description": "256-bit PROM (32x8), open-collector outputs",
+    "Description_JP": "256ビットPROM（32×8、オープンコレクタ出力）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x189",
+    "isDIP": true,
+    "Description": "64-bit random access memory (RAM)",
+    "Description_JP": "64ビットランダムアクセスメモリ（RAM）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x200",
+    "isDIP": true,
+    "Description": "256-bit RAM (256x1)",
+    "Description_JP": "256ビットRAM（256×1）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x201",
+    "isDIP": true,
+    "Description": "256-bit RAM (256x1)",
+    "Description_JP": "256ビットRAM（256×1）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x202",
+    "isDIP": true,
+    "Description": "256-bit RAM (256x1) with power down",
+    "Description_JP": "256ビットRAM（256×1、パワーダウン機能付）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x206",
+    "isDIP": true,
+    "Description": "256-bit RAM (256x1)",
+    "Description_JP": "256ビットRAM（256×1）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x207",
+    "isDIP": true,
+    "Description": "1024-bit RAM (256x4)",
+    "Description_JP": "1024ビットRAM（256×4）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x208",
+    "isDIP": true,
+    "Description": "1024-bit RAM (256x4), separate data in/out",
+    "Description_JP": "1024ビットRAM（256×4、入出力分離）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x209",
+    "isDIP": true,
+    "Description": "1024-bit RAM (1024x1)",
+    "Description_JP": "1024ビットRAM（1024×1）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x212",
+    "isDIP": true,
+    "Description": "144-bit RAM (16x9)",
+    "Description_JP": "144ビットRAM（16×9）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x213",
+    "isDIP": true,
+    "Description": "192-bit RAM (16x12)",
+    "Description_JP": "192ビットRAM（16×12）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x214",
+    "isDIP": true,
+    "Description": "1024-bit RAM (1024x1)",
+    "Description_JP": "1024ビットRAM（1024×1）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x215",
+    "isDIP": true,
+    "Description": "1024-bit RAM (1024x1) with power-down",
+    "Description_JP": "1024ビットRAM（1024×1、パワーダウン付）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x216",
+    "Description": "256-bit RAM (64x4), common I/O",
+    "Description_JP": "256ビットRAM（64×4、共用I/O）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x217",
+    "isDIP": true,
+    "Description": "256-bit RAM (64x4)",
+    "Description_JP": "256ビットRAM（64×4）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x218",
+    "isDIP": true,
+    "Description": "256-bit RAM (32x8)",
+    "Description_JP": "256ビットRAM（32×8）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x219",
+    "isDIP": true,
+    "Description": "64-bit RAM (16x4), non-inverting outputs",
+    "Description_JP": "64ビットRAM（16×4、非反転出力）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x222",
+    "isDIP": true,
+    "Description": "64-bit FIFO memory (16x4), sync, I/O ready",
+    "Description_JP": "64ビットFIFO（16×4、同期、I/Oレディ）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x224",
+    "isDIP": true,
+    "Description": "64-bit FIFO memory (16x4), synchronous",
+    "Description_JP": "64ビットFIFO（16×4、同期）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x225",
+    "isDIP": true,
+    "Description": "80-bit FIFO memory (16x5), asynchronous",
+    "Description_JP": "80ビットFIFO（16×5、非同期）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x227",
+    "isDIP": true,
+    "Description": "64-bit FIFO memory (16x4), sync, I/O ready (open-collector)",
+    "Description_JP": "64ビットFIFO（16×4、同期、I/Oレディ、オープンコレクタ）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x228",
+    "isDIP": true,
+    "Description": "64-bit FIFO memory (16x4), synchronous (open-collector)",
+    "Description_JP": "64ビットFIFO（16×4、同期、オープンコレクタ）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x229",
+    "isDIP": true,
+    "Description": "80-bit FIFO memory (16x5), asynchronous",
+    "Description_JP": "80ビットFIFO（16×5、非同期）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x232",
+    "isDIP": true,
+    "Description": "64-bit FIFO memory (16x4), asynchronous",
+    "Description_JP": "64ビットFIFO（16×4、非同期）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x233",
+    "isDIP": true,
+    "Description": "80-bit FIFO memory (16x5), asynchronous",
+    "Description_JP": "80ビットFIFO（16×5、非同期）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x234",
+    "isDIP": true,
+    "Description": "256-bit asynchronous FIFO (64x4) with output enable",
+    "Description_JP": "256ビット非同期FIFO（64×4、出力許可入力あり）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x235",
+    "isDIP": true,
+    "Description": "320-bit FIFO memory (64x5), asynchronous",
+    "Description_JP": "320ビットFIFO（64×5、非同期）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x236",
+    "isDIP": true,
+    "Description": "256-bit asynchronous FIFO (64x4) without an output-enable pin",
+    "Description_JP": "256ビット非同期FIFO（64×4、出力許可端子なし）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x262",
+    "isDIP": true,
+    "Description": "5760-bit ROM (Teletext charset)",
+    "Description_JP": "5760ビットROM（テレテキスト文字セット）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x289",
+    "isDIP": true,
+    "Description": "64-bit RAM (16x4), inverted outputs (open-collector)",
+    "Description_JP": "64ビットRAM（16×4、反転出力、オープンコレクタ）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x292",
+    "isDIP": true,
+    "Description": "Programmable frequency divider/digital timer",
+    "Description_JP": "プログラマブル周波数分周器/デジタルタイマ",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x294",
+    "isDIP": true,
+    "Description": "Programmable frequency divider/digital timer",
+    "Description_JP": "プログラマブル周波数分周器/デジタルタイマ",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x300",
+    "isDIP": true,
+    "Description": "256-bit RAM (256x1), open-collector outputs",
+    "Description_JP": "256ビットRAM (256x1)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x301",
+    "isDIP": true,
+    "Description": "256-bit RAM (256x1), open-collector outputs",
+    "Description_JP": "256ビットRAM (256x1)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x302",
+    "isDIP": true,
+    "Description": "256-bit RAM (256x1), open-collector outputs",
+    "Description_JP": "256ビットRAM (256x1)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x309",
+    "isDIP": true,
+    "Description": "1024-bit RAM (1024x1), open-collector outputs",
+    "Description_JP": "1024ビットRAM (1024x1)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x312",
+    "Description": "144-bit RAM (16x9), open-collector outputs",
+    "Description_JP": "144ビットRAM (16x9)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x313",
+    "Description": "192-bit RAM (16x12), open-collector outputs",
+    "Description_JP": "192ビットRAM (16x12)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x314",
+    "isDIP": true,
+    "Description": "1024-bit RAM (1024x1), open-collector outputs",
+    "Description_JP": "1024ビットRAM (1024x1)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x315",
+    "isDIP": true,
+    "Description": "1024-bit RAM (1024x1) with power-down mode, open-collector outputs",
+    "Description_JP": "1024ビットRAM (1024x1)、省電力モード付、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x316",
+    "Description": "256-bit RAM (64x4), common I/O, open-collector outputs",
+    "Description_JP": "256ビットRAM (64x4)、共用I/O、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x317",
+    "isDIP": true,
+    "Description": "256-bit RAM (64x4), open-collector outputs",
+    "Description_JP": "256ビットRAM (64x4)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x318",
+    "isDIP": true,
+    "Description": "256-bit RAM (32x8), open-collector outputs",
+    "Description_JP": "256ビットRAM (32x8)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x319",
+    "isDIP": true,
+    "Description": "64-bit RAM (16x4), open-collector outputs",
+    "Description_JP": "64ビットRAM (16x4)、オープンコレクタ出力",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x361",
+    "isDIP": true,
+    "Description": "bubble memory function timing generator",
+    "Description_JP": "バブルメモリ機能タイミングジェネレータ",
+    "Rarity": "LegendaryNerd(LU)"
+  },
+  {
+    "PartNumber": "74x370",
+    "isDIP": true,
+    "Description": "2048-bit ROM (512x4), three-state",
+    "Description_JP": "2048ビットROM (512x4)、3状態",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x371",
+    "isDIP": true,
+    "Description": "2048-bit ROM (256x8), three-state",
+    "Description_JP": "2048ビットROM (256x8)、3状態",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x387",
+    "isDIP": true,
+    "Description": "1024-bit PROM (256x4), open-collector",
+    "Description_JP": "1024ビットPROM (256x4)、オープンコレクタ",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x403",
+    "isDIP": true,
+    "Description": "64-bit FIFO memory (16x4)",
+    "Description_JP": "64ビットFIFOメモリ（16×4）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x409",
+    "isDIP": true,
+    "Description": "Controller/driver for 16k/64k/256k DRAM",
+    "Description_JP": "16k/64k/256k DRAM用コントローラ/ドライバ",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x410",
+    "isDIP": true,
+    "Description": "64-bit RAM (16x4) with output register",
+    "Description_JP": "64ビットRAM（16×4、出力レジスタ付き）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x411",
+    "isDIP": true,
+    "Description": "FIFO RAM controller",
+    "Description_JP": "FIFO RAMコントローラ",
+    "Rarity": "LegendaryNerd(LU)"
+  },
+  {
+    "PartNumber": "74x413",
+    "isDIP": true,
+    "Description": "256-bit FIFO memory (64x4)",
+    "Description_JP": "256ビットFIFOメモリ（64×4）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x420",
+    "isDIP": true,
+    "Description": "32-bit check/syndrome bit generator",
+    "Description_JP": "32ビットチェック/シンドロームビットジェネレータ",
+    "Rarity": "LegendaryNerd(LU)"
+  },
+  {
+    "PartNumber": "74x429",
+    "isDIP": true,
+    "Description": "FIFO RAM controller",
+    "Description_JP": "FIFO RAMコントローラ",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x433",
+    "isDIP": true,
+    "Description": "256-bit FIFO memory (64x4)",
+    "Description_JP": "256ビットFIFOメモリ（64×4）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x436",
+    "isDIP": true,
+    "Description": "MOS memory interface line/memory driver (damping resistor)",
+    "Description_JP": "MOSメモリIF用ライン/メモリドライバ（ダンピング抵抗）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x437",
+    "isDIP": true,
+    "Description": "MOS memory interface line/memory driver",
+    "Description_JP": "MOSメモリIF用ライン/メモリドライバ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x470",
+    "isDIP": true,
+    "Description": "2048-bit PROM (256x8), open-collector",
+    "Description_JP": "2048ビットPROM（256×8、オープンコレクタ）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x471",
+    "isDIP": true,
+    "Description": "2048-bit PROM (256x8), three-state",
+    "Description_JP": "2048ビットPROM（256×8、3状態）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x472",
+    "isDIP": true,
+    "Description": "4096-bit PROM (512x8), three-state",
+    "Description_JP": "4096ビットPROM（512×8、3状態）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x473",
+    "isDIP": true,
+    "Description": "4096-bit PROM (512x8), open-collector",
+    "Description_JP": "4096ビットPROM（512×8、オープンコレクタ）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x474",
+    "isDIP": true,
+    "Description": "4096-bit PROM (512x8), three-state",
+    "Description_JP": "4096ビットPROM（512×8、3状態）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x475",
+    "isDIP": true,
+    "Description": "4096-bit PROM (512x8), open-collector",
+    "Description_JP": "4096ビットPROM（512×8、オープンコレクタ）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x476",
+    "isDIP": true,
+    "Description": "4096-bit PROM (1024x4), three-state",
+    "Description_JP": "4096ビットPROM（1024×4、3状態）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x477",
+    "isDIP": true,
+    "Description": "4096-bit PROM (1024x4), open-collector",
+    "Description_JP": "4096ビットPROM（1024×4、オープンコレクタ）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x478",
+    "isDIP": true,
+    "Description": "8192-bit PROM (1024x8), three-state",
+    "Description_JP": "8192ビットPROM（1024×8、3状態）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x479",
+    "isDIP": true,
+    "Description": "8192-bit PROM (1024x8), open-collector",
+    "Description_JP": "8192ビットPROM（1024×8、オープンコレクタ）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x525",
+    "isDIP": true,
+    "Description": "16-bit programmable counter",
+    "Description_JP": "16ビットプログラマブル・カウンタ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x526",
+    "isDIP": true,
+    "Description": "Fuse programmable identity comparator, 16-bit",
+    "Description_JP": "ヒューズ・プログラマブル同一性コンパレータ（16ビット）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x527",
+    "isDIP": true,
+    "Description": "Fuse programmable identity comparator, 8-bit + 4-bit conventional",
+    "Description_JP": "ヒューズ・プログラマブル同一性コンパレータ（8ビット＋通常4ビット）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x528",
+    "isDIP": true,
+    "Description": "Fuse programmable identity comparator, 12-bit",
+    "Description_JP": "ヒューズ・プログラマブル同一性コンパレータ（12ビット）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x570",
+    "isDIP": true,
+    "Description": "2048-bit PROM (512x4), open-collector",
+    "Description_JP": "2048ビットPROM（512×4）（オープンコレクタ）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x571",
+    "isDIP": true,
+    "Description": "2048-bit PROM (512x4), three-state",
+    "Description_JP": "2048ビットPROM（512×4）（3状態）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x572",
+    "isDIP": true,
+    "Description": "4096-bit PROM (1024x4), open-collector",
+    "Description_JP": "4096ビットPROM（1024×4）（オープンコレクタ）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x600",
+    "isDIP": true,
+    "Description": "Dynamic memory refresh controller, transparent/burst modes, for 4K/16K DRAM",
+    "Description_JP": "DRAMリフレッシュコントローラ（透過/バースト動作、4K/16K向け）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x601",
+    "isDIP": true,
+    "Description": "Dynamic memory refresh controller, transparent/burst modes, for 64K DRAM",
+    "Description_JP": "DRAMリフレッシュコントローラ（透過/バースト動作、64K向け）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x602",
+    "isDIP": true,
+    "Description": "Dynamic memory refresh controller, cycle steal/burst, for 4K/16K DRAM",
+    "Description_JP": "DRAMリフレッシュコントローラ（サイクルスチール/バースト、4K/16K向け）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x603",
+    "isDIP": true,
+    "Description": "Dynamic memory refresh controller, cycle steal/burst, for 64K DRAM",
+    "Description_JP": "DRAMリフレッシュコントローラ（サイクルスチール/バースト、64K向け）",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x608",
+    "isDIP": true,
+    "Description": "Memory cycle controller",
+    "Description_JP": "メモリ・サイクル・コントローラ",
+    "Rarity": "Maniac(SR+)"
+  },
+  {
+    "PartNumber": "74x612",
+    "isDIP": true,
+    "Description": "Memory mapper, three-state",
+    "Description_JP": "メモリマッパ（3状態）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x613",
+    "isDIP": true,
+    "Description": "Memory mapper, open-collector",
+    "Description_JP": "メモリマッパ（オープンコレクタ）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x670",
+    "isDIP": true,
+    "Description": "4 x 4 register file",
+    "Description_JP": "4×4レジスタファイル",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x700",
+    "isDIP": true,
+    "Description": "Inverting octal DRAM driver, complementary enables, three-state outputs",
+    "Description_JP": "8ビットDRAMドライバ（反転、許可入力は相補極性、3状態出力）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x708",
+    "isDIP": true,
+    "Description": "576-bit FIFO memory (64×9)",
+    "Description_JP": "576ビットFIFOメモリ（64×9）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x715",
+    "isDIP": true,
+    "Description": "Programmable video sync generator",
+    "Description_JP": "プログラマブル映像同期ジェネレータ",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x716",
+    "isDIP": true,
+    "Description": "Programmable decade counter",
+    "Description_JP": "プログラマブル10進カウンタ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x718",
+    "isDIP": true,
+    "Description": "Programmable binary counter",
+    "Description_JP": "プログラマブル2進カウンタ",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x723",
+    "isDIP": true,
+    "Description": "Quad 3-to-1 multiplexer with selectable polarity and three-state outputs (e.g., Signetics N74F723N)",
+    "Description_JP": "3入力マルチプレクサ4回路（極性選択、3状態出力、例 Signetics N74F723N）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x725",
+    "isDIP": true,
+    "Description": "Quad non-inverting 4-to-1 multiplexer with common select inputs (e.g., Signetics N74F725N)",
+    "Description_JP": "非反転4入力マルチプレクサ4回路（選択入力共通、例 Signetics N74F725N）",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x730",
+    "isDIP": true,
+    "Description": "Inverting octal DRAM driver, two active-low enables, three-state outputs",
+    "Description_JP": "8ビットDRAMドライバ（反転、許可入力は両方ともLで有効、3状態出力）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x731",
+    "isDIP": true,
+    "Description": "Non-inverting octal DRAM driver, complementary enables, three-state outputs",
+    "Description_JP": "8ビットDRAMドライバ（非反転、許可入力は相補極性、3状態出力）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x734",
+    "isDIP": true,
+    "Description": "Non-inverting octal DRAM driver, two active-low enables, three-state outputs",
+    "Description_JP": "8ビットDRAMドライバ（非反転、許可入力は両方ともLで有効、3状態出力）",
+    "Rarity": "Rare"
+  },
+  {
+    "PartNumber": "74x764",
+    "isDIP": true,
+    "Description": "Dual-port DRAM controller with an 18-bit address input latch",
+    "Description_JP": "デュアルポートDRAMコントローラ（18ビットアドレス入力ラッチ付き）",
+    "Rarity": "ManiacRare(SSR)"
+  },
+  {
+    "PartNumber": "74x839",
+    "isDIP": true,
+    "Description": "field-programmable logic array 14x32x6",
+    "Description_JP": "フィールド・プログラマブル論理アレイ（14×32×6）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x840",
+    "isDIP": true,
+    "Description": "field-programmable logic array 14x32x6, open-collector outputs",
+    "Description_JP": "フィールド・プログラマブル論理アレイ（14×32×6、オープンコレクタ出力）",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x870",
+    "isDIP": true,
+    "Description": "dual 16x4 register files",
+    "Description_JP": "16×4 レジスタファイル×2",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x871",
+    "isDIP": true,
+    "Description": "dual 16x4 register files",
+    "Description_JP": "16×4 レジスタファイル×2",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x895",
+    "isDIP": false,
+    "Description": "8-bit memory address generator",
+    "Description_JP": "8ビット メモリアドレス・ジェネレータ",
+    "Rarity": "VeryNerd(UR)"
+  },
+  {
+    "PartNumber": "74x910",
+    "isDIP": true,
+    "Description": "256-bit RAM (64x4)",
+    "Description_JP": "256ビットRAM（64×4）",
+    "Rarity": "Abolition(R+)"
+  },
+  {
+    "PartNumber": "74x920",
+    "isDIP": true,
+    "Description": "1024-bit RAM (256x4), separate data inputs and outputs",
+    "Description_JP": "1024ビットRAM（256×4、入出力分離）",
+    "Rarity": "Abolition(R+)"
+  },
+  {
+    "PartNumber": "74x921",
+    "isDIP": true,
+    "Description": "1024-bit RAM (256x4)",
+    "Description_JP": "1024ビットRAM（256×4）",
+    "Rarity": "Abolition(R+)"
+  },
+  {
+    "PartNumber": "74x968",
+    "isDIP": false,
+    "Description": "controller/driver for 16k/64k/256k/1M dRAM",
+    "Description_JP": "16k/64k/256k/1M dRAM コントローラ/ドライバ",
+    "Rarity": "SuperRare"
+  },
+  {
+    "PartNumber": "74x989",
+    "isDIP": true,
+    "Description": "64-bit RAM (16x4), inverting output",
+    "Description_JP": "64ビットRAM（16×4、反転出力）",
+    "Rarity": "Abolition(R+)"
+  },
+  {
+    "PartNumber": "74x40105",
+    "isDIP": true,
+    "CompatiblePartNumbers": [
+      "40105"
+    ],
+    "Description": "16-word by 4-bit asynchronous FIFO with three-state data outputs",
+    "Description_JP": "16ワード×4ビット非同期FIFO（3状態データ出力）",
+    "Rarity": "Normal"
+  }
+]

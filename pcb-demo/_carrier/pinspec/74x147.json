@@ -1,0 +1,133 @@
+{
+  "part": "74x147",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/TI(TexasInstruments)/CD74HC/CD74HC147.PDF",
+    "doc_id": "SCHS149G",
+    "page": 3,
+    "table": "Pin Configuration and Functions（図）/ Table 3-1 Pin Functions、p.8 Functional Block Diagram・Truth Table",
+    "checked": "2026-12-11",
+    "method": "PDF の該当ページを画像化して目視。ピン配置図（TOP VIEW）とピン機能表を相互確認",
+    "confidence": 93
+  },
+  "dir_values": [
+    "input",
+    "output",
+    "tri_state",
+    "open_collector",
+    "bidirectional",
+    "nc",
+    "power",
+    "ground"
+  ],
+  "pins": {
+    "1": {
+      "name": "~{I4}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "2": {
+      "name": "~{I5}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "3": {
+      "name": "~{I6}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "4": {
+      "name": "~{I7}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "5": {
+      "name": "~{I8}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "6": {
+      "name": "~{Y2}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "7": {
+      "name": "~{Y1}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "~{Y0}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "10": {
+      "name": "~{I9}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "11": {
+      "name": "~{I1}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "12": {
+      "name": "~{I2}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "13": {
+      "name": "~{I3}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "14": {
+      "name": "~{Y3}",
+      "dir": "output",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "15": {
+      "name": "NC",
+      "dir": "nc"
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "ピン 9 は出力 ~{Y0}。SCHS149G p.3 の Table 3-1 はピン 9 を「I0（入力）」としているが、同じページのピン配置図と p.8 の Functional Block Diagram はどちらも Y0（出力）で、この型番に入力 I0 は無い（真理値表 p.8 は I1〜I9）。表の誤記と判断した",
+    "入力・出力とも負論理。全入力 H で出力は全部 H（10 進の 0）",
+    "ピン 15 は NC（内部接続なし）"
+  ]
+}

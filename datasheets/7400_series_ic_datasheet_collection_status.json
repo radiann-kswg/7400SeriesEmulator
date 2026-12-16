@@ -1,0 +1,1109 @@
+[
+  {
+    "PartNumber": "74x00",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC00N": "NXP Semiconductors",
+      "74HC00AP": "TOSHIBA",
+      "SN74HC00N": "XBLW",
+      "U74HC00L": "UTC(Unisonic Technologies)",
+      "SN74S00N": "TI(Texas Instruments)",
+      "HD74HC00F": "RENESAS",
+      "TC74HC00AF": "TOSHIBA"
+    }
+  },
+  {
+    "PartNumber": "74x02",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC02N": "XBLW",
+      "74HC02N": "PHILIPS(NXP Semiconductors)",
+      "HD74HC02F": "RENESAS",
+      "TC74HC02AF": "(収集予定:TOSHIBA)",
+      "74S02N": "(保留)",
+      "SN74F02N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x03",
+    "GottenItems_MakerOfDataSheet": {
+      "HD74LS03P": "RENESAS",
+      "SN7403": "(収集予定:TI(Texas Instruments))",
+      "MC74HC03AN": "onsemi (Fairchild)"
+    }
+  },
+  {
+    "PartNumber": "74x04",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC04AP": "TOSHIBA",
+      "SN74HC04N": "XBLW",
+      "MM74HC04N/MC74HC04N": "FAIRCHILD(Fairchild Semiconductor)",
+      "74HCU04AP": "(収集予定:TOSHIBA)",
+      "SN74H04N": "TI(Texas Instruments)",
+      "SN74ALS04BN": "TI(Texas Instruments)",
+      "SN74AS04N": "TI(Texas Instruments)",
+      "SN74F04N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x05",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC05N": "TI(Texas Instruments)",
+      "SN74LS05N": "(収集予定:MOTOROLA)",
+      "SN74ALS05N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x06",
+    "GottenItems_MakerOfDataSheet": { "SN74LS06N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x07",
+    "GottenItems_MakerOfDataSheet": { "74HC07AP": "TOSHIBA" }
+  },
+  {
+    "PartNumber": "74x08",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC08AP": "TOSHIBA",
+      "SN74HC08N": "XBLW",
+      "74S08DC": "(保留)",
+      "MC74F08N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))",
+      "SN74ALS08N": "TI(Texas Instruments)",
+      "SN74AS08N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x09",
+    "GottenItems_MakerOfDataSheet": { "SN74LS09N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x10",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC10N": "XBLW",
+      "SN74F10N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x11",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC11N": "TI(Texas Instruments)",
+      "HD74LS11P": "(収集予定:RENESAS)",
+      "DM74AS11N": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x12",
+    "GottenItems_MakerOfDataSheet": { "SN74LS12N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x14",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC14AP": "TOSHIBA",
+      "SN74HC14N": "XBLW"
+    }
+  },
+  {
+    "PartNumber": "74x15",
+    "GottenItems_MakerOfDataSheet": { "M74LS15P": "(保留)" }
+  },
+  {
+    "PartNumber": "74x20",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC20AP": "TOSHIBA",
+      "SN74LS20N": "TI(Texas Instruments)",
+      "74F20N": "(保留)",
+      "DM74LS20N": "(保留)",
+      "DM74S20N": "(保留)",
+      "MC74F20N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))"
+    }
+  },
+  {
+    "PartNumber": "74x21",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC21AP": "TOSHIBA",
+      "SN74HC21N": "XBLW"
+    }
+  },
+  {
+    "PartNumber": "74x23",
+    "GottenItems_MakerOfDataSheet": { "SN7423N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x26",
+    "GottenItems_MakerOfDataSheet": {
+      "DM7426N": "(保留)",
+      "HD74LS26P": "RENESAS",
+      "SN74LS26N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x27",
+    "GottenItems_MakerOfDataSheet": {
+      "SN7427N": "TI(Texas Instruments)",
+      "SN74HC27N": "TI(Texas Instruments)",
+      "SN74ALS27N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x30",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC30N": "(収集予定:XBLW)",
+      "74F30PC": "(保留)",
+      "SN74H30N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x32",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC32AP": "TOSHIBA",
+      "SN74HC32N": "XBLW"
+    }
+  },
+  {
+    "PartNumber": "74x33",
+    "GottenItems_MakerOfDataSheet": { "SN74ALS33AN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x34",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS34N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x36",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS36N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x37",
+    "GottenItems_MakerOfDataSheet": { "SN74LS37N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x38",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS38N": "TI(Texas Instruments)",
+      "MC74F38N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))"
+    }
+  },
+  {
+    "PartNumber": "74x40",
+    "GottenItems_MakerOfDataSheet": { "74S40N": "(保留)" }
+  },
+  {
+    "PartNumber": "74x42",
+    "GottenItems_MakerOfDataSheet": { "TC74HC42AP": "TOSHIBA" }
+  },
+  {
+    "PartNumber": "74x47",
+    "GottenItems_MakerOfDataSheet": { "SN74LS47N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x50",
+    "GottenItems_MakerOfDataSheet": { "K1LR551/К1ЛР551": "OTHER(メーカー不明)" }
+  },
+  {
+    "PartNumber": "74x51",
+    "GottenItems_MakerOfDataSheet": { "DM74S51N": "(保留)" }
+  },
+  {
+    "PartNumber": "74x53",
+    "GottenItems_MakerOfDataSheet": { "K131LR3/К131ЛР3": "OTHER(メーカー不明)" }
+  },
+  {
+    "PartNumber": "74x54",
+    "GottenItems_MakerOfDataSheet": { "DM74LS54N": "(保留)" }
+  },
+  {
+    "PartNumber": "74x60",
+    "GottenItems_MakerOfDataSheet": { "SN7460N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x64",
+    "GottenItems_MakerOfDataSheet": {
+      "74F64N": "(保留)",
+      "MC74F64N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))"
+    }
+  },
+  {
+    "PartNumber": "74x73",
+    "GottenItems_MakerOfDataSheet": { "CD74HC73E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x74",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC74AP": "TOSHIBA",
+      "SN74HC74N": "XBLW",
+      "74S74N": "(保留)",
+      "74F74PC0R": "(保留)",
+      "SN74ALS74AN": "TI(Texas Instruments)",
+      "SN74AS74N": "TI(Texas Instruments)",
+      "SN74F74N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x75",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC75E": "TI(Texas Instruments)",
+      "F7475PC": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x76",
+    "GottenItems_MakerOfDataSheet": { "SN74LS76AN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x82",
+    "GottenItems_MakerOfDataSheet": { "SN7482N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x85",
+    "GottenItems_MakerOfDataSheet": { "SN74S85N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x86",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC86": "PHILIPS(NXP Semiconductors)",
+      "SN74HC86N": "TI(Texas Instruments)",
+      "HD74LS86P": "RENESAS"
+    }
+  },
+  {
+    "PartNumber": "74x89",
+    "GottenItems_MakerOfDataSheet": { "SN7489N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x90",
+    "GottenItems_MakerOfDataSheet": { "SN74LS90N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x93",
+    "GottenItems_MakerOfDataSheet": {
+      "DM74LS93N": "TI(Texas Instruments)",
+      "HD74LS93P": "RENESAS",
+      "SN74LS93N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x107",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC107E": "TI(Texas Instruments)",
+      "DM74LS107N": "(保留)",
+      "74107PC": "(保留)",
+      "SN74107N": "TI(Texas Instruments)",
+      "TC74HC107P": "TOSHIBA"
+    }
+  },
+  {
+    "PartNumber": "74x109",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC109N": "TI(Texas Instruments)",
+      "SN74LS109AN": "TI(Texas Instruments)",
+      "MC74F109N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))",
+      "SN74F109N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x112",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC112N": "TI(Texas Instruments)",
+      "SN74LS112AN": "TI(Texas Instruments)",
+      "74LS112N": "(保留)",
+      "HD74LS112P": "RENESAS"
+    }
+  },
+  {
+    "PartNumber": "74x113",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74S113N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x114",
+    "GottenItems_MakerOfDataSheet": {
+      "HD74LS114P": "RENESAS",
+      "SN74LS114AN": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x123",
+    "GottenItems_MakerOfDataSheet": { "74HC123AP": "TOSHIBA" }
+  },
+  {
+    "PartNumber": "74x124",
+    "GottenItems_MakerOfDataSheet": { "SN74S124N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x125",
+    "GottenItems_MakerOfDataSheet": {
+      "74AC125P": "(収集予定:TOSHIBA)",
+      "SN74HC125N": "(収集予定:XBLW)",
+      "SN74F125N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x126",
+    "GottenItems_MakerOfDataSheet": { "SN74HC126N": "XBLW" }
+  },
+  {
+    "PartNumber": "74x132",
+    "GottenItems_MakerOfDataSheet": { "SN74HC132N": "XBLW", "74S132": "(保留)" }
+  },
+  {
+    "PartNumber": "74x133",
+    "GottenItems_MakerOfDataSheet": {
+      "M74LS133P": "MITSUBISHI(Mitsubishi Electric)",
+      "SN74ALS133N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x136",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS136N": "TI(Texas Instruments)",
+      "HD74LS136P": "RENESAS"
+    }
+  },
+  {
+    "PartNumber": "74x137",
+    "GottenItems_MakerOfDataSheet": { "CD74HC137E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x138",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC138AP": "TOSHIBA",
+      "SN74HC138N": "XBLW"
+    }
+  },
+  {
+    "PartNumber": "74x139",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC139": "PHILIPS(NXP Semiconductors)",
+      "SN74HC139N": "XBLW",
+      "SN74LS139AN": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x141",
+    "GottenItems_MakerOfDataSheet": { "K155ID1/К155ИД1": "OTHER(メーカー不明)" }
+  },
+  {
+    "PartNumber": "74x145",
+    "GottenItems_MakerOfDataSheet": { "SN74LS145N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x147",
+    "GottenItems_MakerOfDataSheet": { "CD74HC147E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x148",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC148N": "TI(Texas Instruments)",
+      "SN74LS148N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x151",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC151N": "TI(Texas Instruments)",
+      "TC74HC151AP": "TOSHIBA",
+      "74F151": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x153",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC153AP": "TOSHIBA",
+      "SN74HC153N": "TI(Texas Instruments)",
+      "74LS153N": "(保留)",
+      "HD74LS153P": "RENESAS",
+      "74F153": "(保留)",
+      "SN74LS153N": "(収集予定:MOTOROLA)"
+    }
+  },
+  {
+    "PartNumber": "74x154",
+    "GottenItems_MakerOfDataSheet": { "CD74HC154EN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x155",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS155AN": "TI(Texas Instruments)",
+      "74155N": "(保留)",
+      "74155_DC": "(保留)",
+      "DM74155N": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x156",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS156N": "TI(Texas Instruments)",
+      "SN74156N": "(収集予定:TI(Texas Instruments))",
+      "SN74ALS156N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x157",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC157": "TI(Texas Instruments)",
+      "SN74HC157N": "XBLW",
+      "74F157A": "(保留)",
+      "74S157": "(保留)",
+      "DM74S157N": "(保留)",
+      "MC74F157AN": "(収集予定:FAIRCHILD(Fairchild Semiconductor))"
+    }
+  },
+  {
+    "PartNumber": "74x158",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC158N": "TI(Texas Instruments)",
+      "MC74F158N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))"
+    }
+  },
+  {
+    "PartNumber": "74x161",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC161N": "TI(Texas Instruments)",
+      "SK74LS161": "(保留)",
+      "SN74F161AN": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x162",
+    "GottenItems_MakerOfDataSheet": { "DM74LS162AN": "(保留)" }
+  },
+  {
+    "PartNumber": "74x163",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC163N": "XBLW",
+      "74LS163AN": "(保留)",
+      "SN74S163N": "TI(Texas Instruments)",
+      "DM74163AN": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x164",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC164N": "XBLW",
+      "SN74LS164N": "TI(Texas Instruments)",
+      "HD74LS164P": "RENESAS",
+      "74F164N": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x165",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC165AP": "TOSHIBA",
+      "SN74HC165N": "XBLW",
+      "SN74165N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x166",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC166E": "TI(Texas Instruments)",
+      "74166N": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x170",
+    "GottenItems_MakerOfDataSheet": { "SN74LS170N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x173",
+    "GottenItems_MakerOfDataSheet": {
+      "TC74HC173AF": "TOSHIBA",
+      "SN74LS173AN": "TI(Texas Instruments)",
+      "DM74173N": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x174",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC174N": "(収集予定:XBLW)",
+      "DM74174N": "(保留)",
+      "SN74ALS714N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x175",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC175AP": "TOSHIBA",
+      "DM74175N": "(保留)",
+      "HD74LS175P": "(収集予定:RENESAS)",
+      "74F175": "(保留)",
+      "DM74AS175AN": "(保留)",
+      "HD74175P": "(収集予定:RENESAS)"
+    }
+  },
+  {
+    "PartNumber": "74x181",
+    "GottenItems_MakerOfDataSheet": { "SN74S181NC": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x182",
+    "GottenItems_MakerOfDataSheet": { "SN74S182N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x189",
+    "GottenItems_MakerOfDataSheet": { "SN74LS189AN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x190",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC190E": "TI(Texas Instruments)",
+      "74LS190N": "RAYTHEON",
+      "SN74LS190N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x191",
+    "GottenItems_MakerOfDataSheet": { "SN74HC191N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x192",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC192E": "TI(Texas Instruments)",
+      "HD74HC192P": "RENESAS"
+    }
+  },
+  {
+    "PartNumber": "74x193",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC193N": "TI(Texas Instruments)",
+      "SN74LS193N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x194",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC194E": "TI(Texas Instruments)",
+      "74LS194AN": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x195",
+    "GottenItems_MakerOfDataSheet": {
+      "74S195N": "(保留)",
+      "SN74195N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x221",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC221E": "TI(Texas Instruments)",
+      "SN74LS221N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x227",
+    "GottenItems_MakerOfDataSheet": { "SN74LS227N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x237",
+    "GottenItems_MakerOfDataSheet": { "CD74HC237E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x238",
+    "GottenItems_MakerOfDataSheet": { "CD74HC238E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x240",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC240AP": "TOSHIBA",
+      "SN74LS240N": "TI(Texas Instruments)",
+      "74F240PC": "(保留)",
+      "MC74F240N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))",
+      "SN74ALS240AN": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x241",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC241N": "TI(Texas Instruments)",
+      "74LS241N": "(保留)",
+      "MC74HC241N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))",
+      "SN74LS241N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x242",
+    "GottenItems_MakerOfDataSheet": {
+      "TC74HC242P": "(収集予定:TOSHIBA)",
+      "HD74HC242P": "RENESAS"
+    }
+  },
+  {
+    "PartNumber": "74x243",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC243AP": "(収集予定:TOSHIBA)",
+      "DM74S273N": "(保留)",
+      "SN74ALS243AN": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x244",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC244N": "XBLW",
+      "SN74AS244N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x245",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC245N": "XBLW",
+      "74FR245PC": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x247",
+    "GottenItems_MakerOfDataSheet": { "SN74LS247N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x249",
+    "GottenItems_MakerOfDataSheet": { "SK74LS249": "(保留)" }
+  },
+  {
+    "PartNumber": "74x251",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC251N": "TI(Texas Instruments)",
+      "SN74LS251N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x253",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC253E": "TI(Texas Instruments)",
+      "DM74ALS253N": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x257",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC257N": "TI(Texas Instruments)",
+      "74LS257AN": "(保留)",
+      "74F257AN": "(保留)",
+      "SN74ALS257AN": "TI(Texas Instruments)",
+      "SN74F257N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x258",
+    "GottenItems_MakerOfDataSheet": {
+      "74F258APC": "(保留)",
+      "DM74AS258N": "(保留)",
+      "DM74LS258BN": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x259",
+    "GottenItems_MakerOfDataSheet": { "SN74HC259N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x260",
+    "GottenItems_MakerOfDataSheet": { "SN74S260N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x265",
+    "GottenItems_MakerOfDataSheet": { "SN74265N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x273",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC273AP": "TOSHIBA",
+      "SN74HC273N": "XBLW"
+    }
+  },
+  {
+    "PartNumber": "74x274",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS274N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x276",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74276N": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x279",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS279AN": "TI(Texas Instruments)",
+      "DM74279N": "(保留)",
+      "SN74LS279N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x280",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74S280N": "TI(Texas Instruments)",
+      "74F280BN": "(保留)",
+      "MC74F280N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))"
+    }
+  },
+  {
+    "PartNumber": "74x283",
+    "GottenItems_MakerOfDataSheet": { "CD74HC283E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x284",
+    "GottenItems_MakerOfDataSheet": { "SN74284N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x285",
+    "GottenItems_MakerOfDataSheet": { "SN74285N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x293",
+    "GottenItems_MakerOfDataSheet": { "SN74LS293N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x295",
+    "GottenItems_MakerOfDataSheet": { "SN74LS295BN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x298",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS298N": "TI(Texas Instruments)",
+      "SN74298N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x299",
+    "GottenItems_MakerOfDataSheet": { "SN74LS299N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x354",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC354E": "TI(Texas Instruments)",
+      "HD74HC354P": "RENESAS"
+    }
+  },
+  {
+    "PartNumber": "74x356",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HCT356E": "TI(Texas Instruments)",
+      "TC74HC356P": "(収集予定:TOSHIBA)"
+    }
+  },
+  {
+    "PartNumber": "74x365",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC365N": "TI(Texas Instruments)",
+      "74LS365ANA": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x366",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC366E": "TI(Texas Instruments)",
+      "SN74366AN": "(収集予定:TI(Texas Instruments))",
+      "DM74LS366AN": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x367",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC367N": "TI(Texas Instruments)",
+      "74367AN": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x368",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74368AN": "TI(Texas Instruments)",
+      "SN74HC368N": "TI(Texas Instruments)",
+      "DM74LS368AN": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x373",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC373AP": "TOSHIBA",
+      "SN74HC373N": "TI(Texas Instruments)",
+      "SN74S373N": "TI(Texas Instruments)",
+      "MC74F373N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))",
+      "SN74HC373N(XBLW)": "XBLW"
+    }
+  },
+  {
+    "PartNumber": "74x374",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC374N": "XBLW",
+      "74S374N": "(保留)",
+      "SN74ALS374AN": "TI(Texas Instruments)",
+      "CD74HC374N": "TI(Texas Instruments)",
+      "SN74AHC374N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x375",
+    "GottenItems_MakerOfDataSheet": {
+      "74LS375N": "(保留)",
+      "M74LS375P": "(保留)",
+      "SN74LS375N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x377",
+    "GottenItems_MakerOfDataSheet": { "SN74HC377N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x378",
+    "GottenItems_MakerOfDataSheet": { "SN74LS378N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x379",
+    "GottenItems_MakerOfDataSheet": {
+      "MC74F379N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))"
+    }
+  },
+  {
+    "PartNumber": "74x381",
+    "GottenItems_MakerOfDataSheet": { "SN74LS381AN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x382",
+    "GottenItems_MakerOfDataSheet": { "SN74LS382AN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x385",
+    "GottenItems_MakerOfDataSheet": { "SN74LS385N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x386",
+    "GottenItems_MakerOfDataSheet": { "M74LS386P": "(保留)" }
+  },
+  {
+    "PartNumber": "74x390",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC390E": "TI(Texas Instruments)",
+      "SN74LS390N": "TI(Texas Instruments)",
+      "TC74HC390P": "TOSHIBA"
+    }
+  },
+  {
+    "PartNumber": "74x393",
+    "GottenItems_MakerOfDataSheet": { "SN74HC393N": "(収集予定:XBLW)" }
+  },
+  {
+    "PartNumber": "74x395",
+    "GottenItems_MakerOfDataSheet": { "74LS395": "(保留)" }
+  },
+  {
+    "PartNumber": "74x396",
+    "GottenItems_MakerOfDataSheet": { "SN74LS396N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x399",
+    "GottenItems_MakerOfDataSheet": { "SN74LS399N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x423",
+    "GottenItems_MakerOfDataSheet": { "74HC423AP": "TOSHIBA" }
+  },
+  {
+    "PartNumber": "74x461",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74LS461NS": "MMI(Monolithic Memories)"
+    }
+  },
+  {
+    "PartNumber": "74x521",
+    "GottenItems_MakerOfDataSheet": {
+      "MC74F521N": "(収集予定:FAIRCHILD(Fairchild Semiconductor))",
+      "SN74ALS521N": "TI(Texas Instruments)",
+      "74F521PC": "FAIRCHILD(Fairchild Semiconductor)"
+    }
+  },
+  {
+    "PartNumber": "74x533",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC533E": "TI(Texas Instruments)",
+      "HD74HC533P": "RENESAS",
+      "DM74LS533N": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x540",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC540N": "TI(Texas Instruments)",
+      "CD74HC540E": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x541",
+    "GottenItems_MakerOfDataSheet": {
+      "74HC541AP": "TOSHIBA",
+      "SN74HC541N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x543",
+    "GottenItems_MakerOfDataSheet": { "74F543N": "(保留)" }
+  },
+  {
+    "PartNumber": "74x563",
+    "GottenItems_MakerOfDataSheet": { "CD74HC563E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x564",
+    "GottenItems_MakerOfDataSheet": { "CD74HC564E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x573",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC573N": "XBLW",
+      "74F573N": "(保留)",
+      "74F573PC": "(保留)",
+      "DM74AS573N": "(保留)",
+      "CD74ACT573E": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x574",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC574N": "XBLW",
+      "74F574N": "(保留)",
+      "SN74ABT574AN": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x590",
+    "GottenItems_MakerOfDataSheet": { "74HC590AP": "TOSHIBA" }
+  },
+  {
+    "PartNumber": "74x592",
+    "GottenItems_MakerOfDataSheet": { "SN74LS592N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x595",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC595": "TI(Texas Instruments)",
+      "SN74HC595N": "XBLW",
+      "U74HC595AC": "UTC(Unisonic Technologies)"
+    }
+  },
+  {
+    "PartNumber": "74x597",
+    "GottenItems_MakerOfDataSheet": { "CD74HC597E": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x620",
+    "GottenItems_MakerOfDataSheet": { "HD74HC620P": "RENESAS" }
+  },
+  {
+    "PartNumber": "74x623",
+    "GottenItems_MakerOfDataSheet": {
+      "HD74HC623P": "RENESAS",
+      "SN74ALS623AN": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x640",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC640N": "TI(Texas Instruments)",
+      "TC74HC640AP": "TOSHIBA"
+    }
+  },
+  {
+    "PartNumber": "74x645",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC645N": "TI(Texas Instruments)",
+      "DM74AS645N": "(保留)"
+    }
+  },
+  {
+    "PartNumber": "74x646",
+    "GottenItems_MakerOfDataSheet": { "TC74HC646P": "TOSHIBA" }
+  },
+  {
+    "PartNumber": "74x648",
+    "GottenItems_MakerOfDataSheet": { "SN74ALS648NT": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x670",
+    "GottenItems_MakerOfDataSheet": {
+      "CD74HC670E": "TI(Texas Instruments)",
+      "HD74LS670N": "(収集予定:RENESAS)"
+    }
+  },
+  {
+    "PartNumber": "74x682",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC682N": "TI(Texas Instruments)",
+      "SN74LS682N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x688",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74HC688N": "TI(Texas Instruments)",
+      "SN74LS688N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x725",
+    "GottenItems_MakerOfDataSheet": { "74F725": "(保留)" }
+  },
+  {
+    "PartNumber": "74x760",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74ALS760N": "TI(Texas Instruments)",
+      "SN74AS760N": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x804",
+    "GottenItems_MakerOfDataSheet": { "SN74ALS804BN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x825",
+    "GottenItems_MakerOfDataSheet": { "74F825SPC": "(保留)" }
+  },
+  {
+    "PartNumber": "74x841",
+    "GottenItems_MakerOfDataSheet": { "SN74ALS841NT": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x845",
+    "GottenItems_MakerOfDataSheet": { "74F845N": "(保留)" }
+  },
+  {
+    "PartNumber": "74x1000",
+    "GottenItems_MakerOfDataSheet": {
+      "M74ALS1000P": "(保留)",
+      "SN74ALS1000AN": "TI(Texas Instruments)"
+    }
+  },
+  {
+    "PartNumber": "74x1002",
+    "GottenItems_MakerOfDataSheet": { "SN74ALS1002AN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x1004",
+    "GottenItems_MakerOfDataSheet": { "SN74ALS1004N": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x1032",
+    "GottenItems_MakerOfDataSheet": { "SN74ALS1032AN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x1034",
+    "GottenItems_MakerOfDataSheet": { "SN74AS1034AN": "TI(Texas Instruments)" }
+  },
+  {
+    "PartNumber": "74x1244",
+    "GottenItems_MakerOfDataSheet": {
+      "SN74ALS1244AN": "(収集予定:TI(Texas Instruments))"
+    }
+  },
+  {
+    "PartNumber": "74x1804",
+    "GottenItems_MakerOfDataSheet": {
+      "DM74AS1804N": "NSC(National Semiconductor)"
+    }
+  },
+  {
+    "PartNumber": "74x5074",
+    "GottenItems_MakerOfDataSheet": { "74F5074N": "(保留)" }
+  }
+]

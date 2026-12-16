@@ -1,0 +1,103 @@
+{
+  "part": "74x165",
+  "package_pins": 16,
+  "source": {
+    "file": "datasheets/_download/XBLW/SN74HC165N.pdf",
+    "doc_id": "XBLW SN74HC165",
+    "page": 4,
+    "table": "Pin assignment (top view)",
+    "checked": "2026-12-15",
+    "method": "PDF の端子図を画像で目視し、電源・入出力と負荷の条件を照合",
+    "confidence": 94,
+    "revision": "Version 2.0",
+    "manufacturer": "XBLW",
+    "device": "SN74HC165N",
+    "package": "DIP-16",
+    "url": "https://datasheet.lcsc.com/datasheet/pdf/cb66727438162fc305a0a72b345004f1.pdf?productCode=C18723511",
+    "review_pages": "4-5, 7",
+    "review_date": "2026-12-15"
+  },
+  "pins": {
+    "1": {
+      "name": "~{PL}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "2": {
+      "name": "CP",
+      "dir": "input",
+      "attr": [
+        "clock"
+      ]
+    },
+    "3": {
+      "name": "D4",
+      "dir": "input"
+    },
+    "4": {
+      "name": "D5",
+      "dir": "input"
+    },
+    "5": {
+      "name": "D6",
+      "dir": "input"
+    },
+    "6": {
+      "name": "D7",
+      "dir": "input"
+    },
+    "7": {
+      "name": "~{Q7}",
+      "dir": "output",
+      "attr": [
+        "complement"
+      ]
+    },
+    "8": {
+      "name": "GND",
+      "dir": "ground"
+    },
+    "9": {
+      "name": "Q7",
+      "dir": "output"
+    },
+    "10": {
+      "name": "DS",
+      "dir": "input"
+    },
+    "11": {
+      "name": "D0",
+      "dir": "input"
+    },
+    "12": {
+      "name": "D1",
+      "dir": "input"
+    },
+    "13": {
+      "name": "D2",
+      "dir": "input"
+    },
+    "14": {
+      "name": "D3",
+      "dir": "input"
+    },
+    "15": {
+      "name": "~{CE}",
+      "dir": "input",
+      "attr": [
+        "active_low"
+      ]
+    },
+    "16": {
+      "name": "VCC",
+      "dir": "power"
+    }
+  },
+  "notes": [
+    "CE の立上りも CP=L でシフトを生じる。CE を L に固定して PL でロードし、CP だけで送る。"
+  ],
+  "silk_desc": "8-bit parallel-in serial-out register",
+  "silk_desc_jp": "8ビット並列入力・直列出力"
+}

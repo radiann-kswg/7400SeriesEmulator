@@ -1,0 +1,31 @@
+(kicad_sch
+  (version 20231120)
+  (generator "eeschema")
+  (generator_version "8.0")
+  (paper "A4")
+  (title_block
+    (title "74x227 Demo Circuit")
+    (date "2026-12-04")
+    (rev "0.1")
+    (company "7400 Series Collection")
+    (comment 1 "64-bit FIFO memory (16x4), sync, I/O ready (open-collector)")
+    (comment 2 "64ビットFIFO（16×4、同期、I/Oレディ、オープンコレクタ）")
+    (comment 3 "Category: 12_memory_storage")
+    (comment 4 "IC: SN74LS227N")
+  )
+  (lib_symbols
+  )
+  (text "TODO: KiCadの標準ライブラリ (74xx) からシンボルを配置して回路を作成してください。\nピン配置・真理値表は usage/12_memory_storage/74x227/ の一次資料確認チェックリストを参照。"
+    (at 50 100 0)
+    (effects
+      (font
+        (size 1.5 1.5)
+      )
+    )
+  )
+  (sheet_instances
+    (path "/"
+      (page "1")
+    )
+  )
+)

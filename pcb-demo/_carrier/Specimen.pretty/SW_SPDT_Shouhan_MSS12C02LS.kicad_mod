@@ -1,0 +1,156 @@
+(footprint "SW_SPDT_Shouhan_MSS12C02LS"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "SPDT SMD slide switch, top actuated, SHOU HAN MSS12C02LS (LCSC C3008585). Switch-terminal pads (1/2/3) and NPTH holes re-derived from SHOU HAN drawing C3008585 and user-confirmed 2026-09-16. SH corner pads and body outline still inherited from SW_SPDT_Shouhan_MSK12C02 (cross-checked against the drawing but not independently re-derived)")
+	(tags "MSK-12C02 MSK12C02 MSK12C02-HB")
+	(property "Reference" "REF**"
+		(at 0 -3.7 0)
+		(layer "F.SilkS")
+		(uuid "417def97-5f82-4f7a-acf9-03aad9058837")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SW_SPDT_Shouhan_MSS12C02LS"
+		(at 0 3.7 0)
+		(layer "F.Fab")
+		(uuid "db68452e-5272-4757-a90a-85faa10aebd9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "adef29a9-6957-46ae-9aec-d767eb1af250")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "580bea7f-3f07-4902-a38f-936934782885")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	(pad "" np_thru_hole circle
+		(at -1.5 0)
+		(size 0.8 0.8)
+		(drill 0.8)
+		(layers "*.Mask")
+		(uuid "1523e837-d046-4557-b77b-3d12b301121a")
+	)
+	(pad "" np_thru_hole circle
+		(at 1.5 0)
+		(size 0.8 0.8)
+		(drill 0.8)
+		(layers "*.Mask")
+		(uuid "0cab0e85-58b4-457b-981f-297715f275b2")
+	)
+	(pad "1" smd roundrect
+		(at -2.25 -1.8)
+		(size 0.8 1.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "9b626431-7110-4ed5-8883-410922db7114")
+	)
+	(pad "2" smd roundrect
+		(at 0.75 -1.8)
+		(size 0.8 1.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "23b035c2-142e-4d9f-a1c2-f74c9729457e")
+	)
+	(pad "3" smd roundrect
+		(at 2.25 -1.8)
+		(size 0.8 1.6)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "f16d3ee9-cdc1-4be0-b336-e5d9c8eab96b")
+	)
+	(pad "SH" smd roundrect
+		(at -3.675 -1.1)
+		(size 1.05 0.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "81535736-f203-42e6-b2cf-be7022b241d1")
+	)
+	(pad "SH" smd roundrect
+		(at -3.675 1.1)
+		(size 1.05 0.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "d32e90ce-b8b6-45ec-b534-91013ee5b93d")
+	)
+	(pad "SH" smd roundrect
+		(at 3.675 -1.1)
+		(size 1.05 0.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "ea383c62-b967-42d9-a3ef-f9b3d12c11e0")
+	)
+	(pad "SH" smd roundrect
+		(at 3.675 1.1)
+		(size 1.05 0.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(uuid "7db09242-bf46-4e7f-8ba9-0892e0ab02c7")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../../Specimen.3dshapes/SW_SPDT_Shouhan_MSS12C02LS.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+	(fp_rect (start -4.5 -2.85) (end 4.5 1.7) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "4117a12e-2a0c-5c2c-9c05-f6ad5963bf0f"))
+	(fp_rect (start -3.35 -1.4) (end 3.35 1.4) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab") (uuid "222cac70-31c6-5998-9c99-cfb3dbd3323b"))
+)
