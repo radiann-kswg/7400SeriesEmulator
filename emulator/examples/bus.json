@@ -1,0 +1,14 @@
+{
+  "inputs": ["A", "B", "EA", "EB"],
+  "parts": [
+    { "ref": "U1", "model": "TRI", "in": ["A", "EA"], "out": "BUS" },
+    { "ref": "U2", "model": "TRI", "in": ["B", "EB"], "out": "BUS" }
+  ],
+  "events": [
+    { "A": 0, "B": 1, "EA": 0, "EB": 0 },
+    { "EA": 1 },
+    { "EB": 1 },
+    { "EA": 0 },
+    { "B": "X" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "inputs": ["CLK"],
+  "parts": [
+    { "ref": "U1", "model": "TFF_FALL", "in": ["CLK"], "out": "Q0", "initial": 1 },
+    { "ref": "U2", "model": "TFF_FALL", "in": ["Q0"], "out": "Q1", "initial": 1 },
+    { "ref": "U3", "model": "TFF_FALL", "in": ["Q1"], "out": "Q2", "initial": 0 }
+  ],
+  "events": [{ "CLK": 1 }, { "CLK": 0 }, {}]
+}

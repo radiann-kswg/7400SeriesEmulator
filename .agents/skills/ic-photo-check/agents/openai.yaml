@@ -1,3 +1,0 @@
-interface:
-  display_name: "IC の型番と現物照合"
-  short_description: "7400・4000 系の刻印写真を台帳と照合し、写真不足と未着を区別します"

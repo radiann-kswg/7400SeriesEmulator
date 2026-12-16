@@ -1,0 +1,35 @@
+# 参照元とライセンスの扱い
+
+2026-12-16 時点のローカル試作用の技術記録。正式な法務承認や再配布の許諾を示す文書ではない。
+
+## 本体と読み取り専用の参照
+
+試験リポジトリに元からある [MIT License](LICENSE) を維持した。新たなライセンス選定は保留している。
+会話設定の SOUL.md は別扱いで、[ROLEPLAY-LICENSE.md](ROLEPLAY-LICENSE.md) に従う（CC BY-NC 4.0）。
+`package.json` は private とし、梱包対象を本体のプログラム、試験、自作例、画面、説明に絞った。
+npm の private 設定は GitHub リポジトリの可視性に影響しない。
+
+| 参照先 | 取得元 | 使用対象 | ルートのライセンス |
+|---|---|---|---|
+| collection | [7400SeriesCollection](https://github.com/radiann-kswg/7400SeriesCollection) | 対象の端子表 | MIT |
+| structures | [7400SeriesStructures](https://github.com/radiann-kswg/7400SeriesStructures) | JS 動作モデル、NAND による XOR の回路と検証器 | MIT |
+| series4000 | [4000SeriesCollection](https://github.com/radiann-kswg/4000SeriesCollection) | 4030 の端子表 | MIT |
+| structure4000 | [4000SeriesStructure](https://github.com/radiann-kswg/4000SeriesStructure) | 伝送ゲート回路と検証器 | MIT |
+| processor | [7400SeriesProcessor](https://github.com/radiann-kswg/7400SeriesProcessor) | reg8_574 と OUT の命令・構造モデル | MIT |
+| decimalist | [7400SeriesDecimalistProcessor](https://github.com/radiann-kswg/7400SeriesDecimalistProcessor) | out、端子表、命令・カードモデル | MIT |
+| decimalist/structure | [BiQuinaryDecimalistStructure](https://github.com/radiann-kswg/BiQuinaryDecimalistStructure) | 二五進モデル | MIT |
+| upstream/digital | [Digital v0.31](https://github.com/hneemann/Digital/tree/816eff502ed582c0c15e98c6344f7d30677bdfc2) | 対応ソースの版を固定 | GPL v3 |
+
+各サブモジュールは独立したリポジトリ。各ルートの表示が、内部のデータシート・図版・フォント・キャラクター等すべての利用条件を決めるわけではない。
+各上流の LICENSE と個別の条件を維持する。MIT 対象のコードを複製・再配布する場合は著作権表示と許諾文を添える。
+非公開の台帳、購入情報、PDF、素材、公式回路の複製を出力に含めない。
+
+## Digital の境界
+
+- [Git の submodule](https://git-scm.com/docs/gitsubmodules) として URL とコミットを記録する。標準の Git 取得だけで Digital のソースや実行ファイルを本体へ複製する構成は取らない。
+- [公式リリース](https://github.com/hneemann/Digital/releases/tag/v0.31) は利用者が別途展開する。JAR と使用する DIL 定義の SHA-256 を [fixture.mjs](emulator/fixture.mjs) で照合する。値は手元で測った再現用の値で、発行者の署名を保証しない。
+- CLI・GUI は独立実装。任意試験だけが自作の結線とテスト表を一時ファイルに書き、別 JVM の Digital CLI を起動して終了値と出力を読む。Java のリンク、コードの転用、JAR、標準回路ライブラリ、JRE、KiCad の同梱は行わない。
+- [Digital の GPL v3](https://github.com/hneemann/Digital/blob/v0.31/LICENSE) 第2条は未改変プログラムの実行を認める。第5条の独立した著作物の集積に該当すれば、他の部分に GPL が自動的に及ぶわけではない。サブモジュールや別プロセスという形式だけでは独立性は確定しない。
+- 公開・配布の前に、実際の配布物と両者の結合の程度を再確認する。ソース一式や変更版の配布は第4・5条、バイナリ配布は第6条の対応ソース提供方法も確認し、必要な表示・許諾文・変更表示を揃える。再帰取得後の作業ツリーを丸ごと ZIP にしない。Digital のライブラリや依存物にも個別の条件があり得る。
+
+確認には `git ls-files --stage` と `npm pack --dry-run --ignore-scripts --json` を使う。npm 梱包の確認は Git の履歴や別の配布方法まで保証しない。

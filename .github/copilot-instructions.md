@@ -1,6 +1,4 @@
-# GitHub Copilot 向けの入口 — 7400 シリーズ IC Collection Database
+# GitHub Copilot 向けの入口 — 7400SeriesEmulator
 
-作業の前にルートの [`AGENTS.md`](../AGENTS.md) を読み、その指示に従う。
-
-- Copilot のコーディングエージェント・コードレビュー・VS Code（`AGENTS.md` を読む設定）は、ルートの `AGENTS.md` を直接読む。このファイルは、`AGENTS.md` を読まない Copilot の機能のための入口として置いている。
-- VS Code の Local チャットでは [`/factcheck-interactive 74x00`](prompts/factcheck-interactive.prompt.md) で起動する。Copilot セッションでは型番を添えて [対話型ファクトチェック手順](../AGENTS.md#対話型ファクトチェック手順)の実施をチャットで依頼できる。
+最初にルートの [AGENTS.md](../AGENTS.md) と [SOUL.md](../SOUL.md) を末尾まで読む。
+Copilot のセットアップ環境では Node.js 単体の試験を使う。追加環境は [README](../README.md) を参照する。

@@ -1,14 +1,21 @@
 [submodule "structures"]
 	path = structures
 	url = https://github.com/radiann-kswg/7400SeriesStructures.git
-[submodule "third_party/fonts/x12y12pxMaruMinya"]
-	path = third_party/fonts/x12y12pxMaruMinya
-	url = https://github.com/hicchicc/x12y12pxMaruMinya
-	shallow = true
-[submodule "third_party/fonts/x8y12pxDenkiChip"]
-	path = third_party/fonts/x8y12pxDenkiChip
-	url = https://github.com/hicchicc/x8y12pxDenkiChip
-	shallow = true
 [submodule "series4000"]
 	path = series4000
 	url = https://github.com/radiann-kswg/4000SeriesCollection.git
+[submodule "collection"]
+	path = collection
+	url = https://github.com/radiann-kswg/7400SeriesCollection.git
+[submodule "decimalist"]
+	path = decimalist
+	url = https://github.com/radiann-kswg/7400SeriesDecimalistProcessor.git
+[submodule "processor"]
+	path = processor
+	url = https://github.com/radiann-kswg/7400SeriesProcessor.git
+[submodule "structure4000"]
+	path = structure4000
+	url = https://github.com/radiann-kswg/4000SeriesStructure.git
+[submodule "upstream/digital"]
+	path = upstream/digital
+	url = https://github.com/hneemann/Digital.git

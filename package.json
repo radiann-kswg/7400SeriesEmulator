@@ -1,0 +1,14 @@
+{
+  "name": "7400-series-emulator",
+  "version": "0.1.0-local",
+  "files": ["emulator/*.mjs", "emulator/reference.py", "emulator/examples/*.json", "emulator/ui/*.mjs", "emulator/ui/*.html", "emulator/ui/*.css", "emulator/test/*.mjs", "THIRD_PARTY.md"],
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "gui": "node emulator/cli.mjs gui",
+    "test": "node --test emulator/test/*.test.mjs",
+    "compare": "node emulator/cli.mjs compare",
+    "demo": "node emulator/cli.mjs run emulator/examples/ripple.json"
+  }
+}

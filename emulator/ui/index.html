@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>7400 Series Emulator</title>
+  <link rel="stylesheet" href="/ui.css">
+</head>
+<body>
+  <header>
+    <div class="logo" aria-hidden="true">74</div>
+    <h1>7400 Series <span>Emulator</span></h1>
+    <small id="origin">LOCAL · LOGIC</small>
+  </header>
+  <main>
+    <nav aria-label="回路の選択" id="profiles"></nav>
+    <div class="bar">
+      <h2 id="title"></h2>
+      <span id="status" role="status"></span>
+      <div class="toolbar">
+        <button id="reset">初期状態</button>
+        <button id="prev">← 戻る</button>
+        <button id="next">1 段進む →</button>
+        <button id="clock" hidden>CLK 1 周期</button>
+        <button id="settle" class="primary">整定まで</button>
+      </div>
+    </div>
+    <div id="error" role="alert" hidden></div>
+    <div class="layout">
+      <section class="board">
+        <div class="row"><h3>回路</h3><span id="step"></span></div>
+        <svg viewBox="0 0 780 300" id="diagram" role="img" aria-label="現在の結線と信号値"></svg>
+        <p id="note"></p>
+      </section>
+      <section class="panel">
+        <div class="row"><h3>入力スイッチ</h3><small>0 / 1</small></div>
+        <div id="inputs"></div>
+        <div id="inspect" aria-live="polite"></div>
+      </section>
+    </div>
+    <section class="scope">
+      <div class="row"><h3>波形</h3><small>論理ステップ</small>
+        <div class="toolbar"><button id="json">JSON ↓</button><button id="csv">CSV ↓</button></div>
+      </div>
+      <div class="scroll"><div id="plot"></div></div>
+      <div class="row foot">
+        <span>列を選択すると、その時点の回路を表示します。</span>
+        <span>0 低　1 高　X 不明　Z 非駆動</span>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/ui.mjs"></script>
+</body>
+</html>

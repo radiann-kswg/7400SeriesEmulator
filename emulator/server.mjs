@@ -1,0 +1,82 @@
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { pins } from './compare.mjs'
+import { vectors } from './cases.mjs'
+import { patterns } from './patterns.mjs'
+
+// Cache the checked card for interactive input. Opening or resetting it rechecks Git.
+const cards=new Map()
+
+const routes = new Map([
+  ['/', 'ui/index.html'], ['/ui.css','ui/style.css'], ['/ui.mjs','ui/app.mjs'],
+  ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
+])
+const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json'}
+const port=Number(process.env.PORT || 7457)
+const host='127.0.0.1'
+const origin='http://'+host+':'+port
+const server=createServer(async(req,res)=>{
+  res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+  res.setHeader('Cache-Control','no-store')
+  res.setHeader('X-Content-Type-Options','nosniff')
+  if(req.headers.host!==host+':'+port || (req.headers.origin && req.headers.origin!==origin)) {
+    res.writeHead(403).end(); return
+  }
+  try {
+    const path=routes.get(req.url)
+    if (path && req.method==='GET') {
+      const data=await readFile(new URL(path,import.meta.url))
+      res.writeHead(200,{'Content-Type':types[path.split('.').pop()]+'; charset=utf-8'}).end(data)
+      return
+    }
+    if (req.url==='/4030.json' && req.method==='GET') {
+      const versions=pins(['4030'],false)
+      const [[{inputs,rows},gates]]=patterns('4030')
+      const parts=gates.map(({a,b,y},i)=>({ref:'G'+i,model:'XOR',in:[a,b],out:y}))
+      const events=[0,85,170,255].map(i=>Object.fromEntries(inputs.map(n=>[n,rows[i][n]])))
+      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({inputs,parts,events,versions}))
+      return
+    }
+    const id=req.url.match(/^\/card\/(out|reg8_574)$/)?.[1]
+    if (id && req.method==='POST' && req.headers['content-type']==='application/json') {
+      let body=''
+      for await (const chunk of req) {
+        body+=chunk
+        if(body.length>50000) throw Error('Input too large')
+      }
+      const events=JSON.parse(body)
+      if (!Array.isArray(events) || events.length>128) throw Error('最大 128 ステップです。')
+      if (!events.length || !cards.has(id)) {
+        const versions=pins([id],false)
+        const {cardFor,traceCard}=await import('./cards.mjs')
+        cards.set(id,{card:cardFor(id),inputs:vectors(id).inputs,traceCard,versions})
+      }
+      const {card,inputs,traceCard,versions}=cards.get(id)
+      const bits=(a,p)=>Object.fromEntries(Array.from({length:8},(_,i)=>[p(i),(a>>i)&1]))
+      const d=a=>bits(a,i=>'D'+i)
+      const a=v=>bits(v,i=>'A'+(i>>2)+'_'+['X0','X1','X2','Y'][i%4])
+      const demo=id==='reg8_574' ?
+        [{...d(0xa5),CLK:0,OE_n:0},{CLK:1},{CLK:0,...d(0x5a)},{OE_n:1},{OE_n:0},{CLK:1}] :
+        [{...a(0x8b),CLK:0,OUTLD_n:0,WINH:0,CLR:0,C:0,SH0_n:1,SH1_n:1},
+          {CLK:1},{SH0_n:0,SH1_n:0},{CLK:0,WINH:1,...a(0),C:1},{CLK:1},
+          {CLK:0,WINH:0},{CLK:1},{CLR:1,SH0_n:1,SH1_n:1}]
+      const rows=[]
+      for (const patch of events.length ? events : demo) {
+        if (!patch || Array.isArray(patch) || typeof patch!=='object' ||
+          Object.entries(patch).some(([k,v])=>!inputs.includes(k) || ![0,1].includes(v)))
+          throw Error('Invalid input')
+        const row={...rows.at(-1),...patch}
+        if(inputs.some(k=>!Object.hasOwn(row,k))) throw Error('Missing input')
+        rows.push(row)
+      }
+      const result=traceCard({id,inputs,outputs:[],rows},card,true)
+      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({...result,inputs,events:rows,versions}))
+      return
+    }
+    res.writeHead(404).end()
+  } catch(e) {
+    console.error(e.message)
+    res.writeHead(400).end('入力または参照版を確認してください。')
+  }
+})
+server.listen(port,host,()=>console.log('7400SeriesEmulator  '+origin))
