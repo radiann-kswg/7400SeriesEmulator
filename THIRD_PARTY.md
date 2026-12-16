@@ -15,14 +15,18 @@ npm の private 設定は GitHub リポジトリの可視性に影響しない�
 | structures | [7400SeriesStructures](https://github.com/radiann-kswg/7400SeriesStructures) | JS 動作モデル、NAND による XOR の回路と検証器 | MIT |
 | series4000 | [4000SeriesCollection](https://github.com/radiann-kswg/4000SeriesCollection) | 4030 の端子表 | MIT |
 | structure4000 | [4000SeriesStructure](https://github.com/radiann-kswg/4000SeriesStructure) | 伝送ゲート回路と検証器 | MIT |
-| processor | [7400SeriesProcessor](https://github.com/radiann-kswg/7400SeriesProcessor) | reg8_574 と OUT の命令・構造モデル | MIT |
+| processor | [7400SeriesProcessor](https://github.com/radiann-kswg/7400SeriesProcessor) | reg8_574、アセンブラ、乗算例、命令・構造モデル | MIT |
 | decimalist | [7400SeriesDecimalistProcessor](https://github.com/radiann-kswg/7400SeriesDecimalistProcessor) | out、端子表、命令・カードモデル | MIT |
-| decimalist/structure | [BiQuinaryDecimalistStructure](https://github.com/radiann-kswg/BiQuinaryDecimalistStructure) | 二五進モデル | MIT |
+| decimalist/structure | [BiQuinaryDecimalistStructure](https://github.com/radiann-kswg/BiQuinaryDecimalistStructure) | 二五進モデルと show カード | MIT |
 | upstream/digital | [Digital v0.31](https://github.com/hneemann/Digital/tree/816eff502ed582c0c15e98c6344f7d30677bdfc2) | 対応ソースの版を固定 | GPL v3 |
 
 各サブモジュールは独立したリポジトリ。各ルートの表示が、内部のデータシート・図版・フォント・キャラクター等すべての利用条件を決めるわけではない。
 各上流の LICENSE と個別の条件を維持する。MIT 対象のコードを複製・再配布する場合は著作権表示と許諾文を添える。
 非公開の台帳、購入情報、PDF、素材、公式回路の複製を出力に含めない。
+
+## 既存 CPU の資料
+
+TD4 は [OUCC の命令表](https://oucc.org/blog/articles/2023-12-18-td4/)と[命令後のフラグの解説](https://qiita.com/mikecat_mixc/items/c1f6086d6e85682f783b)、TTM8 は[ビット・トレード・ワンの取扱説明書 v1.2](https://bit-trade-one.co.jp/forPress/TTM8_manual_1_2.pdf#page=24)を参照した。命令の動作を基に試験プログラムと論理回路を作成した。書籍、PDF、図版、既存の回路ファイルやプログラム例は収録していない。
 
 ## Digital の境界
 

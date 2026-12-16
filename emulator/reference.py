@@ -28,6 +28,73 @@ def writes():
     return values
 
 
+def binary_cpu():
+    """Compare both native implementations before exporting instruction boundaries."""
+    sys.path.insert(0, str(ROOT / "processor"))
+    from sim.asm import assemble
+    from sim.machine import Machine
+    from sim.structural import Structural
+
+    demo = (ROOT / "processor/sim/programs/mul_nixie.asm").read_text(encoding="utf8")
+    # Extra coverage for all opcodes, including both carry inputs and a real IN byte.
+    extra = """
+        LDI 0
+        LDI 3
+        ST 15
+        IN 2
+        ADDI 1
+        ADC 15
+        ADD 15
+        SUBI 1
+        SUB 15
+        ADCI 255
+        CMP 15
+        CMPI 0
+        MULI 15
+        MUL 15
+        XOR 15
+        OUT 3
+        IN 0
+        OUT 0
+        HLT
+    """
+    runs = []
+    for name, source in [("mul", demo), ("ops", extra)]:
+        rom = assemble(source)
+        ports = [255] * 16
+        ports[2] = 0xff if name == "mul" else 0xfe
+        m, s = Machine(rom, ports), Structural(rom, ports)
+        valid = 0
+
+        def snapshot(cpu):
+            ram = [None if x is None else x | (y << 4)
+                   for x, y in zip(cpu.ram_lo.mem, cpu.ram_hi.mem)]
+            return dict(pc=cpu.pc, a=cpu.a, c=cpu.c, z=cpu.z, ram=ram,
+                        out=cpu.out.copy(), valid=valid)
+
+        states = [snapshot(m)]
+        ops = set()
+        while not m.halted:
+            if m.cycles >= 256:
+                raise ValueError("Did not halt")
+            op = rom[m.pc] >> 12
+            ops.add(op)
+            m.step()
+            s.cycle()
+            if s.a_ld != int(op < 8 or op in (10, 11, 14)):
+                raise ValueError("A_LD mismatch")
+            valid |= s.a_ld
+            if snapshot(m) != snapshot(s):
+                raise ValueError(f"CPU mismatch {name} at step {m.cycles}")
+            states.append(snapshot(m))
+        if name == "mul" and (m.cycles, m.pc, m.out[:2]) != (67, 34, [0x43, 1]):
+            raise ValueError("13 x 11 demonstration changed")
+        if name == "ops" and ops != set(range(16)):
+            raise ValueError("Missing opcode")
+        runs.append(dict(name=name, rom=rom, states=states, input=ports[2]))
+    return runs
+
+
 def schematic(profile):
     source = "structures" if profile == "xor_from_nand" else "structure4000"
     sys.path.insert(0, str(ROOT / source / "scripts"))
@@ -72,4 +139,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Assertions required")
     name = sys.argv[1]
-    print(json.dumps(writes() if name == "reg8_574" else schematic(name)))
+    if name == "7400sccp8":
+        print(json.dumps(binary_cpu()))
+    else:
+        print(json.dumps(writes() if name == "reg8_574" else schematic(name)))

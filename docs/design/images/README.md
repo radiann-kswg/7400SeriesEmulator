@@ -6,6 +6,7 @@
 | --- | --- |
 | [ripple.png](ripple.png) | [3 ビットカウンタ](../../../emulator/examples/ripple.json) を CLI で実行し、最初の立ち下がりで変わる信号を描きます。横軸は論理段です |
 | [emulator_map.png](emulator_map.png) | [カードの端子接続](../../../emulator/cards.mjs) と [比較試験](../../../emulator/compare.mjs) の関係を示します |
+| [td4_branch.png](td4_branch.png) | [TD4 の試験表](../../../emulator/trainers.mjs) から、クロックの立ち上がり後の PC と CF を読み、JNC が分岐する場合と次の番地に進む場合を並べます。番地は十進表記です |
 
 ## 再生成
 

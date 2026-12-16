@@ -129,4 +129,38 @@ Export-Board emulator_map 402 '出力カードの結線を、同じ入力で２�
     Write-Silk 380 359 '試験条件' 18 $blue
     Write-Silk 592 359 '対象は各カードの論理部。遅延は測らない。' 18 $muted
 }
+# Use the same CLK-high checkpoints as the embedded Digital test.
+$readTD4 = @'
+import {pathToFileURL} from 'node:url'
+const {td4}=await import(pathToFileURL(process.argv[1]))
+const {rows}=td4().suite
+const pc=r=>r.PC0+2*r.PC1+4*r.PC2+8*r.PC3
+console.log(JSON.stringify(rows.filter(r=>r.CLK && !r.RST).map(r=>({pc:pc(r),cf:r.CF0}))))
+'@
+$td4 = node --input-type=module -e $readTD4 "$src/trainers.mjs" | ConvertFrom-Json
+if (($td4[0,1,2,10,11,12].pc -join ',') -ne '1,2,3,11,12,14' -or
+    ($td4[1,11].cf -join ',') -ne '1,0') { throw 'Review the TD4 example before redrawing.' }
+Export-Board td4_branch 396 'ＴＤ４　　同じ条件分岐で、次の番地はどう変わる？' {
+    foreach ($row in 0,1) {
+        $i = 10*$row
+        $y = 138+124*$row
+        $carry = $td4[$i+1].cf
+        foreach ($x in 304,704) {
+            Add-Trace $x $y ($x+112) $y $blue 3
+            Add-Trace ($x+100) ($y-8) ($x+112) $y $blue 3
+            Add-Trace ($x+100) ($y+8) ($x+112) $y $blue 3
+        }
+        Add-Panel 64 ($y-50) 240 100
+        Add-Panel 416 ($y-50) 288 100
+        Add-Panel 816 ($y-50) 248 100 $gold $panel 2
+        Write-Silk 184 ($y-20) "PC = $($td4[$i].pc)" 18 $muted -Signal -Center
+        Write-Silk 184 ($y+18) @('ADD A, 1','OUT 3')[$row] 24 $silk -Signal -Center
+        Write-Silk 360 ($y-24) "CF=$carry" 21 $blue -Signal -Center
+        Write-Silk 560 ($y-20) "PC = $($td4[$i+1].pc)" 18 $muted -Signal -Center
+        Write-Silk 560 ($y+18) @('JNC 15','JNC 14')[$row] 24 $silk -Signal -Center
+        Write-Silk 940 ($y-20) @('次の番地へ','指定した番地へ')[$row] 18 $silk -Center
+        Write-Silk 940 ($y+18) "PC = $($td4[$i+2].pc)" 27 $gold -Signal -Center
+    }
+    Write-Silk 64 354 '直前の命令が残したＣＦが０のときだけ、ＪＮＣは指定した番地に飛ぶ。' 18 $muted
+}
 $fonts.Dispose()
