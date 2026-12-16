@@ -1,7 +1,10 @@
-# Windows / PowerShell 7. Draw the README figures at twice their design size.
+# Windows / PowerShell 7. Check the README figures against the emulator and draw drafts at twice their design size.
+# The PNGs in this folder are exported from the Claude Design canvas; the drafts go to .temp/figures.
 using namespace System.Drawing
-param([string]$FontRoot = "$PSScriptRoot/../../../collection/third_party/fonts")
+param([string]$FontRoot = "$PSScriptRoot/../../../collection/third_party/fonts",
+      [string]$OutDir = "$PSScriptRoot/../../../.temp/figures")
 $ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Force $OutDir | Out-Null
 $fonts = [Text.PrivateFontCollection]::new()
 foreach ($name in 'x12y12pxMaruMinya','x8y12pxDenkiChip') {
     $fonts.AddFontFile((Resolve-Path "$FontRoot/$name/fonts/ttf/$name.ttf").Path)
@@ -57,7 +60,7 @@ function Export-Board($file,$h,$title,$draw) {
         $ring.Dispose()
         Write-Silk 64 50 $title 24
         & $draw
-        $bitmap.Save("$PSScriptRoot/$file.png",[Imaging.ImageFormat]::Png)
+        $bitmap.Save("$OutDir/$file.png",[Imaging.ImageFormat]::Png)
     } finally {
         $g.Dispose()
         $bitmap.Dispose()
