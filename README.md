@@ -132,6 +132,17 @@ Digital で `.temp/cpu/pc_card.dig` を開くと、74161 が 2 個と 74573 が 
 
 同じ結線で乗算を実行する `pc_mul.dig` と、全 16 OP を含む `pc_ops.dig` も出力します。[検証記録](work-in-progress/2026-12-16_pc.md) の件数は通常の 980 行と別に集計しています。論理モデルは HC と F の電圧差やローダ切り替え時の遅延を扱いません。
 
+#### 7400sCCP のローダと交換用 I/O、16 bit の機能案を試す
+
+上記の Digital 環境で、リポジトリ直下から実行します。後者は collection、structures、processor の参照も確認します。
+
+```sh
+node emulator/loader-check.mjs
+node emulator/exchange-check.mjs
+```
+
+ローダの停止と再開、8 番の選択、9・A 番の比較、16 bit の左右シフトと部分積の保存を、[機能回路と誤配線の対照試験](work-in-progress/2026-12-18_exchange.md)で確認します。既存の CPU 比較とは別に実行します。
+
 ## 詳しく
 
 見出しを開くと、その項目の説明が出ます。
