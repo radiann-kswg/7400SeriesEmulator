@@ -1,6 +1,6 @@
 [submodule "structures"]
 	path = structures
-	url = https://github.com/radiann-kswg/7400SeriesStructures.git
+	url = https://github.com/radiann-kswg/7400SeriesStructure.git
 [submodule "series4000"]
 	path = series4000
 	url = https://github.com/radiann-kswg/4000SeriesCollection.git

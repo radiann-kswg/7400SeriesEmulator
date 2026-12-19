@@ -12,7 +12,7 @@ npm の private 設定は GitHub リポジトリの可視性に影響しない�
 | 参照先 | 取得元 | 使用対象 | ルートのライセンス |
 |---|---|---|---|
 | collection | [7400SeriesCollection](https://github.com/radiann-kswg/7400SeriesCollection) | 対象の端子表 | MIT |
-| structures | [7400SeriesStructures](https://github.com/radiann-kswg/7400SeriesStructures) | JS 動作モデル、NAND による XOR の回路と検証器 | MIT |
+| structures | [7400SeriesStructure](https://github.com/radiann-kswg/7400SeriesStructure) | JS 動作モデル、NAND による XOR の回路と検証器 | MIT |
 | series4000 | [4000SeriesCollection](https://github.com/radiann-kswg/4000SeriesCollection) | 4030 の端子表 | MIT |
 | structure4000 | [4000SeriesStructure](https://github.com/radiann-kswg/4000SeriesStructure) | 伝送ゲート回路と検証器 | MIT |
 | processor | [7400SeriesProcessor](https://github.com/radiann-kswg/7400SeriesProcessor) | reg8_574、アセンブラ、乗算例、命令・構造モデル | MIT |
