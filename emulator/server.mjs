@@ -34,10 +34,11 @@ const server=createServer(async(req,res)=>{
       res.writeHead(200,{'Content-Type':types[path.split('.').pop()]+'; charset=utf-8'}).end(data)
       return
     }
-    const cpu=req.url.match(/^\/cpu\/([a-z][a-z0-9_-]*)\.json$/)?.[1] ?? (req.url==='/td4.json'?'td4':null)
+    const match=req.url.match(/^\/cpu\/([a-z0-9][a-z0-9_-]*)\.json(?:\?test=([a-z0-9_-]+))?$/)
+    const cpu=match?.[1] ?? (req.url==='/td4.json'?'td4':null)
     if ((req.url==='/cpus.json' || cpu) && req.method==='GET') {
       const registry=cpuRegistry()
-      const data=cpu?await registry.open(cpu):registry.list
+      const data=cpu?await registry.open(cpu,match?.[2]):registry.list
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(data))
       return
     }

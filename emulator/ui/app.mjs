@@ -93,9 +93,14 @@ const columnLimit=40
 let firstColumn=0
 function plot() {
   const rows=[]
-  const names=stoppedCPU()?[...new Set([...result.changes.filter(c=>c.delta===512).map(c=>c.net),...spec.inputs])]:
+  let names=stoppedCPU()?[...new Set([...result.changes.filter(c=>c.delta===512).map(c=>c.net),...spec.inputs])]:
     result.isa?[...spec.inputs,...spec.tests.outputs]:
     isCPU()?['CLK','RST','CF0',...spec.tests.outputs.filter(n=>n!=='CF0'),'IN0','IN1','IN2','IN3']:Object.keys(points[0].values)
+  if (result.isa?.fields.Q) {
+    const group=$('signals').value
+    names=group==='control'?names.filter(n=>!/^(RAM|OUT)/.test(n)):
+      ['CLK','Q0','Q1','WRn0','OSTBn0',...names.filter(n=>n.startsWith(group))]
+  }
   const limited=isCPU() || stoppedCPU()
   firstColumn=limited?Math.max(0,Math.min(index-columnLimit/2,points.length-columnLimit)):0
   const visible=limited?points.slice(firstColumn,firstColumn+columnLimit):points
@@ -169,15 +174,16 @@ function render() {
     track.scrollLeft+=offset-left-Math.floor((track.clientWidth-left-marker.offsetWidth)/2)
 }
 
-async function load(key,events) {
+async function load(key,events,test) {
   if(busy) return
   busy=true
+  $('trial').disabled=true
   $('error').hidden=true
   $('status').textContent='読込中…'
   try {
     const card=['reg8_574','out'].includes(key)
     const r=card?await fetch('/card/'+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(events||[])}):
-      events ? null : await fetch('/'+(key==='quad'?'4030':key)+'.json')
+      events ? null : await fetch('/'+(key==='quad'?'4030':key)+'.json'+(test?'?test='+encodeURIComponent(test):''))
     if(r && !r.ok) throw Error(await r.text())
     const data=r?await r.json():{...spec}
     if(events && !card) data.events=events
@@ -190,6 +196,12 @@ async function load(key,events) {
     result=wave
     points=columns
     index=isCPU()?1:events||stoppedCPU()?points.length-1:Math.max(0,points.findIndex(p=>p.end))
+    $('testLabel').hidden=!(data.choices?.length>1)
+    $('trial').replaceChildren(...(data.choices??[]).map(c=>new Option(c.label,c.id,false,c.id===wave.test)))
+    $('signals').hidden=!wave.isa?.fields.Q
+    $('signals').replaceChildren(new Option('制御・レジスタ','control'))
+    if (wave.isa?.fields.Q) for (const key of Object.keys(wave.isa.fields))
+      if (/^(RAM|OUT)/.test(key)) $('signals').add(new Option(key.slice(0,-1),key))
     for(const b of $('profiles').children)b.setAttribute('aria-pressed',String(b.dataset.id===id))
     $('title').textContent=machine?data.manifest.name+'　分岐とレジスタ':profiles[id][1]
     $('origin').textContent=machine?data.manifest.name+' · '+data.manifest.blocks.PC:card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
@@ -199,10 +211,11 @@ async function load(key,events) {
     plot()
     render()
   } catch(e) {
+    if (result?.test) $('trial').value=result.test
     if(points) render()
     $('error').textContent=e.message+(['quad','out','reg8_574'].includes(key)?'　端子表とサブモジュールの版を確認してください。':'')
     $('error').hidden=false
-  } finally {busy=false}
+  } finally {busy=false;$('trial').disabled=false}
 }
 
 function addProfile(key,label) {
@@ -225,7 +238,9 @@ async function change(n,cycle=false) {
 }
 $('inputs').onclick=e=>change(e.target.closest('button')?.dataset.net)
 $('clock').onclick=()=>change('CLK',true)
-$('reset').onclick=()=>load(id)
+$('trial').onchange=e=>load(id,null,e.target.value)
+$('signals').onchange=()=>{plot();render()}
+$('reset').onclick=()=>load(id,null,result.test)
 $('last').onclick=()=>{selectColumn(points.findLastIndex(p=>p.end));$('next').focus({preventScroll:true})}
 $('prev').onclick=()=>selectColumn(index-1)
 $('next').onclick=()=>selectColumn(index+1)
@@ -273,7 +288,7 @@ $('advance').onclick=()=>{
 function save(ext,content) {
   const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
   const a=document.createElement('a')
-  a.download=(result.id??id)+'.'+ext;a.href=url;a.click()
+  a.download=(result.test??result.id??id)+'.'+ext;a.href=url;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 $('json').onclick=()=>save('json',JSON.stringify(result,null,2))

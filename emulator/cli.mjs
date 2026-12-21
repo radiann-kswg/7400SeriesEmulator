@@ -22,9 +22,13 @@ try {
       const registry=cpuRegistry(), ids=args.length?args:registry.list.map(c=>c.id)
       if (!ids.length) throw Error('登録機種なし')
       for (const id of ids) {
-        const {revision,source,test,comparison:c,negative:f}=verifyCPU(await registry.open(id),negative)
-        console.log(id,revision,source,test,c.partial?'部分照合（立ち上がり後のみ）':'全列一致',c.rows+' 行 × '+c.columns+' 出力',
-          f?'負例検出　行 '+f.row+' '+f.signal+'　期待 '+f.expected+'　実際 '+f.actual:'負例未実施')
+        const first=await registry.open(id)
+        for (const trial of first.manifest.tests) {
+          const cpu=first.tests.id===trial?first:await registry.open(id,trial)
+          const {revision,source,test,comparison:c,negative:f}=verifyCPU(cpu,negative)
+          console.log(id,revision,source,test,c.partial?'部分照合（立ち上がり後のみ）':'全列一致',c.rows+' 行 × '+c.columns+' 出力',
+            f?'負例検出　行 '+f.row+' '+f.signal+'　期待 '+f.expected+'　実際 '+f.actual:'負例未実施')
+        }
       }
     }
   } else if (command==='cpu') {

@@ -1,0 +1,5 @@
+{
+  "source":"sccp8.mjs#sccp8",
+  "programs":["sccp8_mul","sccp8_ops"],
+  "stimulus":"suite.inputs"
+}

@@ -28,6 +28,7 @@
     </div>
     <div id="error" role="alert" hidden></div>
     <div id="program" hidden>
+      <label hidden id="testLabel">試験 <select id="trial"></select></label>
       <label>命令を選択 <select id="cycle"></select></label>
       <div id="branches"></div>
       <span id="comparison" role="status"></span>
@@ -56,6 +57,7 @@
     </div>
     <section class="scope">
       <div class="row"><h3>波形</h3><small id="unit">論理ステップ</small>
+        <select id="signals" aria-label="波形の観測点" hidden></select>
         <div class="toolbar"><button id="json">JSON ↓</button><button id="csv">CSV ↓</button></div>
       </div>
       <div class="scroll"><div id="plot"></div></div>

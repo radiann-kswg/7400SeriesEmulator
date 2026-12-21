@@ -80,17 +80,21 @@ export function showPhase(wave,index,limit) {
     row.classList.toggle('changed',before[key]!==after[key])
     for (const value of [key,before[key],'→',after[key]]) {
       const span=document.createElement('span')
-      span.textContent=wave.isa && typeof value==='number'?display(wave.isa,key,value):value
+      span.textContent=wave.isa && typeof value==='number'?display(wave.isa,key,value):value===key?key.replace(/_$/,''):value
       row.append(span)
     }
     items.push(row)
   }
   $('registers').replaceChildren(...items)
   if (wave.isa) {
+    const phase=wave.isa.fields.Q?'T'+wave.isa.phases.indexOf(d.Q)+' · ':''
+    $('step').textContent='行 '+(index+1)+' / '+wave.frames.length+'　'+phase+'CLK '+v.CLK
     $('advance').disabled=op.last===wave.frames.length
     $('editHint').textContent=wave.isa.assumptions.join(' ')
-    $('status').textContent=v.RST?'リセット':index===wave.frames.length-1?'試験終了':'整定済み'
+    $('status').textContent=v.RST?'リセット':d.RUN===0?'RUN 停止':d.HLT?'HLT · PC 保持':
+      index===wave.frames.length-1?'試験終了':'整定済み'
     $('note').textContent='行 '+op.first+'–'+op.last+'　'+op.text+'　PC '+address(before.PC)+' → '+address(after.PC)
+    if (phase) $('note').textContent+='　WR_n='+d.WRn+'　OSTB_n='+d.OSTBn+'　INRD_n='+d.INRDn
     return
   }
   $('inputWord').value=d.IN
@@ -114,8 +118,9 @@ function display(isa,key,value) {
 
 export function processorDiagram(d,origin,{box,text,wire},isa) {
   if (isa) {
-    const cells=isa.panel.map((key,i)=>box(24+(i%4)*188,38+Math.floor(i/4)*120,168,94,
-      key+'  '+display(isa,key,d[key]),key+'0 … '+key+(isa.fields[key]-1)))
+    const keys=isa.fields.Q?['PC','A','Q','RUN','WRn','OSTBn','OUT1_','OUT0_']:isa.panel
+    const cells=keys.map((key,i)=>box(24+(i%4)*188,38+Math.floor(i/4)*120,168,94,
+      key.replace(/_$/,'')+'  '+display(isa,key,d[key]),isa.fields[key]===1?key+'0':key+'0 … '+key+(isa.fields[key]-1)))
     return cells.join('')+text(390,287,'ROM　'+address(d.word,isa.instructionBytes*2),'#64f5be',18)
   }
   const line=(path,value)=>wire(path,Number(value!==0))

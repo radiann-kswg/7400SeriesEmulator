@@ -6,6 +6,7 @@ import {checkedPackage,gatesFor} from '../pins.mjs'
 import {validateBench} from '../bench.mjs'
 
 const sources={
+  '7400sccp8':['sccp8.mjs#sccp8',['reg8_574'],['sccp8_mul','sccp8_ops']],
   ttm8:['trainers.mjs#ttm8',[],['ttm8']]
 }
 
@@ -28,6 +29,7 @@ export async function benchDefinition({manifest,isa,program,tests},test) {
   if (!ids.includes(test) || tests.sample!=='both clock levels after settling' ||
       tests.expected!=='suite.outputs' || !tests.cases?.[test]) throw Error('tests/demo.json　cases / sample')
   const versions=pins(dependencies,false)
+  if (versions.processor && !versions.processor.startsWith(manifest.revision)) throw Error('manifest.json　processor revision')
   const board=(await models[id]()).find(b=>b.suite.id===test)
   if (!board) throw Error('tests/demo.json　'+test)
   const {suite,parts,ir}=board
@@ -41,7 +43,8 @@ export async function benchDefinition({manifest,isa,program,tests},test) {
   const trial=tests.cases[test]
   if (trial.inputs!==suite.inputs.length || trial.outputs!==suite.outputs.length ||
       trial.rows!==suite.rows.length) throw Error('tests/demo.json　'+test+' rows / inputs / outputs')
-  const cpu={manifest,isa,versions,ir,rom:board.program,parts:gates,fault:changed[0],
+  const choices=ids.map(id=>({id,label:tests.cases[id].label??id}))
+  const cpu={manifest,isa,versions,ir,rom:board.program,parts:gates,fault:changed[0],choices,
     inputs:suite.inputs,taps:suite.taps,events:pick(suite.inputs),expected:pick(suite.outputs),
     tests:{id:test,rows:trial.rows,outputs:suite.outputs,negative:trial.negative}}
   validateBench(cpu)

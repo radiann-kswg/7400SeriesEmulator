@@ -1,0 +1,5 @@
+{
+  "expected":"suite.outputs",
+  "sample":"both clock levels after settling",
+  "cases":{"sccp8_mul":{"label":"乗算 13 × 11","inputs":13,"outputs":284,"rows":558,"negative":{"row":522,"signal":"OUT0_0","expected":1,"actual":0}},"sccp8_ops":{"label":"全 16 OP","inputs":13,"outputs":284,"rows":174,"negative":{"row":24,"signal":"A1","expected":1,"actual":0}}}
+}

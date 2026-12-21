@@ -109,5 +109,5 @@ function build({name,rom:program,states,input},pcParts) {
   // HLT holds the PC. CK4 keeps running until STOP at the next T3 boundary.
   for(let i=0;i<4;i++) pulse(0,state)
   pulse(0,{...state,pc:0,c:0,z:0,valid:0},1)
-  return {suite,parts}
+  return {suite,parts,ir,program}
 }

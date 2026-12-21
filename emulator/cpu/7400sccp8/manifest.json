@@ -1,0 +1,17 @@
+{
+  "version":1,
+  "id":"7400sccp8",
+  "name":"7400sCCP8",
+  "source":"7400SeriesProcessor SYSTEM.md §4–5 / Machine・Structural",
+  "revision":"093520b",
+  "format":"bench",
+  "tests":["sccp8_mul","sccp8_ops"],
+  "circuit":"sccp8.mjs#sccp8",
+  "initial":0,
+  "reset":"RST",
+  "clock":"CLK",
+  "edge":"rise",
+  "stop":"end-of-input",
+  "verification":"compare-on-load",
+  "blocks":{"PC":"回路","ROM":"回路","instruction":"命令モデル","ALU":"命令モデル","RAM":"命令モデル","MUL":"命令モデル","OUT":"回路","loader":"未対応"}
+}

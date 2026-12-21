@@ -12,8 +12,9 @@ export function validateBench({isa,tests,ir,inputs,events,expected,taps}) {
   const names=fields.flatMap(([,ns])=>ns)
   if (!names.length || names.length!==tests.outputs.length || names.some((n,i)=>n!==tests.outputs[i] || !taps[n]) ||
       !isa.panel.every(k=>Object.hasOwn(isa.fields,k))) throw Error('isa.json　観測名または幅')
-  if (ir.length!==isa.wordBits || isa.instructionBytes*8!==ir.length || isa.opShift!==16 ||
-      isa.addressUnit!=='byte' || isa.phases.join()!=='0' ||
+  const wide=isa.wordBits===24
+  if (ir.length!==isa.wordBits || isa.instructionBytes*8!==ir.length || isa.opShift!==(wide?16:12) ||
+      isa.addressUnit!==(wide?'byte':'word') || isa.phases.join()!==(isa.fields.Q?'0,1,3,2':'0') ||
       !isa.fields.PC || !isa.assumptions.length || isa.instructions.length!==16 ||
       !events.length || events.length%2 || events.length!==tests.rows || expected.length!==tests.rows)
     throw Error('isa.json / tests/demo.json　命令幅・復号・行数')
@@ -76,18 +77,38 @@ function decode(isa,before) {
   const op=word>>>isa.opShift, name=isa.instructions[op]
   if (!name) throw Error('isa.json　未定義命令 '+word)
   const v1=hex(word>>8&255),v2=hex(word&255)
+  if (isa.fields.Q) {
+    const fn=word>>8&15
+    if (op===15 && fn>=8) return 'HLT'
+    if (op===13 || op===14) return name+' '+fn
+    if (op===12) return name+' '+(word&15)
+    return name+' '+fn.toString(16).toUpperCase()+', '+v2
+  }
   if ([0,3,4,5].includes(op)) return name+' '+v1+', '+v2
   if ([6,12].includes(op)) return name+' '+v2
   return op===15?name:name+' '+v1
 }
 
 function instructions({isa,rom},frames) {
-  for (let i=0;i<frames.length;i+=2) {
-    const {values,data:before}=frames[i],after=frames[i+1].data
-    if (rom[before.PC/isa.instructionBytes]!==before.word) throw Error('program/demo.json　PC '+before.PC)
-    const text=values.RST?'RESET':decode(isa,before)
-    const op={text,first:i+1,last:i+2,before,after,word:values.RST?null:before.word}
-    frames[i].instruction=frames[i+1].instruction=op
+  const stride=isa.addressUnit==='byte'?isa.instructionBytes:1
+  let held=false
+  for (let i=0;i<frames.length;) {
+    const {values,data:before}=frames[i]
+    const running=before.RUN!==0 && !values.RST
+    const last=i+(running?isa.phases.length*2:2)
+    if (last>frames.length) throw Error('CPU 命令境界に未到達')
+    const after=frames[last-1].data
+    for (let j=i;j<last;j++) {
+      const {data}=frames[j]
+      if (rom[data.PC/stride]!==data.word) throw Error('program/demo.json　PC '+data.PC)
+      if (isa.fields.Q && data.Q!==isa.phases[Math.ceil((j-i)/2)%isa.phases.length] && running)
+        throw Error('isa.json　位相　行 '+(j+1))
+    }
+    const execute=running && !held
+    const text=values.RST?'RESET':!running?(after.RUN?'RUN':'STOP'):held?'HLT 保持':decode(isa,before)
+    const op={text,first:i+1,last,before,after,execute,word:running?before.word:null}
+    for (;i<last;i++) frames[i].instruction=op
+    held=!!(running && before.HLT && after.HLT)
   }
 }
 

@@ -1,0 +1,12 @@
+{
+  "wordBits":16,
+  "addressUnit":"word",
+  "instructionBytes":2,
+  "phases":[0,1,3,2],
+  "opShift":12,
+  "instructions":["LOGI","LOGM","ARNI","ARNM","ARPI","ARPM","ARCI","ARCM","TSTI","TSTM","MULI","MULM","ST","OUT","IN","JP"],
+  "fields":{"PC":8,"A":8,"C":1,"Z":1,"AV":1,"Q":2,"RUN":1,"HLT":1,"WRn":1,"OSTBn":1,"INRDn":1,"LOEn":1,"PWEn":1,"RAM0_":8,"OUT0_":8,"RAM1_":8,"OUT1_":8,"RAM2_":8,"OUT2_":8,"RAM3_":8,"OUT3_":8,"RAM4_":8,"OUT4_":8,"RAM5_":8,"OUT5_":8,"RAM6_":8,"OUT6_":8,"RAM7_":8,"OUT7_":8,"RAM8_":8,"OUT8_":8,"RAM9_":8,"OUT9_":8,"RAM10_":8,"OUT10_":8,"RAM11_":8,"OUT11_":8,"RAM12_":8,"OUT12_":8,"RAM13_":8,"OUT13_":8,"RAM14_":8,"OUT14_":8,"RAM15_":8,"OUT15_":8},
+  "panel":["PC","A","C","Z","AV","RUN","OUT1_","OUT0_"],
+  "assumptions":["OUT は reg8_574 の結線。ALU・乗算・RAM は機能モデル。","T2 の書き込みは T3 で、PC・A は T3 終端で確認します。"],
+  "source":"processor/sim/isa.py"
+}
