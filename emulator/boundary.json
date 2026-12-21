@@ -1,0 +1,64 @@
+[
+  {
+    "id":"ripple", "example":"ripple", "observe":["Q2","Q1","Q0"],
+    "settled":["011","100","100"], "at":1, "steps":["011","010","000","100"],
+    "status":"settled", "diagnostics":[],
+    "reason":"立ち下がりを受けた段だけが次段で反転する。"
+  },
+  {
+    "id":"release-conflict-unknown", "example":"bus", "observe":["BUS"],
+    "settled":["Z","0","X","1","X"], "status":"settled",
+    "diagnostics":[[2,1,"conflict","BUS","U1.out","U2.out"],[3,0,"conflict","BUS","U1.out","U2.out"]],
+    "reason":"競合は有効な 0 と 1 が両方ある区間だけ。片側を解放する入力を与えた直後の Δ0 では両方がまだ駆動する。"
+  },
+  {
+    "id":"equal-and-unknown", "example":"bus", "observe":["BUS"],
+    "events":[{"A":1,"B":1,"EA":1,"EB":1},{"B":"X"},{"B":0}],
+    "settled":["1","X","X"], "status":"settled",
+    "diagnostics":[[2,1,"conflict","BUS","U1.out","U2.out"]],
+    "reason":"同値の駆動は 1。不明値から確定した競合に変わると値が X のままでも診断する。"
+  },
+  {
+    "id":"brief-overlap", "inputs":["D","E","H"], "observe":["BUS"],
+    "parts":[
+      {"ref":"U1","model":"NAND","in":["E","E"],"out":"NE"},
+      {"ref":"U2","model":"TRI","in":["D","E"],"out":"BUS"},
+      {"ref":"U3","model":"TRI","in":["H","NE"],"out":"BUS"}
+    ],
+    "events":[{"D":0,"E":0,"H":1},{"E":1}],
+    "settled":["1","0"], "at":1, "steps":["1","X","0"], "status":"settled",
+    "diagnostics":[[1,1,"conflict","BUS","U2.out","U3.out"]],
+    "reason":"反転器を経由した許可信号は一段遅れて出力を切る。"
+  },
+  {
+    "id":"open-collector", "inputs":["D"], "observe":["Y","P"],
+    "parts":[{"ref":"U1","model":"OC","in":["D"],"out":"Y"},{"ref":"U2","model":"OC","in":["D"],"out":"P"}],
+    "pulls":{"P":1}, "events":[{"D":1},{"D":0},{"D":1}],
+    "settled":["Z1","00","Z1"], "status":"settled", "diagnostics":[],
+    "reason":"解放中の P だけがプルアップされる。"
+  },
+  {
+    "id":"floating", "example":"nand", "observe":["B","Y"], "events":[{"A":0},{"A":1}],
+    "settled":["Z1","ZX"], "status":"settled",
+    "diagnostics":[[0,null,"floating","B"],[1,null,"floating","B"]],
+    "reason":"入力 B が開放でも A が 0 なら NAND の出力は確定する。"
+  },
+  {
+    "id":"same-edge", "inputs":["D","C"], "observe":["Q","R"],
+    "parts":[{"ref":"U1","model":"DFF","in":["D","C"],"out":"Q"},{"ref":"U2","model":"DFF","in":["Q","C"],"out":"R"}],
+    "events":[{"D":1,"C":0},{"C":1},{"D":0},{"C":0},{"C":1}],
+    "settled":["XX","1X","1X","1X","01"], "status":"settled", "diagnostics":[],
+    "reason":"後段は前段の更新前の値を取り込む。クロックが高い間は保持する。"
+  },
+  {
+    "id":"feedback", "example":"feedback", "observe":["Y"],
+    "events":[{"EN":0},{"EN":1},{"EN":0}],
+    "settled":["1"], "at":1, "steps":["1","0","1","0"], "lastDelta":512, "status":"unsettled", "diagnostics":[],
+    "reason":"Y の反転が毎段続く。打ち切った入力と後続の入力は整定列に含めない。"
+  },
+  {
+    "id":"feedback-unknown", "example":"feedback", "observe":["Y"], "events":[{"EN":1}],
+    "settled":["X"], "status":"settled", "diagnostics":[],
+    "reason":"初期化を省くと Z を反転して X になり、次の反転も X になる。"
+  }
+]

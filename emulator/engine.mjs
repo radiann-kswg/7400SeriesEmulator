@@ -44,19 +44,24 @@ export function simulate({ inputs, parts, events, pulls = {} }) {
       drives.get(n).set('input.' + n, bit(v))
     }
     const changes = [], diagnostics = []
+    const conflicts = new Map()
     for (let delta = 0; ; delta++) {
       // All parts read the same snapshot. Even a released output replaces its previous drive.
       if (delta) for (const p of parts)
         drives.get(p.out).set(p.ref + '.out', behavior.get(p.model).evaluate(p.in.map(n => values[n]), memory.get(p.ref)))
       const next = { ...values }
       let changed = false
-      const conflicts = []
       for (const net of names) {
         const active = [...drives.get(net)].filter(([,v]) => v !== 'Z')
         const levels = new Set(active.map(([,v]) => v))
         const drivers = active.map(([id]) => id).sort()
         const after = levels.size > 1 ? 'X' : active[0]?.[1] ?? (Object.hasOwn(pulls, net) ? pulls[net] : 'Z')
-        if (levels.has(0) && levels.has(1)) conflicts.push({kind:'conflict', delta, net, drivers})
+        // A new 0/1 collision can leave an already unknown net unchanged.
+        if (levels.has(0) && levels.has(1)) {
+          const signature=drivers.join(',')
+          if (conflicts.get(net)!==signature) diagnostics.push({kind:'conflict',delta,net,drivers})
+          conflicts.set(net,signature)
+        } else conflicts.delete(net)
         if (values[net] !== after) {
           const causes = delta ? parts.filter(p => p.out === net).map(p => ({
             ref: p.ref, model: p.model, inputs: p.in.map(n => [n,values[n]])
@@ -72,14 +77,14 @@ export function simulate({ inputs, parts, events, pulls = {} }) {
         frames.push({time, values, changes, diagnostics})
         break
       }
-      diagnostics.push(...conflicts)
       if (delta >= 512) return {status:'unsettled', frames, time, changes, diagnostics}
     }
   }
   return {status:'settled', frames}
 }
 
-export function csv({ frames }) {
+export function csv({ frames, status }) {
+  if (status==='unsettled') throw Error('Cannot export unsettled waveform as CSV')
   const names = Object.keys(frames[0].values).sort()
   return ['time,' + names.join(','), ...frames.map(f =>
     [f.time, ...names.map(n => f.values[n])].join(','))].join('\n')

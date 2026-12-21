@@ -1,0 +1,5 @@
+{
+  "inputs": ["EN"],
+  "parts": [{"ref":"U1","model":"NAND","in":["EN","Y"],"out":"Y"}],
+  "events": [{"EN":0},{"EN":1}]
+}
