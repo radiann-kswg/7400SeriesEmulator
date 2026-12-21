@@ -1,0 +1,94 @@
+import {runTD4,compareTD4,editTD4,extendTD4} from '../td4.mjs'
+
+const $=id=>document.getElementById(id)
+const hex=v=>v.toString(16).padStart(2,'0').toUpperCase()+'h'
+const fields=['PC','CF','A','B','OUT']
+
+export function programWave(cpu,previous,action) {
+  const wave=!previous?runTD4(cpu):action.extend?extendTD4(cpu,previous):
+    editTD4(cpu,previous,action.index,action.patch)
+  const standard=wave.events.length===cpu.events.length && wave.events.every((row,i)=>
+    cpu.inputs.every(n=>row[n]===cpu.events[i][n]))
+  if (standard) wave.comparison=compareTD4(cpu,wave)
+  wave.id=cpu.manifest.id
+  wave.taps=cpu.taps
+  return wave
+}
+
+export function configureProgram(wave,select) {
+  const enabled=wave.granularity==='phase'
+  for (const id of ['processor','program','advance']) $(id).hidden=!enabled
+  $('inputs').hidden=$('inspect').hidden=enabled
+  $('panelTitle').textContent=enabled?'実行前後':'入力スイッチ'
+  $('circuitTitle').textContent=enabled?'選択列の回路':'回路'
+  $('scopeHint').textContent=enabled?'ROM は選択列の値、命令は実行前の値です。物理端子は回路未定義です。':'列を選択すると、その時点の回路を表示します。'
+  $('panelHint').textContent=enabled?'命令モデル':'0 / 1'
+  $('unit').textContent=enabled?'試験行 · CLK 前後　← → で移動':'論理ステップ'
+  if (!enabled) return
+  $('inputWord').replaceChildren(...Array.from({length:16},(_,v)=>new Option(v,v)))
+  $('cycle').replaceChildren()
+  $('branches').replaceChildren()
+  for (let i=0;i<wave.frames.length;i+=2) {
+    const op=wave.frames[i].instruction
+    const pc=op.word===null?'':'PC '+op.before.PC+' · '
+    $('cycle').add(new Option(op.first+'–'+op.last+'　'+pc+op.text,i))
+    if (op.when==='CF=0') {
+      const b=document.createElement('button')
+      b.textContent=op.text
+      b.title='行 '+op.first+'–'+op.last
+      b.dataset.index=i
+      b.onclick=()=>select(i)
+      $('branches').append(b)
+    }
+  }
+  const c=wave.comparison
+  $('comparison').classList.toggle('edited',!c)
+  $('comparison').textContent=c?c.rows+' 行 × '+c.columns+' 出力 一致':'入力・実行履歴を変更済み'
+}
+
+export function showPhase(wave,index,limit) {
+  const {instruction:op,values:v,data:d}=wave.frames[index]
+  const {before,after}=op
+  const low=op.first-1
+  $('cycle').value=low
+  for (const b of $('branches').children) b.setAttribute('aria-pressed',Number(b.dataset.index)===low)
+  $('step').textContent='行 '+(index+1)+' / '+wave.frames.length+'　CLK '+v.CLK+' · '+(v.CLK?'実行後':'実行前')
+  $('operation').textContent=op.text+(op.word===null?'':'　'+hex(op.word))
+  const items=[]
+  for (const key of fields) {
+    const row=document.createElement('div')
+    row.classList.toggle('changed',before[key]!==after[key])
+    for (const value of [key,before[key],'→',after[key]]) {
+      const span=document.createElement('span')
+      span.textContent=value
+      row.append(span)
+    }
+    items.push(row)
+  }
+  $('registers').replaceChildren(...items)
+  $('inputWord').value=d.IN
+  $('inputWord').disabled=$('rst').disabled=Boolean(v.CLK)
+  $('rst').setAttribute('aria-pressed',Boolean(v.RST))
+  $('editHint').textContent=v.CLK?'「← 戻る」で実行前の列を選ぶと編集できます。':'入力を変えると、この行から先を再計算します。'
+  const end=index===wave.frames.length-1
+  $('advance').disabled=end && wave.frames.length>=limit*2
+  $('status').textContent=$('advance').disabled?'実行上限':v.RST?'リセット':end?'入力列の末尾':'整定済み'
+  const path='PC '+before.PC+' → '+after.PC
+  $('note').textContent=op.word===null?'RST でレジスタを 0 に戻します。外部入力 IN は保持します。':
+    op.taken===null?op.text+'　'+path+'。色の付いた行は値が変化したレジスタです。':
+    op.when==='CF=0'?'直前の CF = '+before.CF+'。'+(op.taken?'分岐成立':'分岐せず次の番地へ')+'　'+path+'。':
+    path+'。'+(before.PC===after.PC?'自己分岐です。同じ番地でも 1 命令ずつ進みます。':'指定番地に分岐します。')
+}
+
+// Labels use settled nets of this column. The instruction panel uses the pre-edge word.
+export function processorDiagram(d,{box,text,wire}) {
+  const line=(path,value)=>wire(path,Number(value!==0))
+  const block=(x,y,label,value,sub)=>box(x,y,140,76,label+'  '+value,sub)
+  return block(28,42,'PC',d.PC,'pc3 … pc0')+
+    line('M168 80H222',d.PC)+block(222,42,'ROM',hex(d.word),'D7 … D0')+
+    line('M362 80H414',d.word)+block(414,42,'加算器',d.sum,d.source+' + '+(d.word&15))+
+    line('M554 80H610',d.carry)+block(610,42,'CF',d.CF,'加算の桁上げ  '+d.carry)+
+    line('M680 118V153H98V118',d.CF)+text(382,145,'CF → PC','#afc5d5',14)+
+    block(28,196,'IN',d.IN,'IN3 … IN0')+block(222,196,'A',d.A,'a3 … a0')+
+    block(414,196,'B',d.B,'b3 … b0')+block(610,196,'OUT',d.OUT,'o3 … o0')
+}

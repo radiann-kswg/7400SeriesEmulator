@@ -20,31 +20,46 @@
         <button id="reset">初期状態</button>
         <button id="prev">← 戻る</button>
         <button id="next">1 段進む →</button>
+        <button id="advance" class="primary" hidden>次の命令へ</button>
         <button id="clock" hidden>CLK 1 周期</button>
         <button id="last" hidden>最後の整定列</button>
         <button id="settle" class="primary">整定まで</button>
       </div>
     </div>
     <div id="error" role="alert" hidden></div>
+    <div id="program" hidden>
+      <label>命令を選択 <select id="cycle"></select></label>
+      <div id="branches"></div>
+      <span id="comparison" role="status"></span>
+    </div>
     <div class="layout">
       <section class="board">
-        <div class="row"><h3>回路</h3><span id="step"></span></div>
+        <div class="row"><h3 id="circuitTitle">回路</h3><span id="step"></span></div>
         <svg viewBox="0 0 780 300" id="diagram" role="img" aria-label="現在の結線と信号値"></svg>
         <p id="note"></p>
       </section>
       <section class="panel">
-        <div class="row"><h3>入力スイッチ</h3><small>0 / 1</small></div>
+        <div class="row"><h3 id="panelTitle">入力スイッチ</h3><small id="panelHint">0 / 1</small></div>
+        <div id="processor" hidden>
+          <div id="operation" aria-live="polite"></div>
+          <div id="registers"></div>
+          <div class="cpuInputs">
+            <label>IN <select id="inputWord" aria-label="IN の値"></select></label>
+            <button id="rst" aria-pressed="false">RST 1 周期</button>
+          </div>
+          <p id="editHint"></p>
+        </div>
         <div id="inputs"></div>
         <div id="inspect" aria-live="polite"></div>
       </section>
     </div>
     <section class="scope">
-      <div class="row"><h3>波形</h3><small>論理ステップ</small>
+      <div class="row"><h3>波形</h3><small id="unit">論理ステップ</small>
         <div class="toolbar"><button id="json">JSON ↓</button><button id="csv">CSV ↓</button></div>
       </div>
       <div class="scroll"><div id="plot"></div></div>
       <div class="row foot">
-        <span>列を選択すると、その時点の回路を表示します。</span>
+        <span id="scopeHint">列を選択すると、その時点の回路を表示します。</span>
         <span>0 低　1 高　X 不明　Z 非駆動</span>
       </div>
     </section>

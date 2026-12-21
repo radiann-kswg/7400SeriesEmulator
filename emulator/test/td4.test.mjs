@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { td4 } from '../trainers.mjs'
 import { td4Definition } from '../cpu/td4/index.mjs'
 import { runTD4, compareTD4, editTD4, extendTD4 } from '../td4.mjs'
+import { programWave } from '../ui/processor.mjs'
+import { csv } from '../engine.mjs'
 
 test('the browser circuit consumes only the six inputs and matches every independent TD4 sample',()=>{
   const {suite}=td4(), cpu=td4Definition()
@@ -24,6 +26,26 @@ test('carry stuck low reports its first failing bit, and the next branch takes t
   const wave=runTD4(cpu)
   assert.throws(()=>compareTD4(cpu,wave),/行 6 CF0.*期待 1.*実際 0/)
   assert.equal(wave.frames[7].data.PC,15)
+  assert.throws(()=>programWave(cpu),/行 6 CF0.*期待 1.*実際 0/)
+})
+
+test('browser export keeps all settled columns and only certifies the original stimulus',()=>{
+  const cpu=JSON.parse(JSON.stringify(td4Definition()))
+  const initial=programWave(cpu)
+  assert.deepEqual(initial.comparison,{rows:32,columns:17})
+  const [header,...rows]=csv(initial).split('\n')
+  assert.deepEqual(header.split(','),['time',...[...cpu.inputs,...cpu.tests.outputs].sort()])
+  assert.equal(rows.length,32)
+  assert.ok(initial.frames.every(f=>!('delta' in f)))
+  const edit=IN=>({index:8,patch:{IN}})
+  const changed=programWave(cpu,initial,edit(5))
+  assert.equal(changed.comparison,undefined)
+  assert.equal(changed.frames[9].data.A,5)
+  const restored=programWave(cpu,changed,edit(9))
+  assert.deepEqual(restored,initial)
+  const extra=programWave(cpu,restored,{extend:true})
+  assert.equal(extra.comparison,undefined)
+  assert.equal(csv(extra).split('\n').length,35)
 })
 
 test('definition errors identify their source before changing a waveform',()=>{

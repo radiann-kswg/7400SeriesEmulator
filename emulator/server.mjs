@@ -11,6 +11,7 @@ const routes = new Map([
   ['/', 'ui/index.html'], ['/ui.css','ui/style.css'], ['/ui.mjs','ui/app.mjs'],
   ['/behavior.mjs','behavior.mjs'], ['/behavior.json','behavior.json'],
   ['/timeline.mjs','ui/timeline.mjs'],
+  ['/td4.mjs','td4.mjs'], ['/processor.mjs','ui/processor.mjs'],
   ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple','feedback'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
 ])
 const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json'}
@@ -29,6 +30,12 @@ const server=createServer(async(req,res)=>{
     if (path && req.method==='GET') {
       const data=await readFile(new URL(path,import.meta.url))
       res.writeHead(200,{'Content-Type':types[path.split('.').pop()]+'; charset=utf-8'}).end(data)
+      return
+    }
+    if (req.url==='/td4.json' && req.method==='GET') {
+      const {td4Definition}=await import('./cpu/td4/index.mjs')
+      const definition=td4Definition()
+      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(definition))
       return
     }
     if (req.url==='/4030.json' && req.method==='GET') {

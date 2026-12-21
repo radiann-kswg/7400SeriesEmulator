@@ -1,5 +1,6 @@
 import {simulate,csv} from '/engine.mjs'
 import {timeline} from '/timeline.mjs'
+import {configureProgram,programWave,showPhase,processorDiagram} from '/processor.mjs'
 
 const $=id=>document.getElementById(id)
 const profiles={
@@ -9,10 +10,12 @@ const profiles={
   nand:['NAND','2 入力 NAND','入力 A と B をどちらも 1 にすると Y は 0 になります。'],
   feedback:['帰還 NAND','NAND の出力を入力に戻す','EN が 0 なら Y は 1 です。「1 段進む」で EN を 1 にすると、Y が反転を繰り返します。'],
   reg8_574:['7400sCCP8 · 574','出力ポート  /  reg8_574','CLK の立ち上がりで D を保持します。OE_n が 1 の間は Q を切り離します。'],
-  out:['X5Y2DP · OUT','十進出力ラッチ  /  out','SH0_n と SH1_n は外部入力です。CLR は VALID だけを消し、桁と carry は保持します。']
+  out:['X5Y2DP · OUT','十進出力ラッチ  /  out','SH0_n と SH1_n は外部入力です。CLR は VALID だけを消し、桁と carry は保持します。'],
+  td4:['TD4 · 命令と波形','TD4　分岐とレジスタ','']
 }
 let id, spec, result, points, index, busy=false
 const isCard=()=>id==='reg8_574'||id==='out'
+const isCPU=()=>id==='td4'
 const color=v=>v===1?'#64f5be':v===0?'#85a4c1':v==='Z'?'#c6a9ff':'#ffbe69'
 const text=(x,y,s,fill='#dfecf6',size=16)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-size="${size}">${s}</text>`
 const wire=(d,v)=>`<path d="${d}" stroke="${color(v)}" stroke-width="3" fill="none"/>`
@@ -22,7 +25,9 @@ const box=(x,y,w,h,label,sub)=>`<rect x="${x}" y="${y}" width="${w}" height="${h
 
 function diagram(v) {
   let drawing=''
-  if(id==='ripple') {
+  if(isCPU()) {
+    drawing=processorDiagram(points[index].data,{box,text,wire})
+  } else if(id==='ripple') {
     drawing=pad(55,145,'CLK',v.CLK)+wire('M55 145H124',v.CLK)
     for(let i=0;i<3;i++) {
       const x=124+i*208,n='Q'+i
@@ -82,15 +87,21 @@ function diagram(v) {
   $('diagram').innerHTML=drawing
 }
 
+const columnLimit=40
+let firstColumn=0
 function plot() {
   const rows=[]
-  const names=Object.keys(points[0].values)
+  const names=isCPU()?['CLK','RST','CF0',...Object.keys(spec.taps).filter(n=>n!=='CF0'),'IN0','IN1','IN2','IN3']:Object.keys(points[0].values)
+  firstColumn=isCPU()?Math.max(0,Math.min(index-columnLimit/2,points.length-columnLimit)):0
+  const visible=isCPU()?points.slice(firstColumn,firstColumn+columnLimit):points
   if(id==='out') names.sort((a,b)=>Number(!['CLK','VALID','O_C','OUT_INH','CLR','WINH','OUTLD_n'].includes(a))-Number(!['CLK','VALID','O_C','OUT_INH','CLR','WINH','OUTLD_n'].includes(b)))
-  rows.push('<div class="ticks"><label>'+(isCard()?'t · PIN':'t · Δ')+'</label>'+points.map((p,i)=>
-    '<button data-i="'+i+'">'+p.time+(isCard()?'':' · '+p.delta)+(p.end?' ✓':'')+'</button>').join('')+'</div>')
+  rows.push('<div class="ticks"><label>'+(isCPU()?'行 · 位相':isCard()?'t · PIN':'t · Δ')+'</label>'+visible.map((p,i)=>
+    '<button data-i="'+(firstColumn+i)+'">'+(isCPU()?(p.time+1)+(p.values.CLK?' 後':' 前'):
+      p.time+(isCard()?'':' · '+p.delta)+(p.end?' ✓':''))+'</button>').join('')+'</div>')
   for (const n of names) {
     let row='<div><label>'+n+'</label>'
-    for (const [i,p] of points.entries()) {
+    for (const [offset,p] of visible.entries()) {
+      const i=firstColumn+offset
       const bit=p.values[n],level=b=>b===1?6:b===0?28:17
       const prev=points[i-1]?.values[n]??bit
       const path=wire('M1 '+level(prev)+'V'+level(bit)+'H100',bit)
@@ -102,34 +113,49 @@ function plot() {
   $('plot').innerHTML=rows.join('')
 }
 
-function render() {
-  const p=points[index], v=p.values
-  const stopped=result.status==='unsettled', tail=stopped && p.time===result.time
+function renderLogic(p,tail) {
+  const v=p.values
   const atLimit=tail && index===points.length-1
-  diagram(v)
   $('status').textContent=atLimit?'未整定・Δ'+p.delta:p.diagnostics.length?'要確認':p.end?'整定済み':'遷移中'
   $('status').className=p.diagnostics.length||!p.end?'warn':''
   $('note').textContent=tail?'Δ512 でも信号が変化したため停止しました。途中の値は JSON で保存できます。':
     !p.end?'遷移中です。「整定まで」で次の入力操作に進めます。':profiles[id][2]
   $('step').textContent='t '+p.time+(isCard()?' / PIN':'    Δ '+p.delta)
+  $('inputs').innerHTML=spec.inputs.map(n=>'<button '+(p.end?'':'disabled ')+'data-net="'+n+'" aria-pressed="'+(v[n]===1)+'">'+n+'<b>'+v[n]+'</b></button>').join('')
+  $('inspect').innerHTML=p.diagnostics.map(d=>'<strong>'+d.net+(d.kind==='conflict'?' 駆動競合 '+d.drivers.join(', '):' 入力開放')+'</strong>').join('')+
+    '<h3>この段の変化</h3>'+(p.changes.map(c=>'<div><span>'+c.net+'　'+(c.before??'—')+' → '+c.after+'</span><span>'+(c.drivers.join(', ')||'解放')+'</span></div>').join('')||'変化なし')
+}
+
+function render() {
+  const p=points[index]
+  const stopped=result.status==='unsettled', tail=stopped && p.time===result.time
+  diagram(p.values)
+  if (isCPU()) {
+    showPhase(result,index,spec.manifest.maxCycles)
+    $('status').className=$('advance').disabled?'warn':''
+  } else renderLogic(p,tail)
   $('prev').disabled=!index
   $('next').disabled=index===points.length-1
-  $('next').textContent=isCard()?'次の入力 →':'1 段進む →'
+  $('next').textContent=isCPU()?'次の列 →':isCard()?'次の入力 →':'1 段進む →'
   $('settle').disabled=index===points.length-1
   $('settle').textContent=stopped && index>=points.findLastIndex(q=>q.end)?'末尾まで':'整定まで'
   $('last').hidden=!tail || !result.frames.length
   $('csv').disabled=stopped
   $('csv').title=stopped?'未整定の入力があります。途中値は JSON で保存できます。':'整定値を保存'
-  $('settle').hidden=isCard()
-  $('clock').hidden=!spec.inputs.includes('CLK')
+  $('settle').hidden=isCard()||isCPU()
+  $('clock').hidden=isCPU()||!spec.inputs.includes('CLK')
   $('clock').disabled=!p.end
-  $('inputs').innerHTML=spec.inputs.map(n=>'<button '+(p.end?'':'disabled ')+'data-net="'+n+'" aria-pressed="'+(v[n]===1)+'">'+n+'<b>'+v[n]+'</b></button>').join('')
-  $('inspect').innerHTML=p.diagnostics.map(d=>'<strong>'+d.net+(d.kind==='conflict'?' 駆動競合 '+d.drivers.join(', '):' 入力開放')+'</strong>').join('')+
-    '<h3>この段の変化</h3>'+(p.changes.map(c=>'<div><span>'+c.net+'　'+(c.before??'—')+' → '+c.after+'</span><span>'+(c.drivers.join(', ')||'解放')+'</span></div>').join('')||'変化なし')
   for(const b of $('plot').querySelectorAll('button')) b.classList.toggle('current',Number(b.dataset.i)===index)
+  for (const tick of $('plot').querySelectorAll('.ticks button')) {
+    const active=Number(tick.dataset.i)===index
+    tick.tabIndex=active?0:-1
+    tick.setAttribute('aria-current',String(active))
+  }
   const marker=$('plot').querySelector('.current'), track=$('plot').parentElement
   const offset=marker.getBoundingClientRect().left-track.getBoundingClientRect().left
-  if(offset<104||offset+marker.offsetWidth>track.clientWidth)track.scrollLeft+=offset-110
+  const left=$('plot').querySelector('label').offsetWidth
+  if(offset<left||offset+marker.offsetWidth>track.clientWidth)
+    track.scrollLeft+=offset-left-Math.floor((track.clientWidth-left-marker.offsetWidth)/2)
 }
 
 async function load(key,events) {
@@ -144,16 +170,17 @@ async function load(key,events) {
     if(r && !r.ok) throw Error(await r.text())
     const data=r?await r.json():{...spec}
     if(events && !card) data.events=events
-    const wave=card?data:{...simulate(data),inputs:data.inputs,parts:data.parts,events:data.events,versions:data.versions}
-    const columns=timeline(wave,[...data.inputs,...data.parts.map(p=>p.out)])
+    const wave=key==='td4'?programWave(data):card?data:{...simulate(data),inputs:data.inputs,parts:data.parts,events:data.events,versions:data.versions}
+    const columns=key==='td4'?wave.frames:timeline(wave,[...data.inputs,...data.parts.map(p=>p.out)])
     id=key
     spec=data
     result=wave
     points=columns
-    index=events?points.length-1:Math.max(0,points.findIndex(p=>p.end))
+    index=isCPU()?1:events?points.length-1:Math.max(0,points.findIndex(p=>p.end))
     for(const b of $('profiles').children)b.setAttribute('aria-pressed',String(b.dataset.id===id))
     $('title').textContent=profiles[id][1]
-    $('origin').textContent=card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
+    $('origin').textContent=isCPU()?'TD4 · 回路':card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
+    configureProgram(wave,selectColumn)
     plot()
     render()
   } catch(e) {
@@ -178,10 +205,48 @@ $('inputs').onclick=e=>change(e.target.closest('button')?.dataset.net)
 $('clock').onclick=()=>change('CLK',true)
 $('reset').onclick=()=>load(id)
 $('last').onclick=()=>{index=points.findLastIndex(p=>p.end);render();$('next').focus({preventScroll:true})}
-$('prev').onclick=()=>{if(index>0){index--;render()}}
-$('next').onclick=()=>{if(index+1<points.length){index++;render()}}
+$('prev').onclick=()=>selectColumn(index-1)
+$('next').onclick=()=>selectColumn(index+1)
 $('settle').onclick=()=>{while(index+1<points.length){index++;if(points[index].end)break}render()}
-$('plot').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i!==undefined){index=Number(i);render()}}
+$('plot').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i!==undefined)selectColumn(Number(i))}
+function selectColumn(i) {
+  if (busy || i<0 || i>=points.length) return
+  index=i
+  if (isCPU() && (i<firstColumn || i>=firstColumn+columnLimit)) plot()
+  render()
+}
+$('plot').onkeydown=e=>{
+  const to={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:points.length-1}
+  if (!Object.hasOwn(to,e.key) || e.altKey || e.ctrlKey || e.metaKey) return
+  e.preventDefault()
+  selectColumn(to[e.key])
+  $('plot').querySelector('.ticks .current')?.focus({preventScroll:true})
+}
+function recalculate(action) {
+  if (busy || !isCPU()) return
+  try {
+    const wave=programWave(spec,result,action)
+    result=wave
+    points=wave.frames
+    if (action.extend) index=points.length-1
+    configureProgram(wave,selectColumn)
+    plot()
+    render()
+    $('error').hidden=true
+  } catch (e) {
+    $('error').textContent=e.message
+    $('error').hidden=false
+    render()
+  }
+}
+$('cycle').onchange=e=>selectColumn(Number(e.target.value))
+$('inputWord').onchange=e=>recalculate({index,patch:{IN:Number(e.target.value)}})
+$('rst').onclick=()=>recalculate({index,patch:{RST:1-points[index].values.RST}})
+$('advance').onclick=()=>{
+  const next=index+(index%2?2:1)
+  if (next<points.length) selectColumn(next)
+  else recalculate({extend:true})
+}
 function save(ext,content) {
   const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
   const a=document.createElement('a')
