@@ -51,6 +51,7 @@ export function simulate({ inputs, parts, events, pulls = {} }) {
         drives.get(p.out).set(p.ref + '.out', behavior.get(p.model).evaluate(p.in.map(n => values[n]), memory.get(p.ref)))
       const next = { ...values }
       let changed = false
+      const ongoing=[]
       for (const net of names) {
         const active = [...drives.get(net)].filter(([,v]) => v !== 'Z')
         const levels = new Set(active.map(([,v]) => v))
@@ -58,10 +59,14 @@ export function simulate({ inputs, parts, events, pulls = {} }) {
         const after = levels.size > 1 ? 'X' : active[0]?.[1] ?? (Object.hasOwn(pulls, net) ? pulls[net] : 'Z')
         // A new 0/1 collision can leave an already unknown net unchanged.
         if (levels.has(0) && levels.has(1)) {
-          const signature=drivers.join(',')
-          if (conflicts.get(net)!==signature) diagnostics.push({kind:'conflict',delta,net,drivers})
+          const binary=active.filter(([,v])=>v!=='X').map(([id])=>id).sort()
+          const signature=binary.join(',')
+          const log=conflicts.get(net)===signature ? ongoing : diagnostics
+          log.push({kind:'conflict',delta,net,drivers:binary})
           conflicts.set(net,signature)
-        } else conflicts.delete(net)
+        } else if (conflicts.delete(net) && values[net]===after) {
+          diagnostics.push({kind:'conflict-end',delta,net,drivers})
+        }
         if (values[net] !== after) {
           const causes = delta ? parts.filter(p => p.out === net).map(p => ({
             ref: p.ref, model: p.model, inputs: p.in.map(n => [n,values[n]])
@@ -77,6 +82,7 @@ export function simulate({ inputs, parts, events, pulls = {} }) {
         frames.push({time, values, changes, diagnostics})
         break
       }
+      diagnostics.push(...ongoing)
       if (delta >= 512) return {status:'unsettled', frames, time, changes, diagnostics}
     }
   }

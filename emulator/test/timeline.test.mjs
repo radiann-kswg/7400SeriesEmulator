@@ -34,3 +34,15 @@ test('nonconvergence returns JSON and exit code 1 even with --csv',()=>{
   assert.equal(run.status,1,run.stderr)
   assert.deepEqual(JSON.parse(run.stdout),simulate(feedback))
 })
+
+test('a bus can remain X when a conflict moves or ends',()=>{
+  const parts=['A','B','C'].map(ref=>({ref,model:'TRI',in:[ref,'E'],out:'BUS'}))
+  const wave=simulate({inputs:['A','B','C','E'],parts,events:[
+    {A:0,B:1,C:'X',E:1},{A:'X',B:0,C:1},{C:'X'}
+  ]})
+  const points=timeline(wave)
+  assert.deepEqual(points.filter(p=>p.end).map(p=>[p.delta,p.values.BUS,p.diagnostics[0]?.drivers]),
+    [[1,'X',['A.out','B.out']],[1,'X',['B.out','C.out']],[1,'X',undefined]])
+  assert.equal(points.at(-2).diagnostics[0].kind,'conflict')
+  assert.equal(points.at(-2).end,false)
+})

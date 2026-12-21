@@ -15,7 +15,10 @@ export function timeline(result,nets=[]) {
     }
     step(0)
     for (const c of changes) step(c.delta).changes.push(c)
-    for (const d of diagnostics) if (d.delta!==undefined) step(d.delta).diagnostics.push(d)
+    for (const d of diagnostics) if (d.delta!==undefined) {
+      const column=step(d.delta)
+      if (d.kind!=='conflict-end') column.diagnostics.push(d)
+    }
     for (const p of [...steps.values()].sort((a,b)=>a.delta-b.delta)) {
       for (const c of p.changes) state[c.net]=c.after
       points.push({...p,values:{...state}})
