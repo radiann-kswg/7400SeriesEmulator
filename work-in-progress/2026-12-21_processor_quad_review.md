@@ -29,3 +29,15 @@
 ## 残課題
 
 - `2026-12-21_processor_design_review.md` の残課題はそのまま。
+
+## 追記（manifest の版）
+
+`3fb1d97` では `emulator/cpu/7400sccp8/manifest.json` の `revision` が `093520b` のままで、`node emulator/cpu-integration.mjs` が「manifest.json　processor revision」で止まっていた。`revision` を `162d271` に直した。次の実行はすべて終了コード 0。
+
+| 実行 | 結果 |
+|---|---|
+| `node emulator/cpu-integration.mjs` | 5 組 980 行、負例 5 件 |
+| `node emulator/cli.mjs cpu --negative` | 5 組 980 行、誤配線 5 件を検出 |
+| `node emulator/cli.mjs verify-cpu --negative` | 全機種の全列一致と負例を検出 |
+| `node emulator/cli.mjs compare --negative` | 回路 8 組 10,287 行、誤配線 5 件を検出 |
+| `npm test` | 55 件成功、失敗 0 |
