@@ -53,7 +53,8 @@ function validateWiring({circuit,parts,taps,inputs,probes}) {
 export function validateCPU(cpu) {
   const {manifest:m,isa,program,tests,inputs,events,circuit}=cpu
   validateManifest(m)
-  if (!Array.isArray(m.tests) || m.tests.length!==1 || m.tests[0]!==tests.id || program.id!==tests.program)
+  if (!Array.isArray(m.tests) || m.tests.length!==1 || m.tests[0]!==tests.id || program.id!==tests.program ||
+      typeof tests.id!=='string' || !tests.id || typeof program.id!=='string' || !program.id)
     throw Error('manifest.json　tests')
   if (m.edge!=='rise' || m.clock!=='CLK' || m.reset!=='RST' || m.initial!==0 ||
       !Number.isInteger(m.maxCycles) || m.maxCycles<1 || m.maxCycles>128)
@@ -68,9 +69,20 @@ export function validateCPU(cpu) {
     throw Error('program/demo.json　rom')
   if (!sameList(inputs,phaseInputs) || !events.length || events.length%2 || events.length>m.maxCycles*2)
     throw Error('program/demo.json　stimulus / 実行上限')
-  if (tests.rows!==events.length || !sameList(tests.outputs,outputNames))
+  if (!['rising edges only','both clock levels after settling'].includes(tests.sample))
+    throw Error('tests/demo.json　sample')
+  if (tests.rows!==(tests.sample==='rising edges only'?events.length/2:events.length) || !sameList(tests.outputs,outputNames))
     throw Error('tests/demo.json　rows / outputs')
+  if (!Array.isArray(cpu.expected) || tests.rows!==cpu.expected.length ||
+      cpu.expected.some(row=>!row || Object.keys(row).length!==outputNames.length || outputNames.some(n=>![0,1].includes(row[n]))))
+    throw Error('tests/demo.json　expected')
+  if (!sameList(isa.phases,['CLK=0 before','CLK=1 after']) || isa.undefined!=='stop' ||
+      isa.flags?.CF!=='carry from source + imm on each rising edge')
+    throw Error('isa.json　phases / flags / undefined')
+  if (!Array.isArray(isa.sources) || !isa.sources.length || isa.sources.some(s=>!s?.title) || !Array.isArray(isa.assumptions))
+    throw Error('isa.json　sources / assumptions')
   if (isa.wordBits!==8 || isa.addressBits!==4 || isa.addressUnit!=='byte' || isa.instructionBytes!==1 ||
+      Object.keys(isa.widths??{}).length!==6 ||
       ['PC','A','B','OUT','IN','CF'].some(n=>isa.widths?.[n]!== (n==='CF'?1:4)))
     throw Error('isa.json　信号幅')
   const decoder=new Map()
@@ -191,14 +203,21 @@ export function runCPU(cpu,events=cpu.events,verify=false) {
 }
 
 export function compareCPU({tests,expected},wave) {
-  if (!tests.rows || !tests.outputs.length || wave.frames.length!==tests.rows || expected.length!==tests.rows)
+  const partial=tests.sample==='rising edges only'
+  const rows=partial?wave.frames.filter((_,i)=>i%2):wave.frames
+  if (wave.status!=='settled' || !tests.rows || !sameList(tests.outputs,outputNames) ||
+      wave.frames.length!==tests.rows*(partial?2:1) || expected.length!==tests.rows)
     throw Error('CPU 試験行数　期待 '+tests.rows+'　実際 '+wave.frames.length)
-  for (const [i,f] of wave.frames.entries()) for (const name of tests.outputs) {
+  for (const [i,f] of rows.entries()) for (const name of tests.outputs) {
     const want=expected[i][name], got=f.values[name]
-    if (![0,1].includes(want) || want!==got)
-      throw Error('CPU 行 '+(i+1)+' '+name+'　期待 '+want+'　実際 '+got)
+    if (![0,1].includes(want) || want!==got) {
+      const row=partial?2*i+2:i+1
+      const error=Error('CPU 行 '+row+' '+name+'　期待 '+want+'　実際 '+got)
+      error.mismatch={row,signal:name,expected:want,actual:got}
+      throw error
+    }
   }
-  return {rows:tests.rows,columns:tests.outputs.length}
+  return {rows:tests.rows,columns:tests.outputs.length,...(partial?{partial:true}:{})}
 }
 
 // Keep only the prefix before the edit. RST is a one-cycle pulse, IN stays latched.

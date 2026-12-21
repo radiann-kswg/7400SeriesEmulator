@@ -1,7 +1,7 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {validateManifest,validateCPU,registers,phaseInputs,inputCycle} from '../phase.mjs'
+import {validateManifest,validateCPU,registers,phaseInputs,inputCycle,runCPU} from '../phase.mjs'
 
 function json(dir,file) {
   try {
@@ -17,7 +17,11 @@ function modelDefinition(definition) {
   const {program,tests}=definition
   if (!Array.isArray(program.stimulus) || program.stimulus.length>128)
     throw Error('program/demo.json　stimulus')
-  const events=program.stimulus.flatMap(row=>inputCycle(row?.IN,row?.RST))
+  const events=program.stimulus.flatMap((row,i)=>{
+    if (!row || Object.keys(row).length!==2 || !Object.hasOwn(row,'IN') || !Object.hasOwn(row,'RST'))
+      throw Error('program/demo.json　stimulus '+i)
+    return inputCycle(row.IN,row.RST)
+  })
   if (!Array.isArray(tests.fields) || tests.fields.length!==registers.length ||
       registers.some((key,i)=>key!==tests.fields[i]) || !Array.isArray(tests.expected))
     throw Error('tests/demo.json　fields / expected')
@@ -65,4 +69,31 @@ export function cpuRegistry(root=fileURLToPath(new URL('.',import.meta.url))) {
     return cpu
   }
   return {list,open}
+}
+
+export function verifyCPU(cpu,negative=false) {
+  const {manifest:{id,revision,source},tests}=cpu
+  const wave=runCPU(cpu,cpu.events,true)
+  if (!wave.comparison) throw Error(id+' 未整定　行 '+(wave.time+1))
+  const report={id,revision,source,test:tests.id,comparison:wave.comparison}
+  if (!negative) return report
+  const copy=structuredClone(cpu), fault=tests.negative
+  if (!fault) throw Error('tests/demo.json　負例がありません')
+  if (copy.circuit) {
+    const part=copy.parts.find(p=>p.out===fault.net)
+    if (!part || !['GND','VCC'].includes(fault.drive)) throw Error('tests/demo.json　負例の結線')
+    part.in[0]=fault.drive
+  } else {
+    if (!Number.isInteger(fault.address) || fault.address<0 || fault.address>=copy.program.rom.length)
+      throw Error('tests/demo.json　負例の番地')
+    copy.program.rom[fault.address]=fault.word
+  }
+  try {
+    runCPU(copy,copy.events,true)
+  } catch (e) {
+    if (!e.mismatch) throw e
+    if (Object.entries(e.mismatch).some(([k,v])=>fault[k]!==v)) throw Error('負例の検出位置または値が不一致　'+e.message)
+    return {...report,negative:e.mismatch}
+  }
+  throw Error(id+' 負例を未検出')
 }

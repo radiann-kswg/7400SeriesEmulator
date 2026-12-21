@@ -56,3 +56,65 @@ test('two CPUs with different opcode assignments switch without sharing state or
   mini.expected[5].CF0=0
   assert.throws(()=>programWave(mini),/行 6 CF0.*期待 0.*実際 1/)
 })
+
+test('registration rejects invalid observations, phases, decoding and widths without changing an open run',async t=>{
+  const source=cpuRegistry()
+  const active=programWave(await source.open('td4'))
+  const before=structuredClone(active)
+  const {root,write}=fixture(t)
+  const sample=await source.open('mini4')
+  function install({manifest,isa,program,tests}) {
+    write('mini4','manifest.json',manifest)
+    write('mini4','isa.json',isa)
+    write('mini4/program','demo.json',program)
+    write('mini4/tests','demo.json',tests)
+  }
+  for (const [change,why] of [
+    [c=>c.isa.instructions.push({...c.isa.instructions[0]}),/isa.json.*重複/],
+    [c=>c.isa.phases.reverse(),/isa.json.*phases/],
+    [c=>c.isa.widths.PC=8,/isa.json.*信号幅/],
+    [c=>c.isa.widths.EXTRA=1,/isa.json.*信号幅/],
+    [c=>c.tests.outputs[0]='NONE',/tests.*outputs/],
+    [c=>c.tests.expected.pop(),/tests.*expected/],
+    [c=>c.tests.expected[0][0]=16,/tests.*expected.*PC/],
+    [c=>c.tests.sample='mystery',/tests.*sample/],
+    [c=>c.program.stimulus[0].DATA=1,/program.*stimulus/],
+    [c=>c.program.rom[1]=0,/isa.json.*未定義/],
+    [c=>c.manifest.circuit='../arbitrary.mjs',/manifest.json.*回路/],
+    [c=>c.manifest.blocks.OUT='未対応',/manifest.json.*OUT/]
+  ]) {
+    const invalid=structuredClone(sample)
+    change(invalid)
+    install(invalid)
+    await assert.rejects(cpuRegistry(root).open('mini4'),why)
+    assert.deepEqual(active,before)
+  }
+  const partial=structuredClone(sample)
+  partial.tests.sample='rising edges only'
+  partial.tests.rows=8
+  partial.tests.expected=partial.tests.expected.filter((_,i)=>i%2)
+  install(partial)
+  const model=await cpuRegistry(root).open('mini4')
+  assert.deepEqual(programWave(model).comparison,{rows:8,columns:17,partial:true})
+  model.expected[2].CF0=0
+  assert.throws(()=>programWave(model),/行 6 CF0/)
+})
+
+test('the registration check runs real faults and requires the declared first mismatch',async()=>{
+  const {verifyCPU}=await import('../cpu/registry.mjs')
+  const registry=cpuRegistry()
+  for (const {id} of registry.list) {
+    const cpu=await registry.open(id)
+    const report=verifyCPU(cpu,true)
+    assert.equal(report.id,id)
+    assert.equal(report.revision,cpu.manifest.revision)
+    assert.equal(report.comparison.rows,cpu.tests.rows)
+    assert.equal(report.negative.row,6)
+    assert.equal(report.negative.signal,cpu.tests.negative.signal)
+    cpu.tests.negative.row=4
+    assert.throws(()=>verifyCPU(cpu,true),/負例.*不一致/)
+  }
+  const unchanged=await registry.open('mini4')
+  unchanged.tests.negative.word=unchanged.program.rom[1]
+  assert.throws(()=>verifyCPU(unchanged,true),/負例.*未検出/)
+})
