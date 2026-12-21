@@ -1,0 +1,8 @@
+{
+  "version":1, "id":"mini4", "name":"Mini4", "format":"add4",
+  "source":"7400SeriesEmulator / Mini4 登録検証用の独自命令セット", "revision":"1",
+  "tests":["mini4_demo"], "initial":0, "reset":"RST", "edge":"rise", "clock":"CLK",
+  "maxCycles":32, "stop":"end-of-input", "verification":"compare-on-load",
+  "blocks":{"ROM":"命令モデル","PC":"命令モデル","A":"命令モデル","B":"命令モデル","OUT":"命令モデル",
+    "CF":"命令モデル","ALU":"命令モデル","instruction":"命令モデル","physicalPins":"未対応"}
+}

@@ -1,17 +1,20 @@
-import {runTD4,compareTD4,editTD4,extendTD4} from '../td4.mjs'
+import {runCPU,compareCPU,editCPU,extendCPU} from '../phase.mjs'
 
 const $=id=>document.getElementById(id)
 const hex=v=>v.toString(16).padStart(2,'0').toUpperCase()+'h'
 const fields=['PC','CF','A','B','OUT']
 
 export function programWave(cpu,previous,action) {
-  const wave=!previous?runTD4(cpu,cpu.events,true):action.extend?extendTD4(cpu,previous):
-    editTD4(cpu,previous,action.index,action.patch)
+  if (previous && previous.id!==cpu.manifest.id) throw Error('別機種の履歴は使用できません')
+  const wave=!previous?runCPU(cpu,cpu.events,true):action.extend?extendCPU(cpu,previous):
+    editCPU(cpu,previous,action.index,action.patch)
   if (wave.status==='unsettled') return {...wave,id:cpu.manifest.id}
   const standard=wave.events.length===cpu.events.length && wave.events.every((row,i)=>
     cpu.inputs.every(n=>row[n]===cpu.events[i][n]))
-  if (standard && !wave.comparison) wave.comparison=compareTD4(cpu,wave)
+  if (standard && !wave.comparison) wave.comparison=compareCPU(cpu,wave)
   wave.id=cpu.manifest.id
+  wave.origin=cpu.manifest.blocks.PC
+  wave.revision=cpu.manifest.revision
   wave.taps=cpu.taps
   return wave
 }

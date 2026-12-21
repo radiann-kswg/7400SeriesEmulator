@@ -1,0 +1,15 @@
+{
+  "wordBits":8, "addressBits":4, "addressUnit":"byte", "instructionBytes":1,
+  "widths":{"PC":4,"A":4,"B":4,"IN":4,"OUT":4,"CF":1},
+  "phases":["CLK=0 before","CLK=1 after"], "flags":{"CF":"carry from source + imm on each rising edge"},
+  "undefined":"stop", "assumptions":["RST clears state on the rising edge. JNC uses the old CF."],
+  "sources":[{"title":"Mini4 / isa.json instructions","version":"1"}],
+  "instructions":[
+    {"op":8, "text":"MOV A, {imm}", "from":"0", "to":"A"},
+    {"op":9, "text":"ADD A, {imm}", "from":"A", "to":"A"},
+    {"op":10,"text":"JNC {imm}", "from":"0", "to":"PC", "when":"CF=0"},
+    {"op":11,"text":"IN B", "imm":0, "from":"IN", "to":"B"},
+    {"op":12,"text":"OUT B", "imm":0, "from":"B", "to":"OUT"},
+    {"op":13,"text":"JMP {imm}", "from":"0", "to":"PC", "when":"always"}
+  ]
+}

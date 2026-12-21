@@ -12,6 +12,7 @@ const routes = new Map([
   ['/behavior.mjs','behavior.mjs'], ['/behavior.json','behavior.json'],
   ['/timeline.mjs','ui/timeline.mjs'],
   ['/td4.mjs','td4.mjs'], ['/processor.mjs','ui/processor.mjs'],
+  ['/phase.mjs','phase.mjs'],
   ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple','feedback'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
 ])
 const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json'}
