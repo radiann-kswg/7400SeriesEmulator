@@ -203,7 +203,7 @@ async function load(key,events,test) {
     if (wave.isa?.fields.Q) for (const key of Object.keys(wave.isa.fields))
       if (/^(RAM|OUT)/.test(key)) $('signals').add(new Option(key.slice(0,-1),key))
     for(const b of $('profiles').children)b.setAttribute('aria-pressed',String(b.dataset.id===id))
-    $('title').textContent=machine?data.manifest.name+'　分岐とレジスタ':profiles[id][1]
+    $('title').textContent=machine?data.manifest.name+(wave.isa?'　命令と観測点':'　分岐とレジスタ'):profiles[id][1]
     $('origin').textContent=machine?data.manifest.name+' · '+data.manifest.blocks.PC:card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
     $('origin').title=machine?data.manifest.source+' / '+data.manifest.revision:''
     $('plot').parentElement.scrollTop=0
@@ -213,7 +213,8 @@ async function load(key,events,test) {
   } catch(e) {
     if (result?.test) $('trial').value=result.test
     if(points) render()
-    $('error').textContent=e.message+(['quad','out','reg8_574'].includes(key)?'　端子表とサブモジュールの版を確認してください。':'')
+    $('error').textContent=e.message+(['quad','out','reg8_574','cpu/7400sccp8','cpu/x5y2dp'].includes(key)?
+      '　固定版のサブモジュールと試験環境を確認してください。':'')
     $('error').hidden=false
   } finally {busy=false;$('trial').disabled=false}
 }

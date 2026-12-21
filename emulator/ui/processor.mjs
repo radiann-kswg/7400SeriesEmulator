@@ -101,6 +101,9 @@ export function showPhase(wave,index,limit) {
       index===wave.frames.length-1?'試験終了':'整定済み'
     $('note').textContent='行 '+op.first+'–'+op.last+'　'+op.text+'　PC '+address(before.PC)+' → '+address(after.PC)
     if (phase) $('note').textContent+='　WR_n='+d.WRn+'　OSTB_n='+d.OSTBn+'　INRD_n='+d.INRDn
+    if (op.text.startsWith('JNZ ')) $('note').textContent+='　直前の ZF='+before.ZF+'、CF='+before.CF+'。ZF=0 で分岐します。'
+    if (op.text.startsWith('CALL ') || op.text==='RET')
+      $('note').textContent+='　SP '+address(before.SP)+' → '+address(after.SP)
     if (d.BANK!==undefined) {
       $('bank').selectedIndex=d.BANK
       if (!v.RST && d.HALT) $('status').textContent=d.FAULT?'FAULT · 更新禁止':'HLT · 停止'
