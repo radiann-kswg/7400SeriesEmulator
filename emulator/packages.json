@@ -1,0 +1,66 @@
+{
+  "74x00": {
+    "device": "SN74HC00N", "reference": "XBLW SN74HC00 Version 2.0 p.4, DIP-14",
+    "pinspec": "collection/pcb-demo/_carrier/pinspec/74x00",
+    "doc": "XBLW SN74HC00 (XBLW Version 2.0)",
+    "ports": "1A 1B 1Y 2A 2B 2Y GND 3Y 3A 3B 4Y 4A 4B VCC",
+    "gates": [["NAND",1,2,3],["NAND",4,5,6],["NAND",9,10,8],["NAND",12,13,11]]
+  },
+  "4030": {
+    "device": "TC4030BP", "reference": "Toshiba TC4030BP/BF (17737) 2026-04-21 p.1, DIP14-P-300-2.54",
+    "pinspec": "series4000/pcb-demo/_carrier/pinspec/4030",
+    "doc": "TC4030BP/BF (17737)",
+    "ports": "A1 B1 X1 X2 B2 A2 VSS A3 B3 X3 X4 B4 A4 VDD",
+    "gates": [["XOR",1,2,3],["XOR",6,5,4],["XOR",8,9,10],["XOR",13,12,11]]
+  },
+  "74x02": {
+    "device": "SN74HC02N", "reference": "TI SCLS076G pp.3,10, DIP-14",
+    "pinspec": "decimalist/hw/pinspec/74x02",
+    "doc": "SCLS076G",
+    "ports": "1Y 1A 1B 2Y 2A 2B GND 3A 3B 3Y 4A 4B 4Y VCC",
+    "gates": [["NOR",2,3,1],["NOR",5,6,4],["NOR",8,9,10],["NOR",11,12,13]]
+  },
+  "74x32": {
+    "device": "SN74HC32N", "reference": "TI SCLS200F pp.3,10, DIP-14",
+    "pinspec": "decimalist/hw/pinspec/74x32",
+    "doc": "SCLS200F",
+    "ports": "1A 1B 1Y 2A 2B 2Y GND 3Y 3A 3B 4Y 4A 4B VCC",
+    "gates": [["OR",1,2,3],["OR",4,5,6],["OR",9,10,8],["OR",12,13,11]]
+  },
+  "74x574": {
+    "device": "SN74ABT574A", "reference": "TI SCBS191F pp.1–2, N (DIP-20)",
+    "pinspec": "processor/hw/pinspec/74x574",
+    "doc": "SCBS191F",
+    "crosscheckDoc": "XBLW SN74HC574 (XBLW Version 2.0)",
+    "crosscheck": "collection/pcb-demo/_carrier/pinspec/74x574",
+    "ports": "OE D0 D1 D2 D3 D4 D5 D6 D7 GND CLK Q7 Q6 Q5 Q4 Q3 Q2 Q1 Q0 VCC",
+    "aliases": {"D0":"1D","D1":"2D","D2":"3D","D3":"4D","D4":"5D","D5":"6D","D6":"7D","D7":"8D",
+                "Q0":"1Q","Q1":"2Q","Q2":"3Q","Q3":"4Q","Q4":"5Q","Q5":"6Q","Q6":"7Q","Q7":"8Q"},
+    "gates": [
+      ["NOR",1,1,"EN"],
+      ["DFF",2,11,"A"],["TRI","A","EN",19],
+      ["DFF",3,11,"B"],["TRI","B","EN",18],
+      ["DFF",4,11,"C"],["TRI","C","EN",17],
+      ["DFF",5,11,"D"],["TRI","D","EN",16],
+      ["DFF",6,11,"E"],["TRI","E","EN",15],
+      ["DFF",7,11,"F"],["TRI","F","EN",14],
+      ["DFF",8,11,"G"],["TRI","G","EN",13],
+      ["DFF",9,11,"H"],["TRI","H","EN",12]
+    ]
+  },
+  "74x173": {
+    "device": "TC74HC173AP（東芝の資料で照合。実型番は未決で、上流の cell と同じ扱い）",
+    "reference": "Toshiba TC74HC173AP/AF 2014-03-01 pp.1–2, DIP-16",
+    "pinspec": "decimalist/hw/pinspec/74x173",
+    "doc": "TC74HC173AP/AF",
+    "ports": "~{M} ~{N} 1Q 2Q 3Q 4Q CK GND ~{G1} ~{G2} 4D 3D 2D 1D CLR VCC",
+    "aliases": {"~{M}":"M","~{N}":"N","CK":"CLK","~{G1}":"G1","~{G2}":"G2"},
+    "gates": [
+      ["NOR",1,2,"EN"],
+      ["DFF_EN",14,7,9,10,15,"A"],["TRI","A","EN",3],
+      ["DFF_EN",13,7,9,10,15,"B"],["TRI","B","EN",4],
+      ["DFF_EN",12,7,9,10,15,"C"],["TRI","C","EN",5],
+      ["DFF_EN",11,7,9,10,15,"D"],["TRI","D","EN",6]
+    ]
+  }
+}

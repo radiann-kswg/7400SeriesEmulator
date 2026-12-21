@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { quadPins } from './pins.mjs'
+import { quadPins, gatesFor } from './pins.mjs'
 import { simulate } from './engine.mjs'
 import { vectors, verifyRows } from './cases.mjs'
 
@@ -18,23 +18,28 @@ export function reference(id) {
   return JSON.parse(run.stdout)
 }
 
-export function checkQuad({inputs,outputs,rows},gates) {
-  const parts=gates.map(({gate,a,b,y},i)=>{
+export function checkQuad(suite,gates) {
+  checkLogic(suite,gates.map(({gate,a,b,y},i)=>{
     assert.equal(gate,'XOr')
     return {ref:'G'+i,model:'XOR',in:[a,b],out:y}
-  })
+  }))
+}
+
+function checkLogic({id,inputs,outputs,rows},parts) {
   const events=rows.map(r=>Object.fromEntries(inputs.map(n=>[n,r[n]])))
   const result=simulate({inputs,parts,events})
   assert.equal(result.status,'settled')
   for (const [i,{values}] of result.frames.entries()) {
-    for (const n of outputs) assert.equal(values[n],rows[i][n],'4030 row '+i+' '+n)
+    for (const n of outputs) assert.equal(values[n],rows[i][n],id+' row '+i+' '+n)
   }
 }
 
 export function patterns(id) {
   if (id==='4030') {
-    const p=quadPins('4030')
-    const parts=[[1,2,3],[6,5,4],[8,9,10],[13,12,11]].map(([a,b,y])=>({gate:'XOr',a:p[a],b:p[b],y:p[y]}))
+    const parts=gatesFor(id,'U1',quadPins(id)).map(({model,in:[a,b],out:y})=>{
+      assert.equal(model,'XOR')
+      return {gate:'XOr',a,b,y}
+    })
     const s=vectors(id)
     checkQuad(s,parts)
     return [[s,parts]]
@@ -53,7 +58,9 @@ export function patterns(id) {
     }
     for (const [k,n] of Object.entries(pins)) pins[k]=signals[n]??n
     assert.equal(rows.length,4)
-    return [[{id,inputs:['A','B'],outputs:['Y'],rows},[{ref:'U1',part:'74x00',pins}]]]
+    const suite={id,inputs:['A','B'],outputs:['Y'],rows}
+    checkLogic(suite,gatesFor('74x00','U1',pins))
+    return [[suite,[{ref:'U1',part:'74x00',pins}]]]
   }
   const gates=parts.map(({kind,pins:p})=>{
     if (kind==='NOT') return {gate:'Not',a:p.I,y:p.O}

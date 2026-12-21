@@ -87,7 +87,8 @@ export async function compare(profile,external,negative) {
     if (isBoard) {
       const {cardFor,traceCard}=await import('./cards.mjs')
       const s=vectors(id), card=cardFor(id)
-      traceCard(s,card)
+      const {comparePins}=await import('./reference-cards.mjs')
+      comparePins(s,traceCard(s,card,true))
       if(id==='out') await decimalCheck(s)
       if(id==='reg8_574') {
         const writes=reference(id)

@@ -77,7 +77,9 @@ const server=createServer(async(req,res)=>{
     res.writeHead(404).end()
   } catch(e) {
     console.error(e.message)
-    res.writeHead(400).end('入力または参照版を確認してください。')
+    const detail=e.code==='ERR_ASSERTION' || /^(Missing, dirty|Upstream pin|No pinned)/.test(e.message)
+      ? e.message.split('\n')[0] : e.code==='ENOENT' ? '参照ファイルがありません。' : '入力または参照版を確認してください。'
+    res.writeHead(400,{'Content-Type':'text/plain; charset=utf-8'}).end(req.url.split('?')[0]+'　'+detail)
   }
 })
 server.listen(port,host,()=>console.log('7400SeriesEmulator  '+origin))

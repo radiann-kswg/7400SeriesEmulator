@@ -41,7 +41,7 @@ CPU は命令を実行する論理モデルです。未設計のカードは同�
 
 小回路では、[実行部](emulator/engine.mjs) が同じ段の入力をまとめて読み、次の段で出力を更新します。図1の横軸は信号が伝わる順序を表し、1 段の長さは実時間に換算しません。
 
-出力カードでは、各 Processor の `card.json` から IC と端子の結線を読み、[7400SeriesStructure](https://github.com/radiann-kswg/7400SeriesStructure) の仮想 IC に接続します。画面で追えるのは入力ごとの端子の値です。[Digital](https://github.com/hneemann/Digital) を使うと、同じ結線と入力列で別のシミュレーターでも期待値を確かめられます。
+出力カードでは、各 Processor の `card.json` から IC と端子の結線を読み、[JSON の部品定義](emulator/packages.json)で動かします。`check` と `compare` では [7400SeriesStructure](https://github.com/radiann-kswg/7400SeriesStructure) の仮想 IC と端子値を照合します。画面で追えるのは入力ごとの端子の値です。[Digital](https://github.com/hneemann/Digital) を使うと、同じ結線と入力列で別のシミュレーターでも期待値を確かめられます。
 
 ![図2　出力カードの結線と試験条件を、Structures を使うローカル試験と外部の Digital に渡し、端子の値を確かめる](docs/design/images/emulator_map.png)
 

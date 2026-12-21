@@ -2,6 +2,8 @@ import { patterns,checkQuad } from './patterns.mjs'
 import assert from 'node:assert/strict'
 import { vectors } from './cases.mjs'
 import { cardFor, traceCard } from './cards.mjs'
+import { checkedPackage, verifyPins } from './pins.mjs'
+import { comparePins } from './reference-cards.mjs'
 
 const suite = vectors('out'), card = cardFor('out')
 const wave = traceCard(suite,card,true)
@@ -27,4 +29,27 @@ const pins=reg.components[0].pins
 assert.throws(()=>traceCard(cases,reg),/Q0/)
 reg.components[0].device='unverified'
 assert.throws(()=>traceCard(cases,reg),/device/)
+
+const noReason=cardFor('out')
+delete noReason.components.find(c=>c.ref==='U3').nc[4]
+assert.throws(()=>traceCard(suite,noReason),/U3\.4.*NC/)
+const noClock=cardFor('out')
+noClock.components.find(c=>c.ref==='U1').pins[7]='VCC'
+assert.throws(()=>traceCard(suite,noClock),/U1\.7.*CLK/)
+// The connector row sets WINH at the same time as the active edge.
+const start=Object.fromEntries(suite.inputs.map(n=>[n,0]))
+const active={...start,CLK:1,C:1,WINH:1}
+const seq=traceCard({...suite,outputs:[],rows:[start,active,start,{...active,WINH:0}]},card,true)
+assert.deepEqual(seq.frames.map(f=>f.values.O_C),['X','X','X',1])
+assert.equal(seq.frames.length,4)
+assert.ok(seq.parts[0].reference.includes('TC74HC173AP'))
+const {spec}=checkedPackage('4030')
+for (const [field,value] of [['device','TC4030BF'],['confidence',84],['doc_id','other']])
+  assert.throws(()=>verifyPins('4030',{...spec,source:{...spec.source,[field]:value}}),/4030/)
+spec.pins[1].dir='output'
+assert.throws(()=>verifyPins('4030',spec),/4030 pin 1/)
+const sample={...suite,rows:suite.rows.slice(0,3)}
+const mismatch=traceCard(sample,card,true)
+mismatch.frames[0].values.O_C=0
+assert.throws(()=>comparePins(sample,mismatch),/Structures row 0 O_C/)
 console.log('Card integration and wiring mutations passed')
