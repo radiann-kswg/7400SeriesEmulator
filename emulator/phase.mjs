@@ -28,14 +28,19 @@ export function validateManifest(m) {
     throw Error('manifest.json　stop / verification')
 }
 
-function validateWiring({circuit,parts,taps,inputs,probes}) {
+function probePath(manifest,key) {
+  const file=manifest.circuit==='logic'?'circuit/logic.json':'circuit/taps.json'
+  return file+'　probes.'+key
+}
+
+function validateWiring({manifest,circuit,parts,taps,inputs,probes}) {
   if (circuit.bitOrder!=='lsb-first') throw Error('circuit/taps.json　bitOrder')
   if (!circuit.fields || !probes) throw Error('circuit/taps.json　fields / probes')
   const nets=new Set(['VCC','GND',...inputs,...parts.map(p=>p.out)])
   for (const n of Object.keys(circuit.fields))
     if (!registers.includes(n)) throw Error('circuit/taps.json　fields '+n)
   for (const n of Object.keys(probes))
-    if (!Object.hasOwn(probeWidths,n)) throw Error('circuit/taps.json　probes '+n)
+    if (!Object.hasOwn(probeWidths,n)) throw Error(probePath(manifest,n))
   if (Object.keys(taps).length!==outputNames.length) throw Error('circuit/taps.json　taps')
   for (const field of registers) {
     const wires=circuit.fields[field]
@@ -47,7 +52,7 @@ function validateWiring({circuit,parts,taps,inputs,probes}) {
   }
   for (const [key,width] of Object.entries(probeWidths))
     if (!Array.isArray(probes[key]) || probes[key].length!==width || probes[key].some(n=>!nets.has(n)))
-      throw Error('circuit/taps.json　'+key)
+      throw Error(probePath(manifest,key))
 }
 
 function validateFault({tests,events,program,circuit,parts}) {
@@ -202,10 +207,10 @@ function circuitFrames(cpu,events,decoder,verify) {
     data.IN=read(v,['IN0','IN1','IN2','IN3'])
     const entry=decoder.get(data.word>>4)
     if (data.word!==cpu.program.rom[data.PC]) throw Error('program/demo.json　rom['+data.PC+']')
-    if (entry && data.source!==(entry.from==='0'?0:data[entry.from])) throw Error('circuit/taps.json　source')
+    if (entry && data.source!==(entry.from==='0'?0:data[entry.from])) throw Error(probePath(cpu.manifest,'source'))
     const sum=data.source+(data.word&15)
-    if (data.sum!==(sum&15)) throw Error('circuit/taps.json　sum')
-    if (data.carry!==(sum>>4)) throw Error('circuit/taps.json　carry')
+    if (data.sum!==(sum&15)) throw Error(probePath(cpu.manifest,'sum'))
+    if (data.carry!==(sum>>4)) throw Error(probePath(cpu.manifest,'carry'))
   }
   return result
 }

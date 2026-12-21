@@ -158,6 +158,10 @@ test('one independent table verifies both a JSON model and an optional gate netl
   assert.throws(()=>programWave(mismatch),/isa.json.*PC/)
   write('example/circuit','taps.json',{fields:{...circuit.fields,CF:['absent']},bitOrder:'lsb-first'})
   await assert.rejects(cpuRegistry(root).open('example'),/taps.json.*CF0/)
+  write('example/circuit','taps.json',{fields:circuit.fields,bitOrder:'lsb-first'})
+  probes.source[0]='absent'
+  write('example/circuit','logic.json',{parts,probes})
+  await assert.rejects(cpuRegistry(root).open('example'),/logic.json.*probes.source/)
 })
 
 test('a matching output table cannot certify an incorrect register destination',async()=>{
