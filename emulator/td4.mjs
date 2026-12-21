@@ -5,7 +5,11 @@ function validate({manifest:m,isa,program,tests,circuit,parts,taps,inputs,probes
   if (m.tests.length!==1 || m.tests[0]!==tests.id || program.id!==tests.program)
     throw Error('manifest.json　tests')
   if (m.edge!=='rise' || m.clock!=='CLK' || m.reset!=='RST' || m.initial!==0 ||
-      !Number.isInteger(m.maxCycles) || m.maxCycles<16) throw Error('manifest.json　初期値・クロック・上限')
+      !Number.isInteger(m.maxCycles) || m.maxCycles<16 || m.maxCycles>128)
+    throw Error('manifest.json　初期値・クロック・上限')
+  if (m.blocks.instruction!=='命令モデル' || m.blocks.physicalPins!=='未対応')
+    throw Error('manifest.json　blocks.instruction / physicalPins')
+  if (circuit.bitOrder!=='lsb-first') throw Error('circuit/taps.json　bitOrder')
   if (program.rom.length!==16 || !program.rom.every(v=>Number.isInteger(v)&&v>=0&&v<256))
     throw Error('program/demo.json　rom')
   const nets=new Set(['VCC','GND',...inputs,...parts.map(p=>p.out)])
@@ -25,18 +29,20 @@ function validate({manifest:m,isa,program,tests,circuit,parts,taps,inputs,probes
     if (probes[key]?.length!==width || probes[key].some(n=>!nets.has(n))) throw Error('circuit/taps.json　'+key)
   if (tests.rows!==32 || names.length!==Object.keys(taps).length || names.join()!==tests.outputs.join())
     throw Error('tests/demo.json　rows / outputs')
-  if (isa.wordBits!==8 || isa.addressBits!==4 || isa.instructionBytes!==1 ||
+  if (isa.wordBits!==8 || isa.addressBits!==4 || isa.addressUnit!=='byte' || isa.instructionBytes!==1 ||
       ['PC','A','B','OUT','IN','CF'].some(n=>isa.widths[n]!== (n==='CF'?1:4)))
     throw Error('isa.json　信号幅')
   const decoder=new Map()
   for (const entry of isa.instructions) {
     if (decoder.has(entry.op)) throw Error('isa.json　復号条件の重複 '+entry.op)
-    if (!Number.isInteger(entry.op) || entry.op<0 || entry.op>15 ||
+    const branch=entry.op===14?'CF=0':entry.op===15?'always':undefined
+    if (!Number.isInteger(entry.op) || entry.op<0 || entry.op>15 || [8,10,12,13].includes(entry.op) ||
         !['0','A','B','IN'].includes(entry.from) || !['A','B','OUT','PC'].includes(entry.to) ||
-        typeof entry.text!=='string' || (entry.to==='PC' && !['always','CF=0'].includes(entry.when)))
+        !entry.text || typeof entry.text!=='string' || entry.when!==branch || (entry.to==='PC')!==Boolean(branch))
       throw Error('isa.json　instructions '+entry.op)
     decoder.set(entry.op,entry)
   }
+  if (decoder.size!==12) throw Error('isa.json　instructions 不足')
   return decoder
 }
 
@@ -59,7 +65,7 @@ function instruction(decoder,program,low,high) {
   if (!entry || (entry.imm!==undefined && imm!==entry.imm))
     throw Error('isa.json　未定義命令 '+word+'　PC '+before.PC)
   const taken=entry.to==='PC' ? entry.when==='always'||before.CF===0 : null
-  return {...span,word,text:entry.text.replace('{imm}',imm),taken,from:entry.from,to:entry.to}
+  return {...span,word,text:entry.text.replace('{imm}',imm),taken,when:entry.when??null,from:entry.from,to:entry.to}
 }
 
 export function runTD4(cpu,events=cpu.events) {

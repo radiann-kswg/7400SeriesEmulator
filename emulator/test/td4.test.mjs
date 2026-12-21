@@ -33,6 +33,10 @@ test('definition errors identify their source before changing a waveform',()=>{
     [c=>c.taps.PC2='missing',/taps.json.*PC2/],
     [c=>c.circuit.fields.B.pop(),/taps.json.*B/],
     [c=>c.tests.outputs.pop(),/tests.*outputs/],
+    [c=>c.isa.instructions.find(op=>op.op===14).when='always',/isa.json.*14/],
+    [c=>c.manifest.maxCycles=129,/上限/],
+    [c=>c.manifest.blocks.instruction='回路',/manifest.json.*instruction/],
+    [c=>c.circuit.bitOrder='msb-first',/taps.json.*bitOrder/],
     [c=>c.program.rom[0]=256,/program.*rom/],
     [c=>c.manifest.blocks.CF='未対応',/未対応.*CF/]
   ]){
@@ -45,7 +49,11 @@ test('definition errors identify their source before changing a waveform',()=>{
 test('both clock levels describe the same executed instruction, with the old CF and new PC',()=>{
   const cpu=td4Definition()
   const {frames}=runTD4(cpu)
-  assert.equal(frames[1].instruction.text,'RESET')
+  assert.deepEqual(frames.filter(f=>f.values.CLK).map(f=>f.instruction.text),[
+    'RESET','MOV A, 15','ADD A, 1','JNC 15','IN A','MOV B, A','ADD B, 1','OUT B',
+    'MOV B, 0','IN B','MOV A, B','ADD A, 15','OUT 3','JNC 14','OUT B','JMP 15'
+  ])
+  assert.equal(frames[6].instruction.when,'CF=0')
   for (const [start,word,text,pc,cf,next,taken] of [
     [7,0xef,'JNC 15',2,1,3,false],[27,0xee,'JNC 14',12,0,14,true],[31,0xff,'JMP 15',15,0,15,true]
   ]) {
@@ -92,4 +100,5 @@ test('a self jump consumes one more instruction, bounded even if the PC never ch
   assert.deepEqual([last.first,last.last,last.before.PC,last.after.PC],[33,34,15,15])
   assert.throws(()=>runTD4(cpu,demo.events.slice(0,31)),/境界/)
   assert.throws(()=>runTD4(cpu,Array(258).fill({})),/上限/)
+  assert.throws(()=>extendTD4({...cpu,manifest:{...cpu.manifest,maxCycles:16}},demo),/上限/)
 })
