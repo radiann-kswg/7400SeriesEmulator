@@ -41,3 +41,7 @@
 ## 残課題
 
 - `collection` の固定先（`4ca75a5`）は、公開履歴の差し替えに伴う所有者の判断を待っている。進めるときは `structures` も合わせる。
+
+## 9efbf2f への追従（08:58）
+
+Processor の D94〜D108 と索引の更新だけで、カード定義・模型・プログラムの変更は無い。processor と manifest の revision を合わせ、cpu-integration と verify-cpu を通した。
