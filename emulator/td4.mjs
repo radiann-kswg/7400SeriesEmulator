@@ -1,20 +1,36 @@
 import {simulate} from './engine.mjs'
 
+const registers=['PC','A','B','OUT','CF']
+const probeWidths={word:8,source:4,sum:4,carry:1}
+
+function mnemonic({to,from,when}) {
+  if (to==='PC') return when==='CF=0'?'JNC {imm}':'JMP {imm}'
+  if (to==='OUT') return from==='0'?'OUT {imm}':'OUT '+from
+  if (from==='IN') return 'IN '+to
+  if (from===to) return 'ADD '+to+', {imm}'
+  return 'MOV '+to+', '+(from==='0'?'{imm}':from)
+}
+
 function validate({manifest:m,isa,program,tests,circuit,parts,taps,inputs,probes}) {
   if (m.version!==1 || m.id!=='td4') throw Error('manifest.json　version / id')
-  if (m.tests.length!==1 || m.tests[0]!==tests.id || program.id!==tests.program)
+  if (!Array.isArray(m.tests) || m.tests.length!==1 || m.tests[0]!==tests.id || program.id!==tests.program)
     throw Error('manifest.json　tests')
   if (m.edge!=='rise' || m.clock!=='CLK' || m.reset!=='RST' || m.initial!==0 ||
       !Number.isInteger(m.maxCycles) || m.maxCycles<16 || m.maxCycles>128)
     throw Error('manifest.json　初期値・クロック・上限')
-  if (m.blocks.instruction!=='命令モデル' || m.blocks.physicalPins!=='未対応')
+  if (m.blocks?.instruction!=='命令モデル' || m.blocks.physicalPins!=='未対応')
     throw Error('manifest.json　blocks.instruction / physicalPins')
   if (circuit.bitOrder!=='lsb-first') throw Error('circuit/taps.json　bitOrder')
-  if (program.rom.length!==16 || !program.rom.every(v=>Number.isInteger(v)&&v>=0&&v<256))
+  if (!circuit.fields || !probes) throw Error('circuit/taps.json　fields / probes')
+  if (!Array.isArray(program.rom) || program.rom.length!==16 || !program.rom.every(v=>Number.isInteger(v)&&v>=0&&v<256))
     throw Error('program/demo.json　rom')
   const nets=new Set(['VCC','GND',...inputs,...parts.map(p=>p.out)])
+  for (const n of Object.keys(circuit.fields))
+    if (!registers.includes(n)) throw Error('circuit/taps.json　fields '+n)
+  for (const n of Object.keys(probes))
+    if (!Object.hasOwn(probeWidths,n)) throw Error('circuit/taps.json　probes '+n)
   const names=[]
-  for (const field of ['PC','A','B','OUT','CF','ROM','ALU']) {
+  for (const field of [...registers,'ROM','ALU']) {
     if (m.blocks[field]!=='回路') throw Error('manifest.json　未対応の回路 '+field)
     if (field==='ROM' || field==='ALU') continue
     const wires=circuit.fields[field]
@@ -25,20 +41,23 @@ function validate({manifest:m,isa,program,tests,circuit,parts,taps,inputs,probes
       names.push(name)
     }
   }
-  for (const [key,width] of Object.entries({word:8,source:4,sum:4,carry:1}))
+  for (const [key,width] of Object.entries(probeWidths))
     if (probes[key]?.length!==width || probes[key].some(n=>!nets.has(n))) throw Error('circuit/taps.json　'+key)
-  if (tests.rows!==32 || names.length!==Object.keys(taps).length || names.join()!==tests.outputs.join())
+  if (tests.rows!==32 || !Array.isArray(tests.outputs) || names.length!==Object.keys(taps).length || names.length!==tests.outputs.length ||
+      names.some((n,i)=>n!==tests.outputs[i]))
     throw Error('tests/demo.json　rows / outputs')
   if (isa.wordBits!==8 || isa.addressBits!==4 || isa.addressUnit!=='byte' || isa.instructionBytes!==1 ||
-      ['PC','A','B','OUT','IN','CF'].some(n=>isa.widths[n]!== (n==='CF'?1:4)))
+      ['PC','A','B','OUT','IN','CF'].some(n=>isa.widths?.[n]!== (n==='CF'?1:4)))
     throw Error('isa.json　信号幅')
   const decoder=new Map()
+  if (!Array.isArray(isa.instructions)) throw Error('isa.json　instructions')
   for (const entry of isa.instructions) {
+    if (!entry) throw Error('isa.json　instructions')
     if (decoder.has(entry.op)) throw Error('isa.json　復号条件の重複 '+entry.op)
     const branch=entry.op===14?'CF=0':entry.op===15?'always':undefined
     if (!Number.isInteger(entry.op) || entry.op<0 || entry.op>15 || [8,10,12,13].includes(entry.op) ||
         !['0','A','B','IN'].includes(entry.from) || !['A','B','OUT','PC'].includes(entry.to) ||
-        !entry.text || typeof entry.text!=='string' || entry.when!==branch || (entry.to==='PC')!==Boolean(branch))
+        entry.text!==mnemonic(entry) || entry.when!==branch || (entry.to==='PC')!==Boolean(branch))
       throw Error('isa.json　instructions '+entry.op)
     decoder.set(entry.op,entry)
   }
@@ -56,19 +75,18 @@ function read(values,nets) {
 }
 
 // Decode the word actually present before the edge. Only the circuit writes state.
-function instruction(decoder,program,low,high) {
+function instruction(decoder,low,high) {
   const before=low.data, after=high.data
   const span={first:low.time+1,last:high.time+1,before,after}
   if (low.values.RST) return {...span,text:'RESET',word:null}
   const word=before.word, imm=word&15, entry=decoder.get(word>>4)
-  if (word!==program.rom[before.PC]) throw Error('program/demo.json　rom['+before.PC+']')
   if (!entry || (entry.imm!==undefined && imm!==entry.imm))
     throw Error('isa.json　未定義命令 '+word+'　PC '+before.PC)
   const taken=entry.to==='PC' ? entry.when==='always'||before.CF===0 : null
   return {...span,word,text:entry.text.replace('{imm}',imm),taken,when:entry.when??null,from:entry.from,to:entry.to}
 }
 
-export function runTD4(cpu,events=cpu.events) {
+export function runTD4(cpu,events=cpu.events,verify=false) {
   const decoder=validate(cpu)
   const {parts,inputs,taps,probes}=cpu
   if (!events.length || events.length%2) throw Error('TD4 命令境界に未到達')
@@ -82,17 +100,29 @@ export function runTD4(cpu,events=cpu.events) {
   const wave=simulate({parts,inputs:[...inputs,'VCC','GND'],events:rows})
   if (wave.status!=='settled') throw Error('TD4 未整定　行 '+(wave.time+1))
   const frames=wave.frames.map(({time,values:v})=>{
-    const values={...events[time]}, data={}
+    const values={...events[time]}
     for (const [key,n] of Object.entries(taps)) values[key]=v[n]
+    return {time,values,data:{}}
+  })
+  // Compare bits first, so X and Z retain their row and output names.
+  const result={status:wave.status,granularity:'phase',inputs,events,frames}
+  if (verify) result.comparison=compareTD4(cpu,result)
+  for (const {time,data} of frames) {
+    const v=wave.frames[time].values
     for (const [name,nets] of Object.entries({...cpu.circuit.fields,...probes})) data[name]=read(v,nets)
     data.IN=read(v,['IN0','IN1','IN2','IN3'])
-    return {time,values,data}
-  })
+    const entry=decoder.get(data.word>>4)
+    if (data.word!==cpu.program.rom[data.PC]) throw Error('program/demo.json　rom['+data.PC+']')
+    if (entry && data.source!==(entry.from==='0'?0:data[entry.from])) throw Error('circuit/taps.json　source')
+    const sum=data.source+(data.word&15)
+    if (data.sum!==(sum&15)) throw Error('circuit/taps.json　sum')
+    if (data.carry!==(sum>>4)) throw Error('circuit/taps.json　carry')
+  }
   for (let i=0;i<frames.length;i+=2) {
-    const op=instruction(decoder,cpu.program,frames[i],frames[i+1])
+    const op=instruction(decoder,frames[i],frames[i+1])
     frames[i].instruction=frames[i+1].instruction=op
   }
-  return {status:wave.status,granularity:'phase',inputs,events,frames}
+  return result
 }
 
 export function compareTD4({tests,expected},wave) {

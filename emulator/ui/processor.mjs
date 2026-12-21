@@ -5,11 +5,11 @@ const hex=v=>v.toString(16).padStart(2,'0').toUpperCase()+'h'
 const fields=['PC','CF','A','B','OUT']
 
 export function programWave(cpu,previous,action) {
-  const wave=!previous?runTD4(cpu):action.extend?extendTD4(cpu,previous):
+  const wave=!previous?runTD4(cpu,cpu.events,true):action.extend?extendTD4(cpu,previous):
     editTD4(cpu,previous,action.index,action.patch)
   const standard=wave.events.length===cpu.events.length && wave.events.every((row,i)=>
     cpu.inputs.every(n=>row[n]===cpu.events[i][n]))
-  if (standard) wave.comparison=compareTD4(cpu,wave)
+  if (standard && !wave.comparison) wave.comparison=compareTD4(cpu,wave)
   wave.id=cpu.manifest.id
   wave.taps=cpu.taps
   return wave

@@ -15,10 +15,13 @@ function trainer(id,parts,fields,trace,input={}) {
   return {suite,parts}
 }
 
-export function td4() {
+export function td4(program=demo) {
+  if (!Array.isArray(program?.rom) || program.rom.length!==16 ||
+      !program.rom.every(v=>Number.isInteger(v) && v>=0 && v<256)) throw Error('program/demo.json　rom')
+  if (!Number.isInteger(program.input) || program.input<0 || program.input>15) throw Error('program/demo.json　input')
   const {parts,inv,and,or,eq,mux,add,reg,rom}=logic()
   const PC=bus('pc',4), A=bus('a',4), B=bus('b',4), OUT=bus('o',4), CF=['carry']
-  const data=rom(PC,demo.rom,8)
+  const data=rom(PC,program.rom,8)
   const imm=data.slice(0,4), op=range(16,i=>eq(data.slice(4),i))
   const source=mux(or(op[0],op[4]),A,mux(or(op[1],op[5],op[9]),B,
     mux(or(op[2],op[6]),bus('IN',4),word(0,4))))
@@ -33,7 +36,7 @@ export function td4() {
     [4,9,0,0,0], [5,9,9,0,0], [6,9,10,0,0], [7,9,10,10,0],
     [8,9,0,10,0], [9,9,9,10,0], [10,9,9,10,0], [11,8,9,10,1],
     [12,8,9,3,0], [14,8,9,3,0], [15,8,9,9,0], [15,8,9,9,0]
-  ],{IN:demo.input})
+  ],{IN:program.input})
   return {...board,probes:{word:data,sum,carry:[carry],source}}
 }
 

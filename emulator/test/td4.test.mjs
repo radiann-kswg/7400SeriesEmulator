@@ -48,11 +48,25 @@ test('browser export keeps all settled columns and only certifies the original s
   assert.equal(csv(extra).split('\n').length,35)
 })
 
+test('a conflict is reported by row and output before decoding a non-binary register',()=>{
+  const cpu=td4Definition()
+  cpu.parts.push({ref:'extra',model:'NOT',in:['VCC'],out:'carry'})
+  assert.throws(()=>programWave(cpu),/行 6 CF0.*期待 1.*実際 X/)
+})
+
 test('definition errors identify their source before changing a waveform',()=>{
   for (const [change,why] of [
     [c=>c.manifest.version=2,/manifest.json.*version/],
     [c=>c.manifest.tests.push('td4'),/manifest.json.*tests/],
+    [c=>delete c.isa.widths,/isa.json.*幅/],
+    [c=>delete c.isa.instructions,/isa.json.*instructions/],
+    [c=>delete c.circuit.fields,/taps.json.*fields/],
     [c=>c.taps.PC2='missing',/taps.json.*PC2/],
+    [c=>c.probes.CF=['GND'],/taps.json.*CF/],
+    [c=>c.probes.carry=['GND'],/taps.json.*carry/],
+    [c=>c.probes.sum[0]='GND',/taps.json.*sum/],
+    [c=>c.circuit.fields.ghost=['GND'],/taps.json.*ghost/],
+    [c=>c.tests.outputs=[c.tests.outputs.join()],/tests.*outputs/],
     [c=>c.circuit.fields.B.pop(),/taps.json.*B/],
     [c=>c.tests.outputs.pop(),/tests.*outputs/],
     [c=>c.isa.instructions.find(op=>op.op===14).when='always',/isa.json.*14/],
@@ -60,12 +74,19 @@ test('definition errors identify their source before changing a waveform',()=>{
     [c=>c.manifest.blocks.instruction='回路',/manifest.json.*instruction/],
     [c=>c.circuit.bitOrder='msb-first',/taps.json.*bitOrder/],
     [c=>c.program.rom[0]=256,/program.*rom/],
+    [c=>c.isa.instructions.find(op=>op.op===3).from='B',/isa.json.*3/],
+    [c=>c.isa.instructions.find(op=>op.op===14).text='JMP {imm}',/isa.json.*14/],
     [c=>c.manifest.blocks.CF='未対応',/未対応.*CF/]
   ]){
     const cpu=structuredClone(td4Definition())
     change(cpu)
     assert.throws(()=>runTD4(cpu),why)
   }
+})
+
+test('ROM size is checked before building the gates',()=>{
+  const program=td4Definition().program
+  assert.throws(()=>td4({...program,rom:[...program.rom,0]}),/program.*rom/)
 })
 
 test('both clock levels describe the same executed instruction, with the old CF and new PC',()=>{
