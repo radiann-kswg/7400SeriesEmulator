@@ -95,3 +95,52 @@ export function csv({ frames, status }) {
   return ['time,' + names.join(','), ...frames.map(f =>
     [f.time, ...names.map(n => f.values[n])].join(','))].join('\n')
 }
+
+// Large fixed CPU netlists have one driver per net, no pulls and only settled probes.
+// Schedule just the gates whose inputs changed, retaining simultaneous delta updates.
+export function* sampleCircuit({inputs,parts,events,pulls},probes) {
+  if (!parts.length || !events.length || pulls || !probes.length) throw Error('Invalid sampling circuit')
+  const values=Object.create(null), sinks=new Map(), refs=new Set()
+  for (const n of [...inputs,...parts.map(p=>p.out)]) {
+    if (sinks.has(name(n))) throw Error('多重駆動 '+n)
+    values[n]='Z'
+    sinks.set(n,[])
+  }
+  for (const n of probes) if (!sinks.has(n)) throw Error('未定義の観測点 '+n)
+  const pending=new Set()
+  for (const p of parts) {
+    const model=behavior.get(p.model)
+    if (refs.has(name(p.ref)) || !model || model.arity!==p.in.length) throw Error('Invalid part '+p.ref)
+    refs.add(p.ref)
+    const state=model.initial===undefined?undefined:{q:bit(p.initial??model.initial)}
+    if (state?.q==='Z' || (!state && 'initial' in p)) throw Error('Invalid initial '+p.ref)
+    const gate={out:p.out,read:()=>model.evaluate(p.in.map(n=>values[n]),state)}
+    pending.add(gate)
+    for (const n of p.in) {
+      if (!sinks.has(n)) throw Error('Unknown net: '+n)
+      sinks.get(n).push(gate)
+    }
+  }
+  function drive(n,v) {
+    if (values[n]===v) return
+    values[n]=v
+    for (const gate of sinks.get(n)) pending.add(gate)
+  }
+  for (const [time,event] of events.entries()) {
+    for (const [n,v] of Object.entries(event)) {
+      if (!inputs.includes(n)) throw Error('Not an input: '+n)
+      drive(n,bit(v))
+    }
+    for (let delta=1;pending.size;delta++) {
+      const changes=[]
+      for (const gate of pending) {
+        const v=gate.read()
+        if (v!==values[gate.out]) changes.push([gate.out,v])
+      }
+      if (delta>=512 && changes.length) throw Error('CPU 未整定　行 '+(time+1)+' Δ512')
+      pending.clear()
+      for (const [n,v] of changes) drive(n,v)
+    }
+    yield Object.fromEntries(probes.map(n=>[n,values[n]]))
+  }
+}
