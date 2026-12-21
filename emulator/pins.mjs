@@ -32,7 +32,13 @@ export function verifyPins(id,spec,crosscheck=false) {
   const aliases=crosscheck?model.aliases:{}
   assert.equal(spec.part,id,path+' part')
   assert.equal(spec.source?.doc_id,crosscheck?model.crosscheckDoc:model.doc,path+' doc_id')
-  if (!crosscheck && spec.source.device) assert.equal(spec.source.device,model.device,path+' device')
+  if (!crosscheck) {
+    assert.equal(spec.source.revision,model.revision,path+' revision')
+    if (model.deviceSource==='file')
+      assert.equal(spec.source.file?.split('/').at(-1),model.device+'.pdf',path+' device')
+    if (model.deviceSource==='device' || spec.source.device!==undefined)
+      assert.equal(spec.source.device,model.device,path+' device')
+  }
   assert.ok(spec.source.confidence>=85,path+' confidence < 85%')
   assert.equal(spec.package_pins,names.length,path+' package')
   assert.equal(Object.keys(spec.pins).length,names.length,path+' pin count')
@@ -55,6 +61,7 @@ export function verifyPins(id,spec,crosscheck=false) {
     assert.ok(dir,msg+' unassigned')
     assert.equal(spec.pins[pin]?.name,aliases[name]??name,msg+' name')
     assert.equal(spec.pins[pin].dir,dir,msg+' direction')
+    assert.deepEqual(spec.pins[pin].attr??[],model.attributes?.[pin]??[],msg+' attributes')
   }
 }
 

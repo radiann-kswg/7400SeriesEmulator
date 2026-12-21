@@ -4,6 +4,21 @@ import { vectors } from './cases.mjs'
 import { cardFor, traceCard } from './cards.mjs'
 import { checkedPackage, verifyPins } from './pins.mjs'
 import { comparePins } from './reference-cards.mjs'
+import packages from './packages.json' with {type:'json'}
+
+const nand=packages['74x00'], verified=nand.device
+try {
+  nand.device='unverified'
+  assert.throws(()=>cardFor('74x00'),/74x00 device/)
+} finally { nand.device=verified }
+const source4030=checkedPackage('4030').spec
+for (const bad of [{revision:'other'},{device:undefined}])
+  assert.throws(()=>verifyPins('4030',{...source4030,source:{...source4030.source,...bad}}),/4030/)
+for (const id of ['74x173','74x574']) {
+  const source=checkedPackage(id).spec
+  delete source.pins[1].attr
+  assert.throws(()=>verifyPins(id,source),/pin 1 attributes/)
+}
 
 const suite = vectors('out'), card = cardFor('out')
 const wave = traceCard(suite,card,true)
