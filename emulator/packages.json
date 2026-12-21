@@ -31,6 +31,39 @@
     "ports": "1A 1B 1Y 2A 2B 2Y GND 3Y 3A 3B 4Y 4A 4B VCC",
     "gates": [["OR",1,2,3],["OR",4,5,6],["OR",9,10,8],["OR",12,13,11]]
   },
+  "74x138": {
+    "device":"SN74HC138N", "reference":"TI SCLS107G p.3", "doc":"SCLS107G",
+    "pinspec":"decimalist/structure/hw/pinspec/74x138",
+    "ports":"A B C ~{G2A} ~{G2B} G1 ~{Y7} GND ~{Y6} ~{Y5} ~{Y4} ~{Y3} ~{Y2} ~{Y1} ~{Y0} VCC",
+    "attributes":{"4":["active_low"],"5":["active_low"],"7":["active_low"],"9":["active_low"],"10":["active_low"],"11":["active_low"],"12":["active_low"],"13":["active_low"],"14":["active_low"],"15":["active_low"]},
+    "gates":[
+      ["NOR",4,5,"G"],["AND","G",6,"EN"],["NOT",3,"NCB"],["AND","EN","NCB","LO"],["AND","EN",3,"HI"],
+      ["NOT",1,"NA"],["NOT",2,"NB"],["AND","NA","NB","D0"],["AND",1,"NB","D1"],["AND","NA",2,"D2"],["AND",1,2,"D3"],
+      ["NAND","LO","D0",15],["NAND","LO","D1",14],["NAND","LO","D2",13],["NAND","LO","D3",12],
+      ["NAND","HI","D0",11],["NAND","HI","D1",10],["NAND","HI","D2",9],["NAND","HI","D3",7]
+    ]
+  },
+  "74x139": {
+    "device":"SN74HC139N", "reference":"TI SCLS108E p.3", "doc":"SCLS108E",
+    "pinspec":"decimalist/structure/hw/pinspec/74x139",
+    "ports":"~{1G} 1A 1B ~{1Y0} ~{1Y1} ~{1Y2} ~{1Y3} GND ~{2Y3} ~{2Y2} ~{2Y1} ~{2Y0} 2B 2A ~{2G} VCC",
+    "attributes":{"1":["active_low"],"4":["active_low"],"5":["active_low"],"6":["active_low"],"7":["active_low"],"9":["active_low"],"10":["active_low"],"11":["active_low"],"12":["active_low"],"15":["active_low"]},
+    "gates":[
+      ["NOT",2,"NA"],["NOT",3,"NB"],["NOR",1,3,"LO"],["NOR",1,"NB","HI"],
+      ["NAND","LO","NA",4],["NAND","LO",2,5],["NAND","HI","NA",6],["NAND","HI",2,7],
+      ["NOT",14,"NC"],["NOT",13,"ND"],["NOR",15,13,"L2"],["NOR",15,"ND","H2"],
+      ["NAND","L2","NC",12],["NAND","L2",14,11],["NAND","H2","NC",10],["NAND","H2",14,9]
+    ]
+  },
+  "74x541": {
+    "device":"SN74HC541N", "reference":"TI SCLS305E p.3", "doc":"SCLS305E",
+    "pinspec":"decimalist/structure/hw/pinspec/74x541",
+    "ports":"~{OE1} A1 A2 A3 A4 A5 A6 A7 A8 GND Y8 Y7 Y6 Y5 Y4 Y3 Y2 Y1 ~{OE2} VCC",
+    "attributes":{"1":["active_low"],"19":["active_low"]},
+    "gates":[["NOR",1,19,"EN"],
+      ["TRI",2,"EN",18],["TRI",3,"EN",17],["TRI",4,"EN",16],["TRI",5,"EN",15],
+      ["TRI",6,"EN",14],["TRI",7,"EN",13],["TRI",8,"EN",12],["TRI",9,"EN",11]]
+  },
   "74x574": {
     "device": "SN74ABT574A", "reference": "TI SCBS191F pp.1–2, N (DIP-20)",
     "pinspec": "processor/hw/pinspec/74x574",
