@@ -1,0 +1,24 @@
+{
+  "wordBits":8, "addressBits":4, "addressUnit":"byte", "instructionBytes":1,
+  "widths":{"PC":4,"A":4,"B":4,"IN":4,"OUT":4,"CF":1},
+  "phases":["CLK=0 before","CLK=1 after"], "flags":{"CF":"carry from source + imm on each rising edge"},
+  "undefined":"stop", "assumptions":["The reset sample starts with all registers zero.","JNC reads the previous CF before all registers update."],
+  "sources":[
+    {"title":"OUCC TD4 命令一覧","version":"2023-12-26","url":"https://oucc.org/blog/articles/2023-12-18-td4/"},
+    {"title":"TD4 と Kageki の動作の違い、キャリーフラグ","url":"https://qiita.com/mikecat_mixc/items/c1f6086d6e85682f783b"}
+  ],
+  "instructions":[
+    {"op":0, "text":"ADD A, {imm}", "from":"A", "to":"A"},
+    {"op":1, "text":"MOV A, B", "imm":0, "from":"B", "to":"A"},
+    {"op":2, "text":"IN A", "imm":0, "from":"IN", "to":"A"},
+    {"op":3, "text":"MOV A, {imm}", "from":"0", "to":"A"},
+    {"op":4, "text":"MOV B, A", "imm":0, "from":"A", "to":"B"},
+    {"op":5, "text":"ADD B, {imm}", "from":"B", "to":"B"},
+    {"op":6, "text":"IN B", "imm":0, "from":"IN", "to":"B"},
+    {"op":7, "text":"MOV B, {imm}", "from":"0", "to":"B"},
+    {"op":9, "text":"OUT B", "imm":0, "from":"B", "to":"OUT"},
+    {"op":11,"text":"OUT {imm}", "from":"0", "to":"OUT"},
+    {"op":14,"text":"JNC {imm}", "from":"0", "to":"PC", "when":"CF=0"},
+    {"op":15,"text":"JMP {imm}", "from":"0", "to":"PC", "when":"always"}
+  ]
+}

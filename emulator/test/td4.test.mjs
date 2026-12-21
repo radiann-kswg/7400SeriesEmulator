@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { td4 } from '../trainers.mjs'
 import { td4Definition } from '../cpu/td4/index.mjs'
-import { runTD4, compareTD4 } from '../td4.mjs'
+import { runTD4, compareTD4, editTD4, extendTD4 } from '../td4.mjs'
 
 test('the browser circuit consumes only the six inputs and matches every independent TD4 sample',()=>{
   const {suite}=td4(), cpu=td4Definition()
@@ -40,4 +40,56 @@ test('definition errors identify their source before changing a waveform',()=>{
     change(cpu)
     assert.throws(()=>runTD4(cpu),why)
   }
+})
+
+test('both clock levels describe the same executed instruction, with the old CF and new PC',()=>{
+  const cpu=td4Definition()
+  const {frames}=runTD4(cpu)
+  assert.equal(frames[1].instruction.text,'RESET')
+  for (const [start,word,text,pc,cf,next,taken] of [
+    [7,0xef,'JNC 15',2,1,3,false],[27,0xee,'JNC 14',12,0,14,true],[31,0xff,'JMP 15',15,0,15,true]
+  ]) {
+    const op=frames[start-1].instruction
+    assert.deepEqual(op,frames[start].instruction)
+    assert.deepEqual([op.first,op.last,op.word,op.text,op.before.PC,op.before.CF,op.after.PC,op.taken],
+      [start,start+1,word,text,pc,cf,next,taken])
+    assert.equal(op.after.CF,0)
+  }
+  assert.deepEqual(frames.filter((f,i)=>i && f.data.OUT!==frames[i-1].data.OUT).map(f=>f.data.OUT),[10,3,9])
+  const overlap=structuredClone(cpu)
+  overlap.isa.instructions.push({...cpu.isa.instructions[0]})
+  assert.throws(()=>runTD4(overlap),/isa.json.*重複/)
+})
+
+test('an edit keeps the past, drops later edits and resamples IN on the selected edge',()=>{
+  const cpu=td4Definition()
+  const standard=runTD4(cpu)
+  const later=editTD4(cpu,standard,16,{IN:2})
+  const edited=editTD4(cpu,later,8,{IN:5})
+  assert.deepEqual(edited.frames.slice(0,8),standard.frames.slice(0,8))
+  assert.equal(edited.frames[9].data.A,5)
+  assert.equal(edited.frames[17].data.B,0) // MOV B, 0 at address 7
+  assert.equal(edited.frames[19].data.B,5) // IN B at address 8
+  assert.equal(edited.frames.at(-1).data.OUT,5)
+  assert.throws(()=>editTD4(cpu,edited,9,{IN:7}),/CLK/)
+  assert.throws(()=>editTD4(cpu,edited,8,{IN:16}),/IN/)
+  assert.equal(compareTD4(cpu,editTD4(cpu,edited,8,{IN:9})).rows,32)
+  const reset=editTD4(cpu,edited,10,{RST:1})
+  assert.equal(reset.frames[11].instruction.text,'RESET')
+  assert.equal(reset.frames[11].data.PC,0)
+  assert.equal(reset.frames[11].data.A,0)
+  assert.equal(reset.frames[11].data.IN,5)
+  assert.equal(reset.frames[13].data.A,15)
+  assert.equal(reset.frames[13].data.PC,1)
+  assert.deepEqual(runTD4(cpu),standard)
+})
+
+test('a self jump consumes one more instruction, bounded even if the PC never changes',()=>{
+  const cpu=td4Definition(), demo=runTD4(cpu)
+  const extra=extendTD4(cpu,demo)
+  assert.equal(extra.frames.length,34)
+  const last=extra.frames.at(-1).instruction
+  assert.deepEqual([last.first,last.last,last.before.PC,last.after.PC],[33,34,15,15])
+  assert.throws(()=>runTD4(cpu,demo.events.slice(0,31)),/境界/)
+  assert.throws(()=>runTD4(cpu,Array(258).fill({})),/上限/)
 })
