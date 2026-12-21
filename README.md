@@ -1,3 +1,5 @@
+<a href="https://github.com/radiann-kswg/LustrousTechnica_Instrument"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/brand/LustrousTechnica-Instrument-light.svg"><img src="docs/brand/LustrousTechnica-Instrument.svg" alt="LustrousTechnica Instrument" width="64" align="right"></picture></a>
+
 # 7400 シリーズ汎用 IC Emulator
 
 **7400 系・CMOS 4000 系の論理回路と、自作 CPU の動作を確かめるシミュレーターです。ブラウザで信号の変化を追い、TD4・TTM8・7400sCCP8・X5Y2DP では命令を 1 つずつ進めて波形と見比べられます。Digital でも同じ 4 機種の CPU にプログラムを実行させられます。**
@@ -394,6 +396,8 @@ MIT License（[LICENSE](LICENSE)）。
 **創作ロールプレイプロンプトは、このリポジトリの MIT ライセンスの対象に含みません。** [`SOUL.md`](SOUL.md) は CC BY-NC 4.0 です。条件は [ROLEPLAY-LICENSE.md](ROLEPLAY-LICENSE.md) にあります。
 
 **Digital と各サブモジュールにはそれぞれの利用条件が適用されます。** Digital の JAR と公式回路ライブラリは同梱しません。[参照元とライセンスの扱い](THIRD_PARTY.md) を参照してください。
+
+ラストラステクニカ・インストゥルメントのロゴ（[`docs/brand/`](docs/brand/README.md)）はこのリポジトリの MIT License の対象に含まず、[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ja) で提供します。
 
 ---
 
