@@ -150,3 +150,11 @@ test('one independent table verifies both a JSON model and an optional gate netl
   write('example/circuit','taps.json',{fields:{...circuit.fields,CF:['absent']},bitOrder:'lsb-first'})
   await assert.rejects(cpuRegistry(root).open('example'),/taps.json.*CF0/)
 })
+
+test('a matching output table cannot certify an incorrect register destination',async()=>{
+  const cpu=await cpuRegistry().open('td4')
+  Object.assign(cpu.isa.instructions.find(i=>i.op===3),{to:'B',text:'MOV B, {imm}'})
+  assert.throws(()=>programWave(cpu),/isa.json.*A.*行 4/)
+  const {verifyCPU}=await import('../cpu/registry.mjs')
+  assert.throws(()=>verifyCPU(cpu,true),/isa.json.*A.*行 4/)
+})

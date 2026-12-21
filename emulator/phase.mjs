@@ -116,22 +116,33 @@ function read(values,nets) {
   return word
 }
 
+const reset={PC:0,A:0,B:0,OUT:0,CF:0}
+function nextState({PC,A,B,OUT,CF,sum,carry},entry) {
+  const next={PC:(PC+1)&15,A,B,OUT,CF:carry}
+  if (entry.when!=='CF=0' || CF===0) next[entry.to]=sum
+  return next
+}
+
 // Decode the word actually present before the edge. Only the circuit writes state.
-function instruction(decoder,low,high) {
+function instruction(decoder,low,high,verify) {
   const before=low.data, after=high.data
   const span={first:low.time+1,last:high.time+1,before,after}
-  if (low.values.RST) return {...span,text:'RESET',word:null}
   const word=before.word, imm=word&15, entry=decoder.get(word>>4)
   if (!entry || (entry.imm!==undefined && imm!==entry.imm))
     throw Error('isa.json　未定義命令 '+word+'　PC '+before.PC)
+  const expected=low.values.RST?reset:nextState(before,entry)
+  for (const key of registers) {
+    // Raw fault traces retain the observed carry so callers can inspect the next branch.
+    if (!verify && key==='CF') continue
+    if (after[key]!==expected[key])
+      throw Error('isa.json　'+key+' が不一致　行 '+span.last+'　期待 '+expected[key]+'　実際 '+after[key])
+  }
+  if (low.values.RST) return {...span,text:'RESET',word:null}
   const taken=entry.to==='PC' ? entry.when==='always'||before.CF===0 : null
-  if (after.PC!==(taken?imm:(before.PC+1)&15))
-    throw Error('isa.json　分岐条件と PC が不一致　行 '+span.last)
   return {...span,word,text:entry.text.replace('{imm}',imm),taken,when:entry.when??null,from:entry.from,to:entry.to}
 }
 
 function modelFrames(cpu,events,decoder) {
-  const reset={PC:0,A:0,B:0,OUT:0,CF:0}
   let state=reset
   function observe(row) {
     const word=cpu.program.rom[state.PC], entry=decoder.get(word>>4)
@@ -144,9 +155,7 @@ function modelFrames(cpu,events,decoder) {
   for (const [time,row] of events.entries()) {
     if (row.CLK) {
       const before=frames.at(-1).data, entry=decoder.get(before.word>>4)
-      const next={...state,PC:(state.PC+1)&15,CF:before.carry}
-      if (entry.when!=='CF=0' || state.CF===0) next[entry.to]=before.sum
-      state=row.RST?reset:next
+      state=row.RST?reset:nextState(before,entry)
     }
     const values={...row}
     for (const name of outputNames) values[name]=(state[name.slice(0,-1)]>>Number(name.at(-1)))&1
@@ -198,7 +207,7 @@ export function runCPU(cpu,events=cpu.events,verify=false) {
   if (verify && !result.comparison) result.comparison=compareCPU(cpu,result)
   const {frames}=result
   for (let i=0;i<frames.length;i+=2) {
-    const op=instruction(decoder,frames[i],frames[i+1])
+    const op=instruction(decoder,frames[i],frames[i+1],verify)
     frames[i].instruction=frames[i+1].instruction=op
   }
   return result
