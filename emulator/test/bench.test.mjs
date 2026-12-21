@@ -18,3 +18,28 @@ test('TTM8 samples every bit from gates and observes JNZ, CALL and RET at byte a
   cpu.expected[0].PC0=1
   assert.throws(()=>programWave(cpu),/行 1 PC0.*期待 1.*実際 0/)
 })
+
+test('incomplete or malformed bench definitions cannot earn a full comparison',async()=>{
+  const registry=cpuRegistry()
+  await assert.rejects(registry.open('ttm8','sccp8_mul'),/tests.*cases/)
+  const cpu=await registry.open('ttm8')
+  for (const [change,why] of [
+    [c=>c.tests.negative.signal='MISSING',/tests.*negative/],
+    [c=>c.tests.negative.row=0,/tests.*negative/],
+    [c=>c.tests.negative.row=24,/負例.*不一致.*行 22/],
+    [c=>c.isa.fields.ZF=2,/isa.*幅/],
+    [c=>c.isa.panel=[],/isa.*観測/],
+    [c=>c.isa.phases=['0'],/isa.*位相/],
+    [c=>c.isa.instructions[11]='JNC',/isa.*instructions/],
+    [c=>c.events[2].PC0=1,/入力列/],
+    [c=>c.tests.outputs.pop(),/観測名/],
+    [c=>c.expected.length=0,/行数/],
+    [c=>c.expected[0].PC0='-',/tests.*expected/],
+    [c=>c.rom[0]=0,/program.*PC/],
+    [c=>c.fault=c.parts.find(g=>g.ref===c.fault.ref),/未検出/]
+  ]) {
+    const invalid=structuredClone(cpu)
+    change(invalid)
+    assert.throws(()=>programWave(invalid),why)
+  }
+})

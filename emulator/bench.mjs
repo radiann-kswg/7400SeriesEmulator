@@ -4,18 +4,32 @@ export const hex=(v,size=2)=>v.toString(16).toUpperCase().padStart(size,'0')+'h'
 const bits=(name,width)=>Array.from({length:width},(_,i)=>name+i)
 
 export function validateBench({isa,tests,ir,inputs,events,expected,taps}) {
-  const fields=Object.entries(isa.fields).map(([key,width])=>{
+  const fields=Object.entries(isa.fields??{}).map(([key,width])=>{
     if (!/^[A-Z][A-Za-z0-9_]*$/.test(key) || !Number.isInteger(width) || width<1 || width>16)
       throw Error('isa.json　fields '+key)
     return [key,bits(key,width)]
   })
   const names=fields.flatMap(([,ns])=>ns)
   if (!names.length || names.length!==tests.outputs.length || names.some((n,i)=>n!==tests.outputs[i] || !taps[n]) ||
-      !isa.panel.every(k=>Object.hasOwn(isa.fields,k))) throw Error('isa.json　観測名または幅')
+      !Array.isArray(isa.panel) || !isa.panel.length || isa.panel.length>8 ||
+      !isa.panel.every(k=>typeof k==='string' && Object.hasOwn(isa.fields,k)))
+    throw Error('isa.json　観測名または幅')
+  const phases=isa.fields.Q?[0,1,3,2]:[0]
+  if (!Array.isArray(isa.phases) || isa.phases.length!==phases.length ||
+      phases.some((q,i)=>isa.phases[i]!==q)) throw Error('isa.json　位相')
+  const table=isa.instructions
+  if (!Array.isArray(table) || table.length!==16 || table.some((name,i)=>
+      isa.fields.FAULT && ![1,2,3,15].includes(i)?name!==null:
+        typeof name!=='string' || !/^[A-Z]+$/.test(name) || table.indexOf(name)!==i))
+    throw Error('isa.json　instructions')
+  const f=tests.negative
+  if (!f || !names.includes(f.signal) || !Number.isInteger(f.row) || f.row<1 || f.row>events.length ||
+      ![0,1,'Z'].includes(f.expected) || ![0,1,'Z','X'].includes(f.actual) || f.expected===f.actual)
+    throw Error('tests/demo.json　negative')
   const wide=isa.wordBits===24
   if (ir.length!==isa.wordBits || isa.instructionBytes*8!==ir.length || isa.opShift!==(wide?16:12) ||
-      isa.addressUnit!==(wide?'byte':'word') || isa.phases.join()!==(isa.fields.Q?'0,1,3,2':'0') ||
-      !isa.fields.PC || !isa.assumptions.length || isa.instructions.length!==16 ||
+      isa.addressUnit!==(wide?'byte':'word') || !isa.fields.PC ||
+      !Array.isArray(isa.assumptions) || !isa.assumptions.length || !isa.source ||
       !events.length || events.length%2 || events.length!==tests.rows || expected.length!==tests.rows)
     throw Error('isa.json / tests/demo.json　命令幅・復号・行数')
   for (const [i,e] of events.entries()) {

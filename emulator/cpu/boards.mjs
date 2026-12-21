@@ -28,7 +28,7 @@ export async function benchDefinition({manifest,isa,program,tests},test) {
   assert.deepEqual(program.programs,ids,'program/demo.json　programs')
   if (program.source!==source || program.stimulus!=='suite.inputs') throw Error('program/demo.json　source / stimulus')
   if (!ids.includes(test) || tests.sample!=='both clock levels after settling' ||
-      tests.expected!=='suite.outputs' || !tests.cases?.[test]) throw Error('tests/demo.json　cases / sample')
+      tests.expected!=='suite.outputs' || ids.some(k=>!tests.cases?.[k])) throw Error('tests/demo.json　cases / sample')
   const versions=pins(dependencies,false)
   if (versions.processor && !versions.processor.startsWith(manifest.revision)) throw Error('manifest.json　processor revision')
   if (versions.decimalist && !versions.decimalist.startsWith(manifest.revision)) throw Error('manifest.json　decimalist revision')

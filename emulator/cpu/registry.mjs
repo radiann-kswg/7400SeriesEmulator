@@ -62,7 +62,7 @@ export function cpuRegistry(root=fileURLToPath(new URL('.',import.meta.url))) {
       program:json(dir,'program/demo.json'),tests:json(dir,'tests/demo.json')}
     if (manifest.format==='bench') {
       const {benchDefinition}=await import('./boards.mjs')
-      return benchDefinition(definition,test??manifest.tests[0])
+      return benchDefinition(definition,test??manifest.tests?.[0])
     }
     if (test!==undefined && test!==definition.tests.id) throw Error('未登録の試験 '+test)
     let cpu
