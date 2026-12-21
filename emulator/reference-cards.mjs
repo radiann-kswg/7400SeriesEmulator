@@ -4,6 +4,8 @@ import { checkedPackage } from './pins.mjs'
 
 // Comparison only. The simulator and UI do not call the Structures evaluator.
 export function comparePins(suite,{frames,parts}) {
+  assert.ok(suite.rows.length && suite.inputs.length && suite.outputs.length && parts.length,'Empty pin comparison')
+  const observed=new Set([...suite.inputs,...suite.outputs])
   const circuit=new Circuit(), constants=new Set()
   for (const {ref,part,pins} of parts) {
     const {spec,aliases}=checkedPackage(part)
@@ -17,6 +19,7 @@ export function comparePins(suite,{frames,parts}) {
       assert.equal(source.dir,part==='74x173' && direction==='output'?'tri_state':direction,ref+'.'+pin+' direction')
       if (direction==='ground' || direction==='power' || net==='NC') continue
       if (net==='GND' || net==='VCC') constants.add(net)
+      else observed.add(net)
       nets[pin]=net
     }
     circuit.add(ref,part,nets)
@@ -26,7 +29,9 @@ export function comparePins(suite,{frames,parts}) {
   for (const [i,row] of suite.rows.entries()) {
     for (const n of suite.inputs) circuit.drive(n,row[n])
     circuit.step()
-    for (const [net,actual] of Object.entries(frames[i].values)) {
+    for (const net of observed) {
+      assert.ok(Object.hasOwn(frames[i].values,net),suite.id+' Structures row '+i+' '+net+' missing')
+      const actual=frames[i].values[net]
       const v=circuit.read(net), expected=v===Logic.X?'X':v===Logic.Z?'Z':v
       assert.equal(actual,expected,suite.id+' Structures row '+i+' '+net+' expected '+expected+' got '+actual)
     }

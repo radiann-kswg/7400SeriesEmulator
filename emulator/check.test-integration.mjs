@@ -38,6 +38,9 @@ checkQuad(xor,gates)
 ;[gates[0].y,gates[1].y]=[gates[1].y,gates[0].y]
 assert.throws(()=>checkQuad(xor,gates),/Y0/)
 const reg = cardFor('reg8_574'), cases = vectors('reg8_574')
+const unplugged=structuredClone(reg)
+unplugged.components[0].pins[19]='TYPO'
+assert.throws(()=>traceCard({...cases,rows:cases.rows.slice(0,1),outputs:[]},unplugged,true),/J1.*Q0/)
 traceCard(cases,reg)
 const pins=reg.components[0].pins
 ;[pins[2],pins[3]]=[pins[3],pins[2]]
@@ -65,6 +68,12 @@ spec.pins[1].dir='output'
 assert.throws(()=>verifyPins('4030',spec),/4030 pin 1/)
 const sample={...suite,rows:suite.rows.slice(0,3)}
 const mismatch=traceCard(sample,card,true)
+assert.throws(()=>comparePins({...sample,rows:[]},{...mismatch,frames:[]}),/Empty/)
+const missing=structuredClone(mismatch)
+delete missing.frames[1].values.O_C
+assert.throws(()=>comparePins(sample,missing),/row 1 O_C/)
+missing.frames[0].values={}
+assert.throws(()=>comparePins(sample,missing),/row 0/)
 mismatch.frames[0].values.O_C=0
 assert.throws(()=>comparePins(sample,mismatch),/Structures row 0 O_C/)
 console.log('Card integration and wiring mutations passed')

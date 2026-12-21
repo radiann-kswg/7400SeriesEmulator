@@ -47,6 +47,8 @@ function connect(card, inputs) {
   }
   for (const net of required)
     assert.ok(['GND','VCC'].includes(net) || drivers.has(net) || inputs.includes(net),'Floating input '+net)
+  for (const [i,net] of (card.connector?.signals??[]).entries())
+    assert.ok(['GND','VCC'].includes(net) || inputs.includes(net) || drivers.has(net),'J1.'+(i+1)+' undriven '+net)
   return {gates,drivers,packages}
 }
 
