@@ -98,7 +98,8 @@ export function runTD4(cpu,events=cpu.events,verify=false) {
   }
   const rows=events.map((e,i)=>i===0?{...e,VCC:1,GND:0}:e)
   const wave=simulate({parts,inputs:[...inputs,'VCC','GND'],events:rows})
-  if (wave.status!=='settled') throw Error('TD4 未整定　行 '+(wave.time+1))
+  if (wave.status==='unsettled')
+    return {...wave,granularity:'logic',inputs,events:events.slice(0,wave.time+1)}
   const frames=wave.frames.map(({time,values:v})=>{
     const values={...events[time]}
     for (const [key,n] of Object.entries(taps)) values[key]=v[n]

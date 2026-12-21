@@ -5,6 +5,7 @@ import { td4Definition } from '../cpu/td4/index.mjs'
 import { runTD4, compareTD4, editTD4, extendTD4 } from '../td4.mjs'
 import { programWave } from '../ui/processor.mjs'
 import { csv } from '../engine.mjs'
+import { timeline } from '../ui/timeline.mjs'
 
 test('the browser circuit consumes only the six inputs and matches every independent TD4 sample',()=>{
   const {suite}=td4(), cpu=td4Definition()
@@ -52,6 +53,23 @@ test('a conflict is reported by row and output before decoding a non-binary regi
   const cpu=td4Definition()
   cpu.parts.push({ref:'extra',model:'NOT',in:['VCC'],out:'carry'})
   assert.throws(()=>programWave(cpu),/行 6 CF0.*期待 1.*実際 X/)
+})
+
+test('a failed edit keeps the last settled sample and actual oscillation, without a pass or CSV',()=>{
+  const cpu=td4Definition()
+  cpu.parts.push({ref:'OSC',model:'NAND',in:['loop','IN2'],out:'loop'})
+  const initial=programWave(cpu)
+  const failed=programWave(cpu,initial,{index:8,patch:{IN:5}})
+  assert.equal(failed.status,'unsettled')
+  assert.equal(failed.comparison,undefined)
+  assert.equal(failed.frames.length,8)
+  assert.equal(failed.time,8)
+  assert.throws(()=>csv(failed),/unsettled/)
+  const points=timeline(failed)
+  assert.equal(points.findLast(p=>p.end).time,7)
+  assert.equal(points.at(-1).delta,512)
+  assert.notEqual(points.at(-2).values.loop,points.at(-1).values.loop)
+  assert.equal(programWave(cpu).comparison.rows,32)
 })
 
 test('definition errors identify their source before changing a waveform',()=>{

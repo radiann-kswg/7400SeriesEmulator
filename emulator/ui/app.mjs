@@ -15,7 +15,8 @@ const profiles={
 }
 let id, spec, result, points, index, busy=false
 const isCard=()=>id==='reg8_574'||id==='out'
-const isCPU=()=>id==='td4'
+const isCPU=()=>result.granularity==='phase'
+const stoppedCPU=()=>result.status==='unsettled' && result.granularity==='logic'
 const color=v=>v===1?'#64f5be':v===0?'#85a4c1':v==='Z'?'#c6a9ff':'#ffbe69'
 const text=(x,y,s,fill='#dfecf6',size=16)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${fill}" font-size="${size}">${s}</text>`
 const wire=(d,v)=>`<path d="${d}" stroke="${color(v)}" stroke-width="3" fill="none"/>`
@@ -25,7 +26,9 @@ const box=(x,y,w,h,label,sub)=>`<rect x="${x}" y="${y}" width="${w}" height="${h
 
 function diagram(v) {
   let drawing=''
-  if(isCPU()) {
+  if(stoppedCPU()) {
+    drawing=box(204,80,372,128,'行 '+(result.time+1)+'  未整定・Δ512','回路の変化を波形で確認してください')
+  } else if(isCPU()) {
     drawing=processorDiagram(points[index].data,{box,text,wire})
   } else if(id==='ripple') {
     drawing=pad(55,145,'CLK',v.CLK)+wire('M55 145H124',v.CLK)
@@ -91,9 +94,11 @@ const columnLimit=40
 let firstColumn=0
 function plot() {
   const rows=[]
-  const names=isCPU()?['CLK','RST','CF0',...Object.keys(spec.taps).filter(n=>n!=='CF0'),'IN0','IN1','IN2','IN3']:Object.keys(points[0].values)
-  firstColumn=isCPU()?Math.max(0,Math.min(index-columnLimit/2,points.length-columnLimit)):0
-  const visible=isCPU()?points.slice(firstColumn,firstColumn+columnLimit):points
+  const names=stoppedCPU()?[...new Set([...result.changes.filter(c=>c.delta===512).map(c=>c.net),...spec.inputs])]:
+    isCPU()?['CLK','RST','CF0',...Object.keys(spec.taps).filter(n=>n!=='CF0'),'IN0','IN1','IN2','IN3']:Object.keys(points[0].values)
+  const limited=isCPU() || stoppedCPU()
+  firstColumn=limited?Math.max(0,Math.min(index-columnLimit/2,points.length-columnLimit)):0
+  const visible=limited?points.slice(firstColumn,firstColumn+columnLimit):points
   if(id==='out') names.sort((a,b)=>Number(!['CLK','VALID','O_C','OUT_INH','CLR','WINH','OUTLD_n'].includes(a))-Number(!['CLK','VALID','O_C','OUT_INH','CLR','WINH','OUTLD_n'].includes(b)))
   rows.push('<div class="ticks"><label>'+(isCPU()?'行 · 位相':isCard()?'t · PIN':'t · Δ')+'</label>'+visible.map((p,i)=>
     '<button data-i="'+(firstColumn+i)+'">'+(isCPU()?(p.time+1)+(p.values.CLK?' 後':' 前'):
@@ -134,6 +139,12 @@ function render() {
     showPhase(result,index,spec.manifest.maxCycles)
     $('status').className=$('advance').disabled?'warn':''
   } else renderLogic(p,tail)
+  if (stoppedCPU()) {
+    $('inputs').hidden=true
+    $('panelTitle').textContent='停止時の回路'
+    $('panelHint').textContent='Δ'
+    $('note').textContent='行 '+(result.time+1)+' で未整定のため停止しました。途中値は JSON に保存できます。「初期状態」で再実行します。'
+  }
   $('prev').disabled=!index
   $('next').disabled=index===points.length-1
   $('next').textContent=isCPU()?'次の列 →':isCard()?'次の入力 →':'1 段進む →'
@@ -143,7 +154,7 @@ function render() {
   $('csv').disabled=stopped
   $('csv').title=stopped?'未整定の入力があります。途中値は JSON で保存できます。':'整定値を保存'
   $('settle').hidden=isCard()||isCPU()
-  $('clock').hidden=isCPU()||!spec.inputs.includes('CLK')
+  $('clock').hidden=isCPU()||stoppedCPU()||!spec.inputs.includes('CLK')
   $('clock').disabled=!p.end
   for(const b of $('plot').querySelectorAll('button')) b.classList.toggle('current',Number(b.dataset.i)===index)
   for (const tick of $('plot').querySelectorAll('.ticks button')) {
@@ -171,12 +182,12 @@ async function load(key,events) {
     const data=r?await r.json():{...spec}
     if(events && !card) data.events=events
     const wave=key==='td4'?programWave(data):card?data:{...simulate(data),inputs:data.inputs,parts:data.parts,events:data.events,versions:data.versions}
-    const columns=key==='td4'?wave.frames:timeline(wave,[...data.inputs,...data.parts.map(p=>p.out)])
+    const columns=wave.granularity==='phase'?wave.frames:timeline(wave,[...data.inputs,...data.parts.map(p=>p.out)])
     id=key
     spec=data
     result=wave
     points=columns
-    index=isCPU()?1:events?points.length-1:Math.max(0,points.findIndex(p=>p.end))
+    index=isCPU()?1:events||stoppedCPU()?points.length-1:Math.max(0,points.findIndex(p=>p.end))
     for(const b of $('profiles').children)b.setAttribute('aria-pressed',String(b.dataset.id===id))
     $('title').textContent=profiles[id][1]
     $('origin').textContent=isCPU()?'TD4 · 回路':card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
@@ -204,15 +215,15 @@ async function change(n,cycle=false) {
 $('inputs').onclick=e=>change(e.target.closest('button')?.dataset.net)
 $('clock').onclick=()=>change('CLK',true)
 $('reset').onclick=()=>load(id)
-$('last').onclick=()=>{index=points.findLastIndex(p=>p.end);render();$('next').focus({preventScroll:true})}
+$('last').onclick=()=>{selectColumn(points.findLastIndex(p=>p.end));$('next').focus({preventScroll:true})}
 $('prev').onclick=()=>selectColumn(index-1)
 $('next').onclick=()=>selectColumn(index+1)
-$('settle').onclick=()=>{while(index+1<points.length){index++;if(points[index].end)break}render()}
+$('settle').onclick=()=>{let i=index;while(i+1<points.length){i++;if(points[i].end)break}selectColumn(i)}
 $('plot').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i!==undefined)selectColumn(Number(i))}
 function selectColumn(i) {
   if (busy || i<0 || i>=points.length) return
   index=i
-  if (isCPU() && (i<firstColumn || i>=firstColumn+columnLimit)) plot()
+  if ((isCPU() || stoppedCPU()) && (i<firstColumn || i>=firstColumn+columnLimit)) plot()
   render()
 }
 $('plot').onkeydown=e=>{
@@ -227,8 +238,8 @@ function recalculate(action) {
   try {
     const wave=programWave(spec,result,action)
     result=wave
-    points=wave.frames
-    if (action.extend) index=points.length-1
+    points=stoppedCPU()?timeline(wave,[...spec.inputs,...spec.parts.map(p=>p.out)]):wave.frames
+    if (action.extend || stoppedCPU()) index=points.length-1
     configureProgram(wave,selectColumn)
     plot()
     render()

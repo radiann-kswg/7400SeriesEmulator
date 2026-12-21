@@ -7,6 +7,7 @@ const fields=['PC','CF','A','B','OUT']
 export function programWave(cpu,previous,action) {
   const wave=!previous?runTD4(cpu,cpu.events,true):action.extend?extendTD4(cpu,previous):
     editTD4(cpu,previous,action.index,action.patch)
+  if (wave.status==='unsettled') return {...wave,id:cpu.manifest.id}
   const standard=wave.events.length===cpu.events.length && wave.events.every((row,i)=>
     cpu.inputs.every(n=>row[n]===cpu.events[i][n]))
   if (standard && !wave.comparison) wave.comparison=compareTD4(cpu,wave)
