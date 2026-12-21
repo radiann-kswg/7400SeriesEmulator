@@ -50,6 +50,23 @@ function validateWiring({circuit,parts,taps,inputs,probes}) {
       throw Error('circuit/taps.json　'+key)
 }
 
+function validateFault({tests,events,program,circuit,parts}) {
+  const f=tests.negative
+  const invalid=key=>{throw Error('tests/demo.json　negative.'+key)}
+  if (!f || !tests.outputs.includes(f.signal)) invalid('signal')
+  if (!Number.isInteger(f.row) || f.row<1 || f.row>events.length ||
+      (tests.sample==='rising edges only' && f.row%2)) invalid('row')
+  if (![0,1].includes(f.expected)) invalid('expected')
+  if (![0,1,'X','Z'].includes(f.actual) || f.actual===f.expected) invalid('actual')
+  if (circuit) {
+    if (!parts.some(p=>p.out===f.net && p.in.length)) invalid('net')
+    if (!['GND','VCC'].includes(f.drive)) invalid('drive')
+  } else {
+    if (!Number.isInteger(f.address) || f.address<0 || f.address>=program.rom.length) invalid('address')
+    if (!Number.isInteger(f.word) || f.word<0 || f.word>255) invalid('word')
+  }
+}
+
 export function validateCPU(cpu) {
   const {manifest:m,isa,program,tests,inputs,events,circuit}=cpu
   validateManifest(m)
@@ -73,6 +90,7 @@ export function validateCPU(cpu) {
     throw Error('tests/demo.json　sample')
   if (tests.rows!==(tests.sample==='rising edges only'?events.length/2:events.length) || !sameList(tests.outputs,outputNames))
     throw Error('tests/demo.json　rows / outputs')
+  validateFault(cpu)
   if (!Array.isArray(cpu.expected) || tests.rows!==cpu.expected.length ||
       cpu.expected.some(row=>!row || Object.keys(row).length!==outputNames.length || outputNames.some(n=>![0,1].includes(row[n]))))
     throw Error('tests/demo.json　expected')

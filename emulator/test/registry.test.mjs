@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
-import {cpuRegistry} from '../cpu/registry.mjs'
+import {cpuRegistry,verifyCPU} from '../cpu/registry.mjs'
 import {programWave} from '../ui/processor.mjs'
 
 function fixture(t) {
@@ -75,6 +75,11 @@ test('registration rejects invalid observations, phases, decoding and widths wit
     [c=>c.isa.widths.PC=8,/isa.json.*信号幅/],
     [c=>c.isa.widths.EXTRA=1,/isa.json.*信号幅/],
     [c=>c.tests.outputs[0]='NONE',/tests.*outputs/],
+    [c=>c.tests.negative.signal='ABSENT',/tests.*negative.signal/],
+    [c=>c.tests.negative.row=17,/tests.*negative.row/],
+    [c=>c.tests.negative.word=256,/tests.*negative.word/],
+    [c=>c.tests.negative.actual=0,/tests.*negative.actual/],
+    [c=>delete c.tests.negative,/tests.*negative/],
     [c=>c.tests.expected.pop(),/tests.*expected/],
     [c=>c.tests.expected[0][0]=16,/tests.*expected.*PC/],
     [c=>c.tests.sample='mystery',/tests.*sample/],
@@ -101,7 +106,6 @@ test('registration rejects invalid observations, phases, decoding and widths wit
 })
 
 test('the registration check runs real faults and requires the declared first mismatch',async()=>{
-  const {verifyCPU}=await import('../cpu/registry.mjs')
   const registry=cpuRegistry()
   for (const {id} of registry.list) {
     const cpu=await registry.open(id)
@@ -109,11 +113,16 @@ test('the registration check runs real faults and requires the declared first mi
     assert.equal(report.id,id)
     assert.equal(report.revision,cpu.manifest.revision)
     assert.equal(report.comparison.rows,cpu.tests.rows)
-    assert.equal(report.negative.row,6)
+    assert.equal(report.negative.row,cpu.tests.negative.row)
     assert.equal(report.negative.signal,cpu.tests.negative.signal)
-    cpu.tests.negative.row=4
+    cpu.tests.negative.signal=cpu.tests.outputs.find(n=>n!==report.negative.signal)
     assert.throws(()=>verifyCPU(cpu,true),/負例.*不一致/)
   }
+  const early=await registry.open('mini4')
+  early.tests.negative={address:0,word:143,row:4,signal:'A0',expected:0,actual:1}
+  assert.equal(verifyCPU(early,true).negative.row,4)
+  early.tests.negative.row=6
+  assert.throws(()=>verifyCPU(early,true),/負例.*不一致.*行 4/)
   const unchanged=await registry.open('mini4')
   unchanged.tests.negative.word=unchanged.program.rom[1]
   assert.throws(()=>verifyCPU(unchanged,true),/負例.*未検出/)
@@ -155,6 +164,15 @@ test('a matching output table cannot certify an incorrect register destination',
   const cpu=await cpuRegistry().open('td4')
   Object.assign(cpu.isa.instructions.find(i=>i.op===3),{to:'B',text:'MOV B, {imm}'})
   assert.throws(()=>programWave(cpu),/isa.json.*A.*行 4/)
-  const {verifyCPU}=await import('../cpu/registry.mjs')
   assert.throws(()=>verifyCPU(cpu,true),/isa.json.*A.*行 4/)
+})
+
+test('a fault that prevents settling is reported separately from an undetected fault',async()=>{
+  const cpu=await cpuRegistry().open('td4')
+  cpu.tests.negative.net='absent'
+  assert.throws(()=>programWave(cpu),/tests.*negative.net/)
+  cpu.parts.push({ref:'EN',model:'NOR',in:['VCC','RST'],out:'enable'},
+    {ref:'OSC',model:'NAND',in:['loop','enable'],out:'loop'})
+  cpu.tests.negative.net='enable'
+  assert.throws(()=>verifyCPU(cpu,true),/負例.*未整定.*行 3/)
 })

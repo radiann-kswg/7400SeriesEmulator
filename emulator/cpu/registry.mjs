@@ -90,18 +90,15 @@ export function verifyCPU(cpu,negative=false) {
   const report={id,revision,source,test:tests.id,comparison:wave.comparison}
   if (!negative) return report
   const copy=structuredClone(cpu), fault=tests.negative
-  if (!fault) throw Error('tests/demo.json　負例がありません')
   if (copy.circuit) {
     const part=copy.parts.find(p=>p.out===fault.net)
-    if (!part || !['GND','VCC'].includes(fault.drive)) throw Error('tests/demo.json　負例の結線')
     part.in[0]=fault.drive
   } else {
-    if (!Number.isInteger(fault.address) || fault.address<0 || fault.address>=copy.program.rom.length)
-      throw Error('tests/demo.json　負例の番地')
     copy.program.rom[fault.address]=fault.word
   }
   try {
-    runCPU(copy,copy.events,true)
+    const trace=runCPU(copy,copy.events,true)
+    if (!trace.comparison) throw Error(id+' 負例が未整定　行 '+(trace.time+1))
   } catch (e) {
     if (!e.mismatch) throw e
     if (Object.entries(e.mismatch).some(([k,v])=>fault[k]!==v)) throw Error('負例の検出位置または値が不一致　'+e.message)
