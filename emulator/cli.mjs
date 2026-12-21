@@ -10,7 +10,7 @@ try {
 1. 出典・版・対応範囲を確認し、manifest.json にフォルダー名と同じ id を指定します。
 2. isa.json に命令、入出力幅、クロック位相、仮定と出典を記述します。
 3. program/demo.json に ROM と入力列、tests/demo.json に独立した期待値と最初の負例を記述します。
-4. 対応する回路がある場合のみ circuit/taps.json と manifest の circuit を設定します。
+4. 回路がある場合は circuit を "logic" にし、circuit/logic.json の parts・probes と circuit/taps.json の fields・bitOrder を設定します。
 5. node emulator/cli.mjs verify-cpu <id> --negative を実行し、画面で別機種との切り替えを確認します。`)
     } else {
       const negative=args.at(-1)==='--negative'

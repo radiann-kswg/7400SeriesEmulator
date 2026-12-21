@@ -88,7 +88,7 @@ const server=createServer(async(req,res)=>{
     res.writeHead(404).end()
   } catch(e) {
     console.error(e.message)
-    const detail=e.code==='ERR_ASSERTION' || /^(Missing, dirty|Upstream pin|No pinned|未登録の CPU|(?:manifest|isa|program\/demo|circuit\/taps|tests\/demo)\.json)/.test(e.message)
+    const detail=e.code==='ERR_ASSERTION' || /^(Missing, dirty|Upstream pin|No pinned|未登録の CPU|(?:manifest|isa|program\/demo|circuit\/(?:taps|logic)|tests\/demo)\.json)/.test(e.message)
       ? e.message.split('\n')[0] : e.code==='ENOENT' ? '参照ファイルがありません。' : '入力または参照版を確認してください。'
     res.writeHead(400,{'Content-Type':'text/plain; charset=utf-8'}).end(req.url.split('?')[0]+'　'+detail)
   }

@@ -118,3 +118,35 @@ test('the registration check runs real faults and requires the declared first mi
   unchanged.tests.negative.word=unchanged.program.rom[1]
   assert.throws(()=>verifyCPU(unchanged,true),/負例.*未検出/)
 })
+
+test('one independent table verifies both a JSON model and an optional gate netlist',async t=>{
+  const {root,write}=fixture(t)
+  const {manifest,isa,program,tests,circuit,parts,probes,expected}=await cpuRegistry().open('td4')
+  const fields=['PC','A','B','OUT','CF']
+  const words=expected.map(row=>fields.map(key=>key==='CF'?row.CF0:
+    row[key+3]*8+row[key+2]*4+row[key+1]*2+row[key+0]))
+  const stimulus=Array.from({length:16},(_,i)=>({RST:Number(i===0),IN:9}))
+  write('example','isa.json',isa)
+  write('example/program','demo.json',{id:program.id,rom:program.rom,stimulus})
+  write('example/tests','demo.json',{...tests,fields,expected:words,negative:{address:1,word:0,row:6,signal:'A0',expected:0,actual:1}})
+  const m={...manifest,id:'example',name:'Example',circuit:undefined}
+  const blocks=Object.fromEntries(Object.entries(m.blocks).map(([k,v])=>[k,v==='回路'?'命令モデル':v]))
+  write('example','manifest.json',{...m,blocks})
+  const model=programWave(await cpuRegistry(root).open('example'))
+  assert.equal(model.origin,'命令モデル')
+  write('example','manifest.json',{...m,circuit:'logic'})
+  write('example/tests','demo.json',{...tests,fields,expected:words})
+  write('example/circuit','logic.json',{parts,probes})
+  write('example/circuit','taps.json',{fields:circuit.fields,bitOrder:'lsb-first'})
+  const wired=await cpuRegistry(root).open('example')
+  const gates=programWave(wired)
+  assert.equal(gates.origin,'回路')
+  assert.deepEqual(gates.frames,model.frames)
+  const wrong=structuredClone(isa)
+  Object.assign(wrong.instructions.find(i=>i.op===14),{when:'always',text:'JMP {imm}'})
+  write('example','isa.json',wrong)
+  const mismatch=await cpuRegistry(root).open('example')
+  assert.throws(()=>programWave(mismatch),/isa.json.*PC/)
+  write('example/circuit','taps.json',{fields:{...circuit.fields,CF:['absent']},bitOrder:'lsb-first'})
+  await assert.rejects(cpuRegistry(root).open('example'),/taps.json.*CF0/)
+})

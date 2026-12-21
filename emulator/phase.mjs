@@ -125,6 +125,8 @@ function instruction(decoder,low,high) {
   if (!entry || (entry.imm!==undefined && imm!==entry.imm))
     throw Error('isa.json　未定義命令 '+word+'　PC '+before.PC)
   const taken=entry.to==='PC' ? entry.when==='always'||before.CF===0 : null
+  if (after.PC!==(taken?imm:(before.PC+1)&15))
+    throw Error('isa.json　分岐条件と PC が不一致　行 '+span.last)
   return {...span,word,text:entry.text.replace('{imm}',imm),taken,when:entry.when??null,from:entry.from,to:entry.to}
 }
 

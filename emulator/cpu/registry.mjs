@@ -13,7 +13,7 @@ function json(dir,file) {
   throw Error(file+'　JSON オブジェクトを確認してください')
 }
 
-function modelDefinition(definition) {
+function jsonDefinition(definition) {
   const {program,tests}=definition
   if (!Array.isArray(program.stimulus) || program.stimulus.length>128)
     throw Error('program/demo.json　stimulus')
@@ -63,8 +63,20 @@ export function cpuRegistry(root=fileURLToPath(new URL('.',import.meta.url))) {
     if (manifest.circuit==='trainers.mjs#td4') {
       const {td4Definition}=await import('./td4/index.mjs')
       cpu=td4Definition({...definition,circuit:json(dir,'circuit/taps.json')})
-    } else if (manifest.circuit===undefined) cpu=modelDefinition(definition)
-    else throw Error('manifest.json　未対応の回路')
+    } else if (manifest.circuit===undefined) cpu=jsonDefinition(definition)
+    else if (manifest.circuit==='logic') {
+      const circuit=json(dir,'circuit/taps.json')
+      const {parts,probes}=json(dir,'circuit/logic.json')
+      if (!Array.isArray(parts) || !parts.length || parts.some(p=>!p?.out || !Array.isArray(p.in)) || !probes)
+        throw Error('circuit/logic.json　parts / probes')
+      const taps={}
+      for (const field of registers) {
+        const nets=circuit.fields?.[field]
+        if (!Array.isArray(nets)) throw Error('circuit/taps.json　fields '+field)
+        nets.forEach((net,i)=>{taps[field+i]=net})
+      }
+      cpu={...jsonDefinition(definition),circuit,parts,probes,taps}
+    } else throw Error('manifest.json　未対応の回路')
     validateCPU(cpu)
     return cpu
   }
