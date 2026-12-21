@@ -1,0 +1,17 @@
+{
+  "version":1,
+  "id":"x5y2dp",
+  "name":"X5Y2DP",
+  "source":"7400SeriesDecimalistProcessor / sim/cpu.mjs・sim/display.mjs、show d89e381",
+  "revision":"6d8b251",
+  "format":"bench",
+  "tests":["x5y2dp"],
+  "circuit":"x5y2dp.mjs#x5y2dp",
+  "initial":0,
+  "reset":"RST",
+  "clock":"CLK",
+  "edge":"rise",
+  "stop":"end-of-input",
+  "verification":"compare-on-load",
+  "blocks":{"PC":"回路","ROM":"回路","instruction":"命令モデル","ALU":"命令モデル","OUT":"回路","show":"回路"}
+}

@@ -94,5 +94,5 @@ export function x5y2dp() {
     if(i===9) assert.deepEqual([cpu.pc,cpu.halted],[2,false])
     else assert.deepEqual([cpu.halted,cpu.fault],[true,i>=2])
   }
-  return {suite,parts}
+  return {suite,parts,ir,program:programs}
 }

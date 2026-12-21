@@ -29,3 +29,23 @@ assert.deepEqual([ops[31].data.RUN,ops[35].data.RUN,ops[43].data.A],[0,1,0xfe])
 assert.equal(new Set(executed(ops).map(f=>f.data.word>>12)).size,16)
 assert.deepEqual([ops[163].data.HLT,ops[163].data.RUN,ops[171].data.RUN],[1,1,0])
 assert.equal(ops[163].data.PC,ops[171].data.PC)
+
+const decimal=await trace('x5y2dp','x5y2dp',178,44)
+const banks=new Set(decimal.map(f=>f.data.BANK))
+assert.equal(banks.size,10)
+const {OUT,OC,VALID,SHOW}=decimal[13].data
+assert.deepEqual([OUT,OC,VALID,SHOW],[0,1,1,1])
+const blank=decimal[20].data
+assert.deepEqual([blank.OUT,blank.OC,blank.VALID,blank.LO,blank.HI,blank.PC],[0,1,0,'Z','Z',6])
+assert.equal(decimal[21].data.PC,0)
+const faults=new Set()
+for (const {values,data,instruction:op} of decimal) {
+  if (!values.CLK || values.RST || !data.FAULT) continue
+  faults.add(data.BANK)
+  assert.equal(data.HALT,1)
+  for (const k of ['PC','A','C','OUT','OC','VALID']) assert.equal(data[k],op.before[k],k)
+}
+assert.deepEqual([...faults],[2,3,4,5,6,7,8])
+assert.ok(decimal.some(f=>f.data.BANK===1 && f.values.RST && f.data.OUT===0xbc && !f.data.VALID))
+assert.ok(decimal.some(f=>f.data.BANK===9 && f.instruction.before.PC===15 && f.data.PC===0))
+assert.equal(decimal.at(-1).data.PC,2)

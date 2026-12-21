@@ -6,6 +6,7 @@ import {checkedPackage,gatesFor} from '../pins.mjs'
 import {validateBench} from '../bench.mjs'
 
 const sources={
+  x5y2dp:['x5y2dp.mjs#x5y2dp',['out'],['x5y2dp']],
   '7400sccp8':['sccp8.mjs#sccp8',['reg8_574'],['sccp8_mul','sccp8_ops']],
   ttm8:['trainers.mjs#ttm8',[],['ttm8']]
 }
@@ -30,6 +31,7 @@ export async function benchDefinition({manifest,isa,program,tests},test) {
       tests.expected!=='suite.outputs' || !tests.cases?.[test]) throw Error('tests/demo.json　cases / sample')
   const versions=pins(dependencies,false)
   if (versions.processor && !versions.processor.startsWith(manifest.revision)) throw Error('manifest.json　processor revision')
+  if (versions.decimalist && !versions.decimalist.startsWith(manifest.revision)) throw Error('manifest.json　decimalist revision')
   const board=(await models[id]()).find(b=>b.suite.id===test)
   if (!board) throw Error('tests/demo.json　'+test)
   const {suite,parts,ir}=board

@@ -277,6 +277,7 @@ function recalculate(action) {
   }
 }
 $('cycle').onchange=e=>selectColumn(Number(e.target.value))
+$('bank').onchange=e=>selectColumn(Number(e.target.value))
 $('inputWord').onchange=e=>recalculate({index,patch:{IN:Number(e.target.value)}})
 $('rst').onclick=()=>recalculate({index,patch:{RST:1-points[index].values.RST}})
 $('advance').onclick=()=>{

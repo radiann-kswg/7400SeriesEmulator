@@ -1,0 +1,12 @@
+{
+  "wordBits":16,
+  "addressUnit":"word",
+  "instructionBytes":2,
+  "phases":[0],
+  "opShift":12,
+  "instructions":[null,"LDI","ADD","OUT",null,null,null,null,null,null,null,null,null,null,null,"HLT"],
+  "fields":{"PC":4,"A":8,"C":1,"HALT":1,"FAULT":1,"OUT":8,"OC":1,"VALID":1,"SHOW":1,"DEC":1,"CO":1,"LO":7,"HI":7,"LDn":1,"INH":1},
+  "panel":["PC","A","C","OUT","OC","VALID","HALT","FAULT"],
+  "assumptions":["A と OUT は二五進を十進表示。OUT・show はカード結線。","表示駆動端の Z は消灯。RST は保持した桁と OC を消しません。"],
+  "source":"decimalist/sim/cpu.mjs"
+}

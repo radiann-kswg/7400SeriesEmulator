@@ -53,6 +53,7 @@ function observe(cpu,fields,parts) {
       values[signal]=actual
     }
     const data=Object.fromEntries(fields.map(([key,ns])=>[key,number(values,ns)]))
+    if (inputs.includes('BANK0')) data.BANK=number(values,bits('BANK',4))
     data.word=number(nets,ir)
     frames.push({time,values,data})
   }
@@ -72,9 +73,19 @@ function negative(cpu,fields) {
   throw Error(tests.id+' 負例を未検出')
 }
 
-function decode(isa,before) {
+export function decimal(v) {
+  const digit=n=>(n&7)+5*(n>>3)
+  return String(digit(v>>4))+digit(v&15)
+}
+
+function decode(isa,before,after) {
   const {word}=before
   const op=word>>>isa.opShift, name=isa.instructions[op]
+  if (isa.fields.FAULT) {
+    if (before.HALT) return before.FAULT?'FAULT 保持':'HLT 保持'
+    if (after.FAULT) return 'FAULT'
+    if (name) return op<=2?name+' '+decimal(word&255):name
+  }
   if (!name) throw Error('isa.json　未定義命令 '+word)
   const v1=hex(word>>8&255),v2=hex(word&255)
   if (isa.fields.Q) {
@@ -100,12 +111,13 @@ function instructions({isa,rom},frames) {
     const after=frames[last-1].data
     for (let j=i;j<last;j++) {
       const {data}=frames[j]
-      if (rom[data.PC/stride]!==data.word) throw Error('program/demo.json　PC '+data.PC)
+      const word=data.BANK===undefined?rom[data.PC/stride]:rom[data.BANK]?.[data.PC]??0
+      if (word!==data.word) throw Error('program/demo.json　PC '+data.PC)
       if (isa.fields.Q && data.Q!==isa.phases[Math.ceil((j-i)/2)%isa.phases.length] && running)
         throw Error('isa.json　位相　行 '+(j+1))
     }
-    const execute=running && !held
-    const text=values.RST?'RESET':!running?(after.RUN?'RUN':'STOP'):held?'HLT 保持':decode(isa,before)
+    const execute=running && !held && !before.HALT
+    const text=values.RST?'RESET':!running?(after.RUN?'RUN':'STOP'):held?'HLT 保持':decode(isa,before,after)
     const op={text,first:i+1,last,before,after,execute,word:running?before.word:null}
     for (;i<last;i++) frames[i].instruction=op
     held=!!(running && before.HLT && after.HLT)

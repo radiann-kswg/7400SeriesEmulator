@@ -1,5 +1,5 @@
 import {runCPU,compareCPU,editCPU,extendCPU} from '../phase.mjs'
-import {runBench,hex as address} from '../bench.mjs'
+import {runBench,hex as address,decimal} from '../bench.mjs'
 
 const $=id=>document.getElementById(id)
 const hex=v=>v.toString(16).padStart(2,'0').toUpperCase()+'h'
@@ -37,6 +37,8 @@ export function configureProgram(wave,select) {
   $('unit').textContent=enabled?'試験行 · CLK 前後　← → で移動':'論理ステップ'
   if (!enabled) return
   $('cpuInputs').hidden=!!wave.isa
+  $('bankLabel').hidden=!wave.isa?.fields.FAULT
+  $('bank').replaceChildren()
   if (wave.isa) {
     $('scopeHint').textContent='試験表の1行が波形の1列です。命令欄は実行前後、回路は選択行の値です。'
     $('panelHint').textContent='命令の開始 → 終了'
@@ -49,6 +51,9 @@ export function configureProgram(wave,select) {
   for (let i=0;i<wave.frames.length;i=wave.frames[i].instruction.last) {
     const op=wave.frames[i].instruction
     const pc=op.word===null?'':'PC '+(wave.isa?address(op.before.PC):op.before.PC)+' · '
+    const bank=op.before.BANK
+    if (bank!==undefined && bank!==wave.frames[i-1]?.data.BANK)
+      $('bank').add(new Option(bank,i))
     $('cycle').add(new Option(op.first+'–'+op.last+'　'+pc+op.text,i))
     if (op.when==='CF=0' || wave.isa?.shortcuts?.includes(op.text.split(' ')[0])) {
       const b=document.createElement('button')
@@ -95,6 +100,12 @@ export function showPhase(wave,index,limit) {
       index===wave.frames.length-1?'試験終了':'整定済み'
     $('note').textContent='行 '+op.first+'–'+op.last+'　'+op.text+'　PC '+address(before.PC)+' → '+address(after.PC)
     if (phase) $('note').textContent+='　WR_n='+d.WRn+'　OSTB_n='+d.OSTBn+'　INRD_n='+d.INRDn
+    if (d.BANK!==undefined) {
+      $('bank').selectedIndex=d.BANK
+      if (!v.RST && d.HALT) $('status').textContent=d.FAULT?'FAULT · 更新禁止':'HLT · 停止'
+      $('note').textContent+='　BANK '+d.BANK+'　'+(d.SHOW?'表示 '+decimal(d.OUT)+'　桁上がり '+d.OC:
+        '消灯 · 駆動端 '+d.HI+' / '+d.LO+'　保持 '+decimal(d.OUT)+'・OC '+d.OC)
+    }
     return
   }
   $('inputWord').value=d.IN
@@ -113,12 +124,14 @@ export function showPhase(wave,index,limit) {
 
 // Labels use settled nets of this column. The instruction panel uses the pre-edge word.
 function display(isa,key,value) {
+  if (isa.fields.FAULT && ['A','OUT'].includes(key)) return decimal(value)
   return typeof value==='number' && isa.fields[key]>=4?address(value):String(value)
 }
 
 export function processorDiagram(d,origin,{box,text,wire},isa) {
   if (isa) {
-    const keys=isa.fields.Q?['PC','A','Q','RUN','WRn','OSTBn','OUT1_','OUT0_']:isa.panel
+    const keys=isa.fields.Q?['PC','A','Q','RUN','WRn','OSTBn','OUT1_','OUT0_']:
+      isa.fields.FAULT?['PC','A','OUT','OC','VALID','SHOW','HI','LO']:isa.panel
     const cells=keys.map((key,i)=>box(24+(i%4)*188,38+Math.floor(i/4)*120,168,94,
       key.replace(/_$/,'')+'  '+display(isa,key,d[key]),isa.fields[key]===1?key+'0':key+'0 … '+key+(isa.fields[key]-1)))
     return cells.join('')+text(390,287,'ROM　'+address(d.word,isa.instructionBytes*2),'#64f5be',18)

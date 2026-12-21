@@ -1,0 +1,5 @@
+{
+  "expected":"suite.outputs",
+  "sample":"both clock levels after settling",
+  "cases":{"x5y2dp":{"inputs":6,"outputs":44,"rows":178,"negative":{"row":1,"signal":"INH0","expected":1,"actual":0}}}
+}
