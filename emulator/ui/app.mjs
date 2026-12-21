@@ -11,7 +11,6 @@ const profiles={
   feedback:['帰還 NAND','NAND の出力を入力に戻す','EN が 0 なら Y は 1 です。「1 段進む」で EN を 1 にすると、Y が反転を繰り返します。'],
   reg8_574:['7400sCCP8 · 574','出力ポート  /  reg8_574','CLK の立ち上がりで D を保持します。OE_n が 1 の間は Q を切り離します。'],
   out:['X5Y2DP · OUT','十進出力ラッチ  /  out','SH0_n と SH1_n は外部入力です。CLR は VALID だけを消し、桁と carry は保持します。'],
-  td4:['TD4 · 命令と波形','TD4　分岐とレジスタ','']
 }
 let id, spec, result, points, index, busy=false
 const isCard=()=>id==='reg8_574'||id==='out'
@@ -29,7 +28,7 @@ function diagram(v) {
   if(stoppedCPU()) {
     drawing=box(204,80,372,128,'行 '+(result.time+1)+'  未整定・Δ512','回路の変化を波形で確認してください')
   } else if(isCPU()) {
-    drawing=processorDiagram(points[index].data,{box,text,wire})
+    drawing=processorDiagram(points[index].data,result.origin,{box,text,wire})
   } else if(id==='ripple') {
     drawing=pad(55,145,'CLK',v.CLK)+wire('M55 145H124',v.CLK)
     for(let i=0;i<3;i++) {
@@ -95,7 +94,7 @@ let firstColumn=0
 function plot() {
   const rows=[]
   const names=stoppedCPU()?[...new Set([...result.changes.filter(c=>c.delta===512).map(c=>c.net),...spec.inputs])]:
-    isCPU()?['CLK','RST','CF0',...Object.keys(spec.taps).filter(n=>n!=='CF0'),'IN0','IN1','IN2','IN3']:Object.keys(points[0].values)
+    isCPU()?['CLK','RST','CF0',...spec.tests.outputs.filter(n=>n!=='CF0'),'IN0','IN1','IN2','IN3']:Object.keys(points[0].values)
   const limited=isCPU() || stoppedCPU()
   firstColumn=limited?Math.max(0,Math.min(index-columnLimit/2,points.length-columnLimit)):0
   const visible=limited?points.slice(firstColumn,firstColumn+columnLimit):points
@@ -181,7 +180,9 @@ async function load(key,events) {
     if(r && !r.ok) throw Error(await r.text())
     const data=r?await r.json():{...spec}
     if(events && !card) data.events=events
-    const wave=key==='td4'?programWave(data):card?data:{...simulate(data),inputs:data.inputs,parts:data.parts,events:data.events,versions:data.versions}
+    const machine=key.startsWith('cpu/')
+    if (machine && key!=='cpu/'+data.manifest.id) throw Error('manifest.json　id が選択した機種と異なります')
+    const wave=machine?programWave(data):card?data:{...simulate(data),inputs:data.inputs,parts:data.parts,events:data.events,versions:data.versions}
     const columns=wave.granularity==='phase'?wave.frames:timeline(wave,[...data.inputs,...data.parts.map(p=>p.out)])
     id=key
     spec=data
@@ -189,8 +190,10 @@ async function load(key,events) {
     points=columns
     index=isCPU()?1:events||stoppedCPU()?points.length-1:Math.max(0,points.findIndex(p=>p.end))
     for(const b of $('profiles').children)b.setAttribute('aria-pressed',String(b.dataset.id===id))
-    $('title').textContent=profiles[id][1]
-    $('origin').textContent=isCPU()?'TD4 · 回路':card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
+    $('title').textContent=machine?data.manifest.name+'　分岐とレジスタ':profiles[id][1]
+    $('origin').textContent=machine?data.manifest.name+' · '+data.manifest.blocks.PC:card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
+    $('origin').title=machine?data.manifest.source+' / '+data.manifest.revision:''
+    $('plot').parentElement.scrollTop=0
     configureProgram(wave,selectColumn)
     plot()
     render()
@@ -201,7 +204,14 @@ async function load(key,events) {
   } finally {busy=false}
 }
 
-$('profiles').innerHTML=Object.entries(profiles).map(([key,[label]])=>'<button data-id="'+key+'">'+label+'</button>').join('')
+function addProfile(key,label) {
+  const button=document.createElement('button')
+  button.dataset.id=key
+  button.textContent=label
+  button.setAttribute('aria-pressed','false')
+  $('profiles').append(button)
+}
+for (const [key,[label]] of Object.entries(profiles)) addProfile(key,label)
 $('profiles').onclick=e=>{if(e.target.dataset.id) load(e.target.dataset.id)}
 async function change(n,cycle=false) {
   if(!n || busy || !points[index].end) return
@@ -261,9 +271,21 @@ $('advance').onclick=()=>{
 function save(ext,content) {
   const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
   const a=document.createElement('a')
-  a.download=id+'.'+ext;a.href=url;a.click()
+  a.download=(result.id??id)+'.'+ext;a.href=url;a.click()
   setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 $('json').onclick=()=>save('json',JSON.stringify(result,null,2))
 $('csv').onclick=()=>save('csv',csv(result))
 await load('ripple')
+try {
+  const response=await fetch('/cpus.json')
+  if (!response.ok) throw Error(await response.text())
+  for (const cpu of await response.json()) {
+    const key='cpu/'+cpu.id
+    profiles[key]=[cpu.name+' · 命令と波形','','']
+    addProfile(key,profiles[key][0])
+  }
+} catch (e) {
+  $('error').textContent='CPU 一覧　'+e.message
+  $('error').hidden=false
+}

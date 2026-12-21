@@ -17,6 +17,8 @@ button:disabled{cursor:default;opacity:.45}
 button:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
 @media(hover:hover){button:hover:enabled{border-color:var(--green);color:white;background:#23423f}}
 nav button{background:transparent;border-color:transparent;color:var(--muted)}
+@media(min-width:901px) and (max-width:1160px){nav button{padding-inline:6px;font-size:13px}}
+nav button[data-id^="cpu/"]{white-space:normal;overflow-wrap:anywhere}
 button[aria-pressed=true]{color:var(--green);border-color:#387367;background:#123931}
 .bar{padding:19px 0;flex-wrap:wrap}
 h2{font-size:21px}

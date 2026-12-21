@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { pins } from './compare.mjs'
 import { vectors } from './cases.mjs'
 import { patterns } from './patterns.mjs'
+import { cpuRegistry } from './cpu/registry.mjs'
 
 // Cache the checked card for interactive input. Opening or resetting it rechecks Git.
 const cards=new Map()
@@ -33,10 +34,11 @@ const server=createServer(async(req,res)=>{
       res.writeHead(200,{'Content-Type':types[path.split('.').pop()]+'; charset=utf-8'}).end(data)
       return
     }
-    if (req.url==='/td4.json' && req.method==='GET') {
-      const {td4Definition}=await import('./cpu/td4/index.mjs')
-      const definition=td4Definition()
-      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(definition))
+    const cpu=req.url.match(/^\/cpu\/([a-z][a-z0-9_-]*)\.json$/)?.[1] ?? (req.url==='/td4.json'?'td4':null)
+    if ((req.url==='/cpus.json' || cpu) && req.method==='GET') {
+      const registry=cpuRegistry()
+      const data=cpu?await registry.open(cpu):registry.list
+      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(data))
       return
     }
     if (req.url==='/4030.json' && req.method==='GET') {
@@ -86,7 +88,7 @@ const server=createServer(async(req,res)=>{
     res.writeHead(404).end()
   } catch(e) {
     console.error(e.message)
-    const detail=e.code==='ERR_ASSERTION' || /^(Missing, dirty|Upstream pin|No pinned|program\/demo\.json)/.test(e.message)
+    const detail=e.code==='ERR_ASSERTION' || /^(Missing, dirty|Upstream pin|No pinned|未登録の CPU|(?:manifest|isa|program\/demo|circuit\/taps|tests\/demo)\.json)/.test(e.message)
       ? e.message.split('\n')[0] : e.code==='ENOENT' ? '参照ファイルがありません。' : '入力または参照版を確認してください。'
     res.writeHead(400,{'Content-Type':'text/plain; charset=utf-8'}).end(req.url.split('?')[0]+'　'+detail)
   }

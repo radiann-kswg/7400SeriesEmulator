@@ -24,7 +24,9 @@ export function configureProgram(wave,select) {
   for (const id of ['processor','program','advance']) $(id).hidden=!enabled
   $('inputs').hidden=$('inspect').hidden=enabled
   $('panelTitle').textContent=enabled?'実行前後':'入力スイッチ'
-  $('circuitTitle').textContent=enabled?'選択列の回路':'回路'
+  const model=enabled && wave.origin==='命令モデル'
+  $('circuitTitle').textContent=model?'命令モデル（回路未定義）':enabled?'選択列の回路':'回路'
+  $('diagram').setAttribute('aria-label',model?'命令モデルの現在値':'現在の結線と信号値')
   $('scopeHint').textContent=enabled?'ROM は選択列の値、命令は実行前の値です。物理端子は回路未定義です。':'列を選択すると、その時点の回路を表示します。'
   $('panelHint').textContent=enabled?'命令モデル':'0 / 1'
   $('unit').textContent=enabled?'試験行 · CLK 前後　← → で移動':'論理ステップ'
@@ -46,8 +48,8 @@ export function configureProgram(wave,select) {
     }
   }
   const c=wave.comparison
-  $('comparison').classList.toggle('edited',!c)
-  $('comparison').textContent=c?c.rows+' 行 × '+c.columns+' 出力 一致':'入力・実行履歴を変更済み'
+  $('comparison').classList.toggle('edited',!c || !!c.partial)
+  $('comparison').textContent=c?(c.partial?'部分照合（実行後のみ）　':'')+c.rows+' 行 × '+c.columns+' 出力 一致':'入力・実行履歴を変更済み'
 }
 
 export function showPhase(wave,index,limit) {
@@ -85,9 +87,16 @@ export function showPhase(wave,index,limit) {
 }
 
 // Labels use settled nets of this column. The instruction panel uses the pre-edge word.
-export function processorDiagram(d,{box,text,wire}) {
+export function processorDiagram(d,origin,{box,text,wire}) {
   const line=(path,value)=>wire(path,Number(value!==0))
   const block=(x,y,label,value,sub)=>box(x,y,140,76,label+'  '+value,sub)
+  if (origin==='命令モデル') {
+    return block(28,42,'PC',d.PC,'番地')+block(222,42,'ROM',hex(d.word),'命令語')+
+      block(414,42,'和',d.sum,d.source+' + '+(d.word&15))+block(610,42,'CF',d.CF,'フラグ')+
+      text(390,162,'命令モデルの値を表示中　·　回路未定義','#afc5d5',16)+
+      block(28,196,'IN',d.IN,'入力')+block(222,196,'A',d.A,'レジスタ')+
+      block(414,196,'B',d.B,'レジスタ')+block(610,196,'OUT',d.OUT,'出力')
+  }
   return block(28,42,'PC',d.PC,'pc3 … pc0')+
     line('M168 80H222',d.PC)+block(222,42,'ROM',hex(d.word),'D7 … D0')+
     line('M362 80H414',d.word)+block(414,42,'加算器',d.sum,d.source+' + '+(d.word&15))+
