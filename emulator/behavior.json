@@ -1,5 +1,13 @@
 [
   {
+    "id": "NOT", "inputs": ["A"], "output": "Y",
+    "rows": [[0,1],[1,0]], "otherwise": "X"
+  },
+  {
+    "id": "AND", "inputs": ["A","B"], "output": "Y",
+    "rows": [[0,"*",0],["*",0,0],[1,1,1]], "otherwise": "X"
+  },
+  {
     "id": "NAND", "inputs": ["A","B"], "output": "Y",
     "rows": [[0,"*",1],["*",0,1],[1,1,0]], "otherwise": "X"
   },

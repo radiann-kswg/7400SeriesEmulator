@@ -7,7 +7,7 @@ import { behavior } from '../behavior.mjs'
 
 test('each registered definition has a direct test',()=>{
   assert.deepEqual(Object.keys(packages).sort(),['4030','74x00','74x02','74x173','74x32','74x574'],'未検証の IC または定義の欠落')
-  assert.deepEqual([...behavior.keys()].sort(),['DFF','DFF_EN','NAND','NOR','OC','OR','TFF_FALL','TRI','XOR'],'未検証の動作または定義の欠落')
+  assert.deepEqual([...behavior.keys()].sort(),['AND','DFF','DFF_EN','NAND','NOR','NOT','OC','OR','TFF_FALL','TRI','XOR'],'未検証の動作または定義の欠落')
   assert.throws(()=>gatesFor('unknown','U1',{}),/Unsupported package/)
   assert.throws(()=>gatesFor('74x00','U1',{}),/U1 74x00 pin/)
 })

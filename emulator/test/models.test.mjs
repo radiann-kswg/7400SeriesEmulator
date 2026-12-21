@@ -16,6 +16,7 @@ test('four-state tables, in order 0, 1, X, Z for each input', () => {
   const levels = [0,1,'X','Z']
   for (const [model,expected] of Object.entries({
     NAND:'111110XX1XXX1XXX', XOR:'01XX10XXXXXXXXXX',
+    AND:'000001XX0XXX0XXX', NOT:'10XX',
     TRI:'Z0XXZ1XXZXXXZXXX', OC:'0ZXX',
     NOR:'10XX0000X0XXX0XX', OR:'01XX1111X1XXX1XX'
   })) {
