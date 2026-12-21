@@ -13,7 +13,7 @@
 | JK ラッチは独自の観察例とする | 外部への移植、投稿、ライセンス変更を含めない |
 | Phase 1 から 5 の順に進める | 部品を定義し、TD4 で観察方法を確認する。登録・検証手順を整えて対象機種を広げ、最後に JK ラッチの帰還を扱う |
 
-[Project](https://github.com/users/radiann-kswg/projects/1) では Phase 番号を着手順とする。Phase 1 から Phase 3 は実装済み。Phase 4 以降は計画段階。ブラウザでは単ゲートの NAND と帰還の例を選択でき、`74x00` パッケージ全体は CLI で検査する。
+[Project](https://github.com/users/radiann-kswg/projects/1) では Phase 番号を着手順とする。Phase 1 から Phase 4 は実装済み（Phase 4 の Issue は確認中）。Phase 5 は計画段階。ブラウザでは単ゲートの NAND と帰還の例を選択でき、`74x00` パッケージ全体は CLI で検査する。
 
 | 段階 | 最初に確認する操作 | 完了条件 |
 | --- | --- | --- |
