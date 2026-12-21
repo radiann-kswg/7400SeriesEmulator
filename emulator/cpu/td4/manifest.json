@@ -1,6 +1,7 @@
 {
   "version":1, "id":"td4", "name":"TD4", "tests":["td4"],
-  "source":"7400SeriesEmulator / emulator/trainers.mjs (8176ef0)",
+  "source":"7400SeriesEmulator / emulator/trainers.mjs", "revision":"8176ef0",
+  "format":"add4", "circuit":"trainers.mjs#td4",
   "initial":0, "reset":"RST", "edge":"rise", "clock":"CLK",
   "maxCycles":128, "stop":"end-of-input", "verification":"compare-on-load",
   "blocks":{"ROM":"回路","PC":"回路","A":"回路","B":"回路","OUT":"回路","CF":"回路","ALU":"回路","instruction":"命令モデル","physicalPins":"未対応"}

@@ -11,8 +11,17 @@ function mnemonic({to,from,when}) {
   return 'MOV '+to+', '+(from==='0'?'{imm}':from)
 }
 
-function validate({manifest:m,isa,program,tests,circuit,parts,taps,inputs,probes}) {
-  if (m.version!==1 || m.id!=='td4') throw Error('manifest.json　version / id')
+export function validateManifest(m) {
+  if (m?.version!==1 || m.format!=='add4' || typeof m.id!=='string' || !/^[a-z][a-z0-9_-]{0,31}$/.test(m.id))
+    throw Error('manifest.json　version / format / id')
+  for (const key of ['name','source','revision'])
+    if (typeof m[key]!=='string' || !m[key].trim()) throw Error('manifest.json　'+key)
+  if (m.stop!=='end-of-input' || m.verification!=='compare-on-load')
+    throw Error('manifest.json　stop / verification')
+}
+
+export function validateCPU({manifest:m,isa,program,tests,circuit,parts,taps,inputs,probes}) {
+  validateManifest(m)
   if (!Array.isArray(m.tests) || m.tests.length!==1 || m.tests[0]!==tests.id || program.id!==tests.program)
     throw Error('manifest.json　tests')
   if (m.edge!=='rise' || m.clock!=='CLK' || m.reset!=='RST' || m.initial!==0 ||
@@ -87,7 +96,7 @@ function instruction(decoder,low,high) {
 }
 
 export function runTD4(cpu,events=cpu.events,verify=false) {
-  const decoder=validate(cpu)
+  const decoder=validateCPU(cpu)
   const {parts,inputs,taps,probes}=cpu
   if (!events.length || events.length%2) throw Error('TD4 命令境界に未到達')
   if (events.length>cpu.manifest.maxCycles*2) throw Error('TD4 実行上限')
