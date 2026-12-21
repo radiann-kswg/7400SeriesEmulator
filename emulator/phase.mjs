@@ -266,3 +266,23 @@ export function extendCPU(cpu,wave) {
   const low={...wave.events.at(-1),CLK:0,RST:0}
   return runCPU(cpu,[...wave.events,low,{...low,CLK:1}])
 }
+
+export function verifyAdd4Fault(cpu) {
+  const {manifest:{id},tests}=cpu
+  const copy=structuredClone(cpu), fault=tests.negative
+  if (copy.circuit) {
+    const part=copy.parts.find(p=>p.out===fault.net)
+    part.in[0]=fault.drive
+  } else {
+    copy.program.rom[fault.address]=fault.word
+  }
+  try {
+    const trace=runCPU(copy,copy.events,true)
+    if (!trace.comparison) throw Error(id+' 負例が未整定　行 '+(trace.time+1))
+  } catch (e) {
+    if (!e.mismatch) throw e
+    if (Object.entries(e.mismatch).some(([k,v])=>fault[k]!==v)) throw Error('負例の検出位置または値が不一致　'+e.message)
+    return e.mismatch
+  }
+  throw Error(id+' 負例を未検出')
+}

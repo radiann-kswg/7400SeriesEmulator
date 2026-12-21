@@ -1,4 +1,4 @@
-import {runCPU,compareCPU,editCPU,extendCPU} from '../phase.mjs'
+import {runCPU,compareCPU,editCPU,extendCPU,verifyAdd4Fault} from '../phase.mjs'
 import {runBench,hex as address,decimal} from '../bench.mjs'
 
 const $=id=>document.getElementById(id)
@@ -17,6 +17,7 @@ export function programWave(cpu,previous,action) {
   const standard=wave.events.length===cpu.events.length && wave.events.every((row,i)=>
     cpu.inputs.every(n=>row[n]===cpu.events[i][n]))
   if (standard && !wave.comparison) wave.comparison=compareCPU(cpu,wave)
+  if (wave.comparison) wave.negative=verifyAdd4Fault(cpu)
   wave.id=cpu.manifest.id
   wave.origin=cpu.manifest.blocks.PC
   wave.revision=cpu.manifest.revision

@@ -1,7 +1,7 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {validateManifest,validateCPU,registers,phaseInputs,inputCycle,runCPU} from '../phase.mjs'
+import {validateManifest,validateCPU,registers,phaseInputs,inputCycle,runCPU,verifyAdd4Fault} from '../phase.mjs'
 import {runBench} from '../bench.mjs'
 
 function json(dir,file) {
@@ -94,22 +94,5 @@ export function verifyCPU(cpu,negative=false) {
   const wave=cpu.manifest.format==='bench'?runBench(cpu,negative):runCPU(cpu,cpu.events,true)
   if (!wave.comparison) throw Error(id+' 未整定　行 '+(wave.time+1))
   const report={id,revision,source,test:tests.id,comparison:wave.comparison}
-  if (wave.negative) return {...report,negative:wave.negative}
-  if (!negative) return report
-  const copy=structuredClone(cpu), fault=tests.negative
-  if (copy.circuit) {
-    const part=copy.parts.find(p=>p.out===fault.net)
-    part.in[0]=fault.drive
-  } else {
-    copy.program.rom[fault.address]=fault.word
-  }
-  try {
-    const trace=runCPU(copy,copy.events,true)
-    if (!trace.comparison) throw Error(id+' 負例が未整定　行 '+(trace.time+1))
-  } catch (e) {
-    if (!e.mismatch) throw e
-    if (Object.entries(e.mismatch).some(([k,v])=>fault[k]!==v)) throw Error('負例の検出位置または値が不一致　'+e.message)
-    return {...report,negative:e.mismatch}
-  }
-  throw Error(id+' 負例を未検出')
+  return negative?{...report,negative:wave.negative??verifyAdd4Fault(cpu)}:report
 }
