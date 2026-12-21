@@ -2,14 +2,16 @@
 
 [7400SeriesCollection の図の約束](https://github.com/radiann-kswg/7400SeriesCollection/tree/3c64dec1a7849b90c4a387cf1fd92d432b0fc0c4/docs/design/images) に合わせ、基板の緑に白の文字、データに金、制御に水色を使っています。Claude Design のキャンバス「7400SeriesEmulator README 図解」で作図し、幅 1,128 px の 2 倍で書き出して 64 色に減色しています。
 
-- 図を直すときは、キャンバスのアートボード（Ripple・EmulatorMap・Td4Branch）を直してから書き出し直します。この PNG を画像編集で直しません。
-- 図の値は、下の `render.ps1` がエミュレータの CLI と試験表から確かめたものです。値が変わって `render.ps1` が止まったら、キャンバスの図も直します。
+- 図を直すときは、キャンバスのアートボード（Ripple・EmulatorMap・Td4Branch・Unsettled・Phases）を直してから書き出し直します。この PNG を画像編集で直しません。
+- 図1〜3 の値は、下の `render.ps1` がエミュレータの CLI と試験表から確かめたものです。値が変わって `render.ps1` が止まったら、キャンバスの図も直します。図4・図5 は `render.ps1` の確認対象に入っていません。
 
 | 図 | 対応する箇所 |
 | --- | --- |
 | [ripple.png](ripple.png) | [3 ビットカウンタ](../../../emulator/examples/ripple.json) を CLI で実行し、最初の立ち下がりで変わる信号を描きます。横軸は論理段です |
-| [emulator_map.png](emulator_map.png) | [カードの端子接続](../../../emulator/cards.mjs) と [比較試験](../../../emulator/compare.mjs) の関係を示します |
+| [emulator_map.png](emulator_map.png) | [カードの端子接続](../../../emulator/cards.mjs) を [JSON の部品定義](../../../emulator/packages.json)で動かし、[Structures の仮想 IC](../../../emulator/reference-cards.mjs) と [Digital の比較試験](../../../emulator/compare.mjs) に同じ結線と入力列を渡す関係を示します |
 | [td4_branch.png](td4_branch.png) | [TD4 の試験表](../../../emulator/trainers.mjs) から、クロックの立ち上がり後の PC と CF を読み、JNC が分岐する場合と次の番地に進む場合を並べます。番地は十進表記です |
+| [unsettled.png](unsettled.png) | [帰還 NAND](../../../emulator/examples/feedback.json) を CLI で実行した結果です。EN を 1 にすると Δ1 から 1 段ごとに Y が反転し、Δ512 で `unsettled` になります |
+| [phases.png](phases.png) | [設計仕様](../EMULATOR.md) の Phase 1〜5 の順番と、各段階で最初に確認する操作です。進み具合は図に書かず、README の表に書きます |
 
 ## 値の確認と下書き
 
@@ -28,3 +30,5 @@ git -C collection submodule update --init -- third_party/fonts/x12y12pxMaruMinya
 ## 書き出しの記録
 
 2026-12-16 に 3 枚をキャンバスで清書し、書き出し直しました。図1は CLK の変化が次の段へ伝わる向きを点線の矢印で示し、途中の `000` に印を付けました。図2は試験の流れに矢印を付けました。図3は分岐した理由（CF の値）を結果の枠に書きました。値は 2026-12-16 の `render.ps1` の確認と同じです。
+
+2026-12-21 に図2を描き直し、図4・図5 を足しました。図2は Phase 1 で出力カードの実行が JSON の部品定義に移ったことに合わせ、Structures を比較専用の相手として描いています。図4の値は `node emulator/cli.mjs run emulator/examples/feedback.json` の `changes`（513 件。Δ0 で EN が 1、Δ1〜512 で Y が交互に反転）と突き合わせました。図5は設計仕様の表から写しています。
