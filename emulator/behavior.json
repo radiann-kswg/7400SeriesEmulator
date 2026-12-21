@@ -1,0 +1,46 @@
+[
+  {
+    "id": "NAND", "inputs": ["A","B"], "output": "Y",
+    "rows": [[0,"*",1],["*",0,1],[1,1,0]], "otherwise": "X"
+  },
+  {
+    "id": "XOR", "inputs": ["A","B"], "output": "Y",
+    "rows": [[0,0,0],[0,1,1],[1,0,1],[1,1,0]], "otherwise": "X"
+  },
+  {
+    "id": "TRI", "inputs": ["D","EN"], "output": "Y",
+    "rows": [["*",0,"Z"],[0,1,0],[1,1,1]], "otherwise": "X"
+  },
+  {
+    "id": "OC", "inputs": ["D"], "output": "Y",
+    "rows": [[0,0],[1,"Z"]], "otherwise": "X"
+  },
+  {
+    "id": "NOR", "inputs": ["A","B"], "output": "Y",
+    "rows": [[1,"*",0],["*",1,0],[0,0,1]], "otherwise": "X"
+  },
+  {
+    "id": "OR", "inputs": ["A","B"], "output": "Y",
+    "rows": [[1,"*",1],["*",1,1],[0,0,0]], "otherwise": "X"
+  },
+  {
+    "id": "DFF", "inputs": ["D","CLK"], "output": "Q",
+    "clock": "CLK", "edge": "rise", "initial": "X",
+    "rows": [[0,"*","*",0],[1,"*","*",1]], "otherwise": "X"
+  },
+  {
+    "id": "TFF_FALL", "inputs": ["CLK"], "output": "Q",
+    "clock": "CLK", "edge": "fall", "initial": "X",
+    "rows": [["*",0,1],["*",1,0]], "otherwise": "X"
+  },
+  {
+    "id": "DFF_EN", "inputs": ["D","CLK","G1","G2","CLR"], "output": "Q",
+    "clock": "CLK", "edge": "rise", "initial": "X",
+    "async": {"pin":"CLR","active":1,"value":0},
+    "rows": [
+      [0,"*",0,0,"*","*",0], [1,"*",0,0,"*","*",1],
+      ["*","*",1,"*","*",0,0], ["*","*",1,"*","*",1,1],
+      ["*","*","*",1,"*",0,0], ["*","*","*",1,"*",1,1]
+    ], "otherwise": "X"
+  }
+]

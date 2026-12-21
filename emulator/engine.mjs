@@ -1,35 +1,10 @@
+import {behavior, bit} from './behavior.mjs'
+export {bit}
+
 function name(id) {
   if (typeof id !== 'string' || !/^[A-Za-z][A-Za-z0-9_]*$/.test(id))
     throw Error('Invalid identifier: ' + id)
   return id
-}
-
-export function bit(v) {
-  if (![0, 1, 'Z', 'X'].includes(v)) throw Error('Invalid logic value: ' + v)
-  return v
-}
-
-const arity = new Map([['NAND', 2], ['XOR', 2], ['TRI', 2], ['OC', 1], ['DFF', 2], ['TFF_FALL', 1]])
-const binary = value => [0,1].includes(value) ? value : 'X'
-
-function evaluate(p, values, memory) {
-  const [a, b] = p.in.map(n => values[n])
-  switch (p.model) {
-    case 'NAND': return a === 0 || b === 0 ? 1 : a === 1 && b === 1 ? 0 : 'X'
-    case 'XOR': return binary(a)==='X' || binary(b)==='X' ? 'X' : a ^ b
-    case 'TRI': return b === 0 ? 'Z' : b === 1 ? binary(a) : 'X'
-    case 'OC': return a === 1 ? 'Z' : binary(a)
-    case 'DFF':
-    case 'TFF_FALL': {
-      const state = memory.get(p.ref)
-      const falling = p.model === 'TFF_FALL'
-      const clock = falling ? a : b
-      const edge = falling ? state.clock === 1 && clock === 0 : state.clock === 0 && clock === 1
-      if (edge) state.q = falling ? (state.q === 'X' ? 'X' : 1 - state.q) : binary(a)
-      state.clock = clock
-      return state.q
-    }
-  }
 }
 
 export function simulate({ inputs, parts, events, pulls = {} }) {
@@ -40,11 +15,12 @@ export function simulate({ inputs, parts, events, pulls = {} }) {
   for (const p of parts) {
     if (refs.has(name(p.ref))) throw Error('Duplicate part ' + p.ref)
     refs.add(p.ref)
-    if (!arity.has(p.model) || !Array.isArray(p.in) || p.in.length !== arity.get(p.model))
+    const model = behavior.get(p.model)
+    if (!model || !Array.isArray(p.in) || p.in.length !== model.arity)
       throw Error('Unsupported model or invalid inputs: ' + p.model)
     nets.add(name(p.out))
-    if (['DFF', 'TFF_FALL'].includes(p.model)) {
-      const q = p.initial === undefined ? 'X' : bit(p.initial)
+    if (model.initial !== undefined) {
+      const q = p.initial === undefined ? model.initial : bit(p.initial)
       if (q === 'Z') throw Error('Invalid initial Q')
       memory.set(p.ref, { q })
     } else if ('initial' in p) throw Error('Combinational initial value')
@@ -71,7 +47,7 @@ export function simulate({ inputs, parts, events, pulls = {} }) {
     for (let delta = 0; ; delta++) {
       // All parts read the same snapshot. Even a released output replaces its previous drive.
       if (delta) for (const p of parts)
-        drives.get(p.out).set(p.ref + '.out', evaluate(p, values, memory))
+        drives.get(p.out).set(p.ref + '.out', behavior.get(p.model).evaluate(p.in.map(n => values[n]), memory.get(p.ref)))
       const next = { ...values }
       let changed = false
       const conflicts = []

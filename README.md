@@ -187,9 +187,11 @@ node emulator/cli.mjs run emulator/examples/bus.json --csv
 | モデル | `in` の順序 | 動作 |
 | --- | --- | --- |
 | `NAND` / `XOR` | A, B | 2 入力の否定論理積 / 排他的論理和 |
+| `NOR` / `OR` | A, B | 2 入力の否定論理和 / 論理和 |
 | `TRI` | D, EN | EN が 0 のとき Z |
 | `OC` | D | D が 0 なら 0、1 なら Z。プルアップの例は `"pulls":{"BUS":1}` |
 | `DFF` | D, CLK | 立ち上がりで取り込む |
+| `DFF_EN` | D, CLK, G1, G2, CLR | CLR が 1 なら非同期クリア。G1 と G2 がともに 0 のとき立ち上がりで取り込む |
 | `TFF_FALL` | CLK | 立ち下がりで反転する |
 
 順序回路の初期値 `initial` を省くと X です。X は不明、Z はどこからも駆動されていない状態です。512 段で整定しない場合は `unsettled` と途中の変化を JSON で返します。

@@ -9,6 +9,7 @@ const cards=new Map()
 
 const routes = new Map([
   ['/', 'ui/index.html'], ['/ui.css','ui/style.css'], ['/ui.mjs','ui/app.mjs'],
+  ['/behavior.mjs','behavior.mjs'], ['/behavior.json','behavior.json'],
   ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
 ])
 const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json'}
