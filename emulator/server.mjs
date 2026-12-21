@@ -10,7 +10,8 @@ const cards=new Map()
 const routes = new Map([
   ['/', 'ui/index.html'], ['/ui.css','ui/style.css'], ['/ui.mjs','ui/app.mjs'],
   ['/behavior.mjs','behavior.mjs'], ['/behavior.json','behavior.json'],
-  ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
+  ['/timeline.mjs','ui/timeline.mjs'],
+  ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple','feedback'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
 ])
 const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json'}
 const port=Number(process.env.PORT || 7457)

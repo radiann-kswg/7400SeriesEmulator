@@ -1,4 +1,5 @@
 import {simulate,csv} from '/engine.mjs'
+import {timeline} from '/timeline.mjs'
 
 const $=id=>document.getElementById(id)
 const profiles={
@@ -6,6 +7,7 @@ const profiles={
   bus:['三状態バス','共有バスと出力許可','EA・EB で出力を許可します。両方を切ると Z、逆の値を同時に駆動すると X です。'],
   quad:['4030 · XOR','4030  /  4 回路 XOR','各組の入力が異なるときに Y が 1 になります。4000SeriesCollection の端子表を参照します。'],
   nand:['NAND','2 入力 NAND','入力 A と B をどちらも 1 にすると Y は 0 になります。'],
+  feedback:['帰還 NAND','NAND の出力を入力に戻す','EN が 0 なら Y は 1 です。「1 段進む」で EN を 1 にすると、Y が反転を繰り返します。'],
   reg8_574:['7400sCCP8 · 574','出力ポート  /  reg8_574','CLK の立ち上がりで D を保持します。OE_n が 1 の間は Q を切り離します。'],
   out:['X5Y2DP · OUT','十進出力ラッチ  /  out','SH0_n と SH1_n は外部入力です。CLR は VALID だけを消し、桁と carry は保持します。']
 }
@@ -42,6 +44,13 @@ function diagram(v) {
     for(const [n,y] of [['A',116],['B',184]])
       drawing+=pad(126,y,n,v[n])+wire('M126 '+y+'H308',v[n])
     drawing+=wire('M460 150H646',v.Y)+pad(646,150,'Y',v.Y)
+  } else if(id==='feedback') {
+    drawing=box(308,60,152,132,'U1','NAND')+
+      pad(126,94,'EN',v.EN)+wire('M126 94H308',v.EN)+
+      wire('M460 126H646',v.Y)+pad(646,126,'Y',v.Y)+
+      wire('M548 126V246H216V158H308',v.Y)+
+      '<circle cx="548" cy="126" r="5" fill="'+color(v.Y)+'"/>'+
+      text(380,274,'Y → U1.B',color(v.Y))
   } else if(id==='bus') {
     for(const [i,n,y] of [[1,'A',90],[2,'B',226]]) {
       const enable='E'+n
@@ -73,28 +82,11 @@ function diagram(v) {
   $('diagram').innerHTML=drawing
 }
 
-function timeline() {
-  points=[]
-  for (const f of result.frames) {
-    const deltas=[...new Set([...f.changes,...(f.diagnostics??[])].map(c=>c.delta??0))].sort((a,b)=>a-b)
-    if (!deltas.length) deltas.push(0)
-    const state={...f.values}
-    for (const c of [...f.changes].reverse()) state[c.net]=c.before
-    for(const d of deltas) {
-      const changes=f.changes.filter(c=>(c.delta??0)===d)
-      for(const c of changes) state[c.net]=c.after
-      const end=d===deltas.at(-1)
-      const diagnostics=(f.diagnostics??[]).filter(x=>x.delta===undefined ? end : x.delta===d)
-      points.push({time:f.time,delta:d,values:{...state},changes,end,diagnostics})
-    }
-  }
-}
-
 function plot() {
   const rows=[]
   const names=Object.keys(points[0].values)
   if(id==='out') names.sort((a,b)=>Number(!['CLK','VALID','O_C','OUT_INH','CLR','WINH','OUTLD_n'].includes(a))-Number(!['CLK','VALID','O_C','OUT_INH','CLR','WINH','OUTLD_n'].includes(b)))
-  rows.push('<div class="ticks"><label>t · Δ</label>'+points.map((p,i)=>
+  rows.push('<div class="ticks"><label>'+(isCard()?'t · PIN':'t · Δ')+'</label>'+points.map((p,i)=>
     '<button data-i="'+i+'">'+p.time+(isCard()?'':' · '+p.delta)+(p.end?' ✓':'')+'</button>').join('')+'</div>')
   for (const n of names) {
     let row='<div><label>'+n+'</label>'
@@ -112,20 +104,27 @@ function plot() {
 
 function render() {
   const p=points[index], v=p.values
+  const stopped=result.status==='unsettled', tail=stopped && p.time===result.time
+  const atLimit=tail && index===points.length-1
   diagram(v)
-  $('status').textContent=p.diagnostics.length?'要確認':p.end?'整定済み':'遷移中'
+  $('status').textContent=atLimit?'未整定・Δ'+p.delta:p.diagnostics.length?'要確認':p.end?'整定済み':'遷移中'
   $('status').className=p.diagnostics.length||!p.end?'warn':''
-  $('note').textContent=!p.end?'遷移中です。「整定まで」で次の入力操作に進めます。':profiles[id][2]
+  $('note').textContent=tail?'Δ512 でも信号が変化したため停止しました。途中の値は JSON で保存できます。':
+    !p.end?'遷移中です。「整定まで」で次の入力操作に進めます。':profiles[id][2]
   $('step').textContent='t '+p.time+(isCard()?' / PIN':'    Δ '+p.delta)
   $('prev').disabled=!index
   $('next').disabled=index===points.length-1
   $('next').textContent=isCard()?'次の入力 →':'1 段進む →'
   $('settle').disabled=index===points.length-1
+  $('settle').textContent=stopped && index>=points.findLastIndex(q=>q.end)?'末尾まで':'整定まで'
+  $('last').hidden=!tail || !result.frames.length
+  $('csv').disabled=stopped
+  $('csv').title=stopped?'未整定の入力があります。途中値は JSON で保存できます。':'整定値を保存'
   $('settle').hidden=isCard()
   $('clock').hidden=!spec.inputs.includes('CLK')
   $('clock').disabled=!p.end
   $('inputs').innerHTML=spec.inputs.map(n=>'<button '+(p.end?'':'disabled ')+'data-net="'+n+'" aria-pressed="'+(v[n]===1)+'">'+n+'<b>'+v[n]+'</b></button>').join('')
-  $('inspect').innerHTML=p.diagnostics.map(d=>'<strong>'+d.net+(d.kind==='conflict'?' 駆動競合':' 入力開放')+'</strong>').join('')+
+  $('inspect').innerHTML=p.diagnostics.map(d=>'<strong>'+d.net+(d.kind==='conflict'?' 駆動競合 '+d.drivers.join(', '):' 入力開放')+'</strong>').join('')+
     '<h3>この段の変化</h3>'+(p.changes.map(c=>'<div><span>'+c.net+'　'+(c.before??'—')+' → '+c.after+'</span><span>'+(c.drivers.join(', ')||'解放')+'</span></div>').join('')||'変化なし')
   for(const b of $('plot').querySelectorAll('button')) b.classList.toggle('current',Number(b.dataset.i)===index)
   const marker=$('plot').querySelector('.current'), track=$('plot').parentElement
@@ -145,19 +144,21 @@ async function load(key,events) {
     if(r && !r.ok) throw Error(await r.text())
     const data=r?await r.json():{...spec}
     if(events && !card) data.events=events
+    const wave=card?data:{...simulate(data),inputs:data.inputs,parts:data.parts,events:data.events,versions:data.versions}
+    const columns=timeline(wave,[...data.inputs,...data.parts.map(p=>p.out)])
     id=key
     spec=data
-    result=card?data:{...simulate(data),inputs:data.inputs,parts:data.parts,events:data.events,versions:data.versions}
-    timeline()
-    index=events?points.length-1:points.findIndex(p=>p.end)
+    result=wave
+    points=columns
+    index=events?points.length-1:Math.max(0,points.findIndex(p=>p.end))
     for(const b of $('profiles').children)b.setAttribute('aria-pressed',String(b.dataset.id===id))
     $('title').textContent=profiles[id][1]
-    $('origin').textContent=card?'STRUCTURES · PIN':id==='quad'?'4030 · LOGIC':'LOCAL · LOGIC'
+    $('origin').textContent=card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
     plot()
     render()
   } catch(e) {
     if(points) render()
-    $('error').textContent=e.message+'　4030 と CPU カードには初期化済みのサブモジュールが必要です。'
+    $('error').textContent=e.message+(['quad','out','reg8_574'].includes(key)?'　端子表とサブモジュールの版を確認してください。':'')
     $('error').hidden=false
   } finally {busy=false}
 }
@@ -165,7 +166,7 @@ async function load(key,events) {
 $('profiles').innerHTML=Object.entries(profiles).map(([key,[label]])=>'<button data-id="'+key+'">'+label+'</button>').join('')
 $('profiles').onclick=e=>{if(e.target.dataset.id) load(e.target.dataset.id)}
 async function change(n,cycle=false) {
-  if(!n || busy) return
+  if(!n || busy || !points[index].end) return
   const p=points[index], events=spec.events.slice(0,p.time+1)
   if(events.length+(cycle?2:1)>128) { $('error').textContent='128 ステップに達しました。初期状態に戻してください。'; $('error').hidden=false;return }
   events.push({[n]:p.values[n]===1?0:1})
@@ -176,6 +177,7 @@ async function change(n,cycle=false) {
 $('inputs').onclick=e=>change(e.target.closest('button')?.dataset.net)
 $('clock').onclick=()=>change('CLK',true)
 $('reset').onclick=()=>load(id)
+$('last').onclick=()=>{index=points.findLastIndex(p=>p.end);render();$('next').focus({preventScroll:true})}
 $('prev').onclick=()=>{if(index>0){index--;render()}}
 $('next').onclick=()=>{if(index+1<points.length){index++;render()}}
 $('settle').onclick=()=>{while(index+1<points.length){index++;if(points[index].end)break}render()}
