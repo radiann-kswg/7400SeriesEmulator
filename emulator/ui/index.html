@@ -31,6 +31,7 @@
       <label>命令を選択 <select id="cycle"></select></label>
       <div id="branches"></div>
       <span id="comparison" role="status"></span>
+      <small id="fault"></small>
     </div>
     <div class="layout">
       <section class="board">
@@ -43,7 +44,7 @@
         <div id="processor" hidden>
           <div id="operation" aria-live="polite"></div>
           <div id="registers"></div>
-          <div class="cpuInputs">
+          <div class="cpuInputs" id="cpuInputs">
             <label>IN <select id="inputWord" aria-label="IN の値"></select></label>
             <button id="rst" aria-pressed="false">RST 1 周期</button>
           </div>

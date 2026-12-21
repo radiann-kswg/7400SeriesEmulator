@@ -3,7 +3,7 @@ import {pins} from './compare.mjs'
 import {digital} from './fixture.mjs'
 import {td4,ttm8} from './trainers.mjs'
 
-const models={
+export const models={
   td4:()=>[td4()],
   ttm8:()=>[ttm8()],
   x5y2dp:async()=>[(await import('./x5y2dp.mjs')).x5y2dp()],

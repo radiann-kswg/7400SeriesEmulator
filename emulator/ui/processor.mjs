@@ -1,10 +1,15 @@
 import {runCPU,compareCPU,editCPU,extendCPU} from '../phase.mjs'
+import {runBench,hex as address} from '../bench.mjs'
 
 const $=id=>document.getElementById(id)
 const hex=v=>v.toString(16).padStart(2,'0').toUpperCase()+'h'
 const fields=['PC','CF','A','B','OUT']
 
 export function programWave(cpu,previous,action) {
+  if (cpu.manifest.format==='bench') {
+    if (previous) throw Error('固定試験の履歴は変更できません')
+    return runBench(cpu,true)
+  }
   if (previous && previous.id!==cpu.manifest.id) throw Error('別機種の履歴は使用できません')
   const wave=!previous?runCPU(cpu,cpu.events,true):action.extend?extendCPU(cpu,previous):
     editCPU(cpu,previous,action.index,action.patch)
@@ -31,14 +36,21 @@ export function configureProgram(wave,select) {
   $('panelHint').textContent=enabled?'命令モデル':'0 / 1'
   $('unit').textContent=enabled?'試験行 · CLK 前後　← → で移動':'論理ステップ'
   if (!enabled) return
+  $('cpuInputs').hidden=!!wave.isa
+  if (wave.isa) {
+    $('scopeHint').textContent='試験表の1行が波形の1列です。命令欄は実行前後、回路は選択行の値です。'
+    $('panelHint').textContent='命令の開始 → 終了'
+    $('circuitTitle').textContent='選択行の観測点'
+    $('diagram').setAttribute('aria-label','選択行の回路と信号値')
+  }
   $('inputWord').replaceChildren(...Array.from({length:16},(_,v)=>new Option(v,v)))
   $('cycle').replaceChildren()
   $('branches').replaceChildren()
-  for (let i=0;i<wave.frames.length;i+=2) {
+  for (let i=0;i<wave.frames.length;i=wave.frames[i].instruction.last) {
     const op=wave.frames[i].instruction
-    const pc=op.word===null?'':'PC '+op.before.PC+' · '
+    const pc=op.word===null?'':'PC '+(wave.isa?address(op.before.PC):op.before.PC)+' · '
     $('cycle').add(new Option(op.first+'–'+op.last+'　'+pc+op.text,i))
-    if (op.when==='CF=0') {
+    if (op.when==='CF=0' || wave.isa?.shortcuts?.includes(op.text.split(' ')[0])) {
       const b=document.createElement('button')
       b.textContent=op.text
       b.title='行 '+op.first+'–'+op.last
@@ -50,6 +62,8 @@ export function configureProgram(wave,select) {
   const c=wave.comparison
   $('comparison').classList.toggle('edited',!c || !!c.partial)
   $('comparison').textContent=c?(c.partial?'部分照合（実行後のみ）　':'')+c.rows+' 行 × '+c.columns+' 出力 一致':'入力・実行履歴を変更済み'
+  const f=wave.negative
+  $('fault').textContent=f?'負例検出　行 '+f.row+' '+f.signal+'　期待 '+f.expected+' → 実際 '+f.actual:''
 }
 
 export function showPhase(wave,index,limit) {
@@ -59,19 +73,26 @@ export function showPhase(wave,index,limit) {
   $('cycle').value=low
   for (const b of $('branches').children) b.setAttribute('aria-pressed',Number(b.dataset.index)===low)
   $('step').textContent='行 '+(index+1)+' / '+wave.frames.length+'　CLK '+v.CLK+' · '+(v.CLK?'実行後':'実行前')
-  $('operation').textContent=op.text+(op.word===null?'':'　'+hex(op.word))
+  $('operation').textContent=op.text+(op.word===null?'':'　'+address(op.word,wave.isa?.instructionBytes*2||2))
   const items=[]
-  for (const key of fields) {
+  for (const key of wave.isa?.panel??fields) {
     const row=document.createElement('div')
     row.classList.toggle('changed',before[key]!==after[key])
     for (const value of [key,before[key],'→',after[key]]) {
       const span=document.createElement('span')
-      span.textContent=value
+      span.textContent=wave.isa && typeof value==='number'?display(wave.isa,key,value):value
       row.append(span)
     }
     items.push(row)
   }
   $('registers').replaceChildren(...items)
+  if (wave.isa) {
+    $('advance').disabled=op.last===wave.frames.length
+    $('editHint').textContent=wave.isa.assumptions.join(' ')
+    $('status').textContent=v.RST?'リセット':index===wave.frames.length-1?'試験終了':'整定済み'
+    $('note').textContent='行 '+op.first+'–'+op.last+'　'+op.text+'　PC '+address(before.PC)+' → '+address(after.PC)
+    return
+  }
   $('inputWord').value=d.IN
   $('inputWord').disabled=$('rst').disabled=Boolean(v.CLK)
   $('rst').setAttribute('aria-pressed',Boolean(v.RST))
@@ -87,7 +108,16 @@ export function showPhase(wave,index,limit) {
 }
 
 // Labels use settled nets of this column. The instruction panel uses the pre-edge word.
-export function processorDiagram(d,origin,{box,text,wire}) {
+function display(isa,key,value) {
+  return typeof value==='number' && isa.fields[key]>=4?address(value):String(value)
+}
+
+export function processorDiagram(d,origin,{box,text,wire},isa) {
+  if (isa) {
+    const cells=isa.panel.map((key,i)=>box(24+(i%4)*188,38+Math.floor(i/4)*120,168,94,
+      key+'  '+display(isa,key,d[key]),key+'0 … '+key+(isa.fields[key]-1)))
+    return cells.join('')+text(390,287,'ROM　'+address(d.word,isa.instructionBytes*2),'#64f5be',18)
+  }
   const line=(path,value)=>wire(path,Number(value!==0))
   const block=(x,y,label,value,sub)=>box(x,y,140,76,label+'  '+value,sub)
   if (origin==='命令モデル') {

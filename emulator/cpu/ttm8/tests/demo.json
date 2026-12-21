@@ -1,0 +1,5 @@
+{
+  "expected":"suite.outputs",
+  "sample":"both clock levels after settling",
+  "cases":{"ttm8":{"inputs":2,"outputs":34,"rows":38,"negative":{"row":22,"signal":"SP0","expected":0,"actual":1}}}
+}

@@ -1,0 +1,17 @@
+{
+  "version":1,
+  "id":"ttm8",
+  "name":"TTM8",
+  "source":"ビット・トレード・ワン TTM8 取扱説明書 v1.2 表2・§8.1–8.7",
+  "revision":"32a25c5",
+  "format":"bench",
+  "tests":["ttm8"],
+  "circuit":"trainers.mjs#ttm8",
+  "initial":0,
+  "reset":"RST",
+  "clock":"CLK",
+  "edge":"rise",
+  "stop":"end-of-input",
+  "verification":"compare-on-load",
+  "blocks":{"PC":"回路","ROM":"回路","instruction":"命令モデル","C":"回路","D":"回路","SP":"回路","physicalPins":"未対応"}
+}

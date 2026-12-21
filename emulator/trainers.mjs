@@ -51,7 +51,8 @@ export function ttm8() {
     [d,c,5],[0,39,11],[0,36,7],[c,0,12],[d,c,0],[0,d,13],
     [0,60,14],[0,69,2],[d,0,6],[0,57,7],[d,c,3],[0,0,15],[0,66,7],[0,69,7]
   ]
-  const ir=rom(PC,bytes.map(([v2,v1,op])=>v2|(v1<<8)|(op<<16)),24,3)
+  const program=bytes.map(([v2,v1,op])=>v2|(v1<<8)|(op<<16))
+  const ir=rom(PC,program,24,3)
   const v2=ir.slice(0,8), v1=ir.slice(8,16), op=range(16,i=>eq(ir.slice(16),i))
   const lhs=mux(eq(v1,c),C,D), rhs=mux(eq(v2,c),C,D)
   const sub=or(op[4],op[5])
@@ -73,7 +74,7 @@ export function ttm8() {
     and(op[10],ZF[0]),and(op[11],inv(ZF[0])))
   reg(PC,mux(op[15],top,mux(op[6],rhs,mux(jump,v1,next))))
   // PC, C, D, CF, ZF, SP. JNZ at 0x21 distinguishes ZF=0 from CF=0.
-  return trainer('ttm8',parts,{PC,C,D,CF,ZF,SP},[
+  const board=trainer('ttm8',parts,{PC,C,D,CF,ZF,SP},[
     [0,0,0,0,0,255],[3,255,0,0,0,255],[6,255,1,0,0,255],
     [9,0,1,1,1,255],[15,0,1,1,1,255],[21,0,1,1,1,255],
     [24,255,1,0,0,255],[30,255,1,0,0,255],[33,255,1,1,0,255],
@@ -81,4 +82,5 @@ export function ttm8() {
     [48,1,255,1,0,255],[60,1,255,1,0,254],[63,0,255,1,1,254],
     [51,0,255,1,1,255],[54,0,69,1,1,255],[69,0,69,1,1,255],[69,0,69,1,1,255]
   ])
+  return {...board,ir,program}
 }

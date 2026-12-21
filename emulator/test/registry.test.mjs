@@ -107,7 +107,7 @@ test('registration rejects invalid observations, phases, decoding and widths wit
 
 test('the registration check runs real faults and requires the declared first mismatch',async()=>{
   const registry=cpuRegistry()
-  for (const {id} of registry.list) {
+  for (const {id} of registry.list.filter(c=>c.format==='add4')) {
     const cpu=await registry.open(id)
     const report=verifyCPU(cpu,true)
     assert.equal(report.id,id)

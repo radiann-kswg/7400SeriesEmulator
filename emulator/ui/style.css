@@ -40,7 +40,9 @@ p{padding:12px 20px 17px;font-size:14px}
 #inspect{margin:18px;border-top:1px solid var(--border);padding-top:12px;overflow:auto;max-height:225px}
 #inspect div{font:14px/1.8 var(--mono);display:flex;justify-content:space-between}
 #inspect strong{color:var(--amber)}
-#program:not([hidden]),#program label,.cpuInputs,#branches{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#program:not([hidden]),#program label:not([hidden]),.cpuInputs:not([hidden]),#branches{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#program label,#program select{max-width:100%;min-width:0}
+#operation{overflow-wrap:anywhere}
 #program:not([hidden]){margin-bottom:14px;gap:12px}
 select{background:#101b24;border:1px solid #486176;border-radius:7px;padding:8px;color:inherit;font:15px var(--mono);min-height:38px}
 #program label,.cpuInputs label{color:var(--muted);font-size:14px}

@@ -1,0 +1,13 @@
+{
+  "wordBits":24,
+  "shortcuts":["JNZ","CALL","RET"],
+  "addressUnit":"byte",
+  "instructionBytes":3,
+  "phases":[0],
+  "opShift":16,
+  "instructions":["MOV","MVIC","MVID","ADD","SUB","CMP","ADJP","JMP","JC","JNC","JZ","JNZ","PUSH","POP","CALL","RET"],
+  "fields":{"PC":8,"C":8,"D":8,"CF":1,"ZF":1,"SP":8},
+  "panel":["PC","C","D","CF","ZF","SP"],
+  "assumptions":["JNZ は本文 8.5 節の ZF=0 を採用。表 2 の CF=0 と異なる。","減算は借りなしで CF=1。C・D とスタック深さ 1 の試験。"],
+  "source":"https://bit-trade-one.co.jp/forPress/TTM8_manual_1_2.pdf#page=27"
+}

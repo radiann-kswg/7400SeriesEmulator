@@ -1,0 +1,5 @@
+{
+  "source":"trainers.mjs#ttm8",
+  "programs":["ttm8"],
+  "stimulus":"suite.inputs"
+}

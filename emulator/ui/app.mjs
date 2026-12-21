@@ -28,7 +28,7 @@ function diagram(v) {
   if(stoppedCPU()) {
     drawing=box(204,80,372,128,'行 '+(result.time+1)+'  未整定・Δ512','回路の変化を波形で確認してください')
   } else if(isCPU()) {
-    drawing=processorDiagram(points[index].data,result.origin,{box,text,wire})
+    drawing=processorDiagram(points[index].data,result.origin,{box,text,wire},result.isa)
   } else if(id==='ripple') {
     drawing=pad(55,145,'CLK',v.CLK)+wire('M55 145H124',v.CLK)
     for(let i=0;i<3;i++) {
@@ -94,6 +94,7 @@ let firstColumn=0
 function plot() {
   const rows=[]
   const names=stoppedCPU()?[...new Set([...result.changes.filter(c=>c.delta===512).map(c=>c.net),...spec.inputs])]:
+    result.isa?[...spec.inputs,...spec.tests.outputs]:
     isCPU()?['CLK','RST','CF0',...spec.tests.outputs.filter(n=>n!=='CF0'),'IN0','IN1','IN2','IN3']:Object.keys(points[0].values)
   const limited=isCPU() || stoppedCPU()
   firstColumn=limited?Math.max(0,Math.min(index-columnLimit/2,points.length-columnLimit)):0
@@ -264,6 +265,7 @@ $('cycle').onchange=e=>selectColumn(Number(e.target.value))
 $('inputWord').onchange=e=>recalculate({index,patch:{IN:Number(e.target.value)}})
 $('rst').onclick=()=>recalculate({index,patch:{RST:1-points[index].values.RST}})
 $('advance').onclick=()=>{
+  if (result.isa) return selectColumn(points[index].instruction.last)
   const next=index+(index%2?2:1)
   if (next<points.length) selectColumn(next)
   else recalculate({extend:true})

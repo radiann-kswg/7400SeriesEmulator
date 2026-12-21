@@ -20,7 +20,7 @@ function mnemonic({to,from,when}) {
 }
 
 export function validateManifest(m) {
-  if (m?.version!==1 || m.format!=='add4' || typeof m.id!=='string' || !/^[a-z][a-z0-9_-]{0,31}$/.test(m.id))
+  if (m?.version!==1 || !['add4','bench'].includes(m.format) || typeof m.id!=='string' || !/^[a-z0-9][a-z0-9_-]{0,31}$/.test(m.id))
     throw Error('manifest.json　version / format / id')
   for (const key of ['name','source','revision'])
     if (typeof m[key]!=='string' || !m[key].trim()) throw Error('manifest.json　'+key)

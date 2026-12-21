@@ -2,6 +2,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {validateManifest,validateCPU,registers,phaseInputs,inputCycle,runCPU} from '../phase.mjs'
+import {runBench} from '../bench.mjs'
 
 function json(dir,file) {
   try {
@@ -50,15 +51,20 @@ export function cpuRegistry(root=fileURLToPath(new URL('.',import.meta.url))) {
     entries.set(manifest.id,{dir,folder:d.name,manifest})
   }
   const list=[]
-  for (const {folder,manifest:{id,name}} of entries.values()) {
+  for (const {folder,manifest:{id,name,tests,format}} of entries.values()) {
     if (id!==folder) throw Error('manifest.json　ディレクトリ名と id が不一致 '+id)
-    list.push({id,name})
+    list.push({id,name,tests,format})
   }
-  async function open(id) {
+  async function open(id,test) {
     if (!entries.has(id)) throw Error('未登録の CPU '+id)
     const {dir,manifest}=entries.get(id)
     const definition={manifest:structuredClone(manifest),isa:json(dir,'isa.json'),
       program:json(dir,'program/demo.json'),tests:json(dir,'tests/demo.json')}
+    if (manifest.format==='bench') {
+      const {benchDefinition}=await import('./boards.mjs')
+      return benchDefinition(definition,test??manifest.tests[0])
+    }
+    if (test!==undefined && test!==definition.tests.id) throw Error('未登録の試験 '+test)
     let cpu
     if (manifest.circuit==='trainers.mjs#td4') {
       const {td4Definition}=await import('./td4/index.mjs')
@@ -85,9 +91,10 @@ export function cpuRegistry(root=fileURLToPath(new URL('.',import.meta.url))) {
 
 export function verifyCPU(cpu,negative=false) {
   const {manifest:{id,revision,source},tests}=cpu
-  const wave=runCPU(cpu,cpu.events,true)
+  const wave=cpu.manifest.format==='bench'?runBench(cpu,negative):runCPU(cpu,cpu.events,true)
   if (!wave.comparison) throw Error(id+' 未整定　行 '+(wave.time+1))
   const report={id,revision,source,test:tests.id,comparison:wave.comparison}
+  if (wave.negative) return {...report,negative:wave.negative}
   if (!negative) return report
   const copy=structuredClone(cpu), fault=tests.negative
   if (copy.circuit) {
