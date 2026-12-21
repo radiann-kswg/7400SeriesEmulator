@@ -1,4 +1,5 @@
 import {logic,range,bus,word,bench,L} from './logic.mjs'
+import demo from './cpu/td4/program/demo.json' with {type:'json'}
 
 // Short original ROMs. Each checkpoint is handwritten in execution order.
 function trainer(id,parts,fields,trace,input={}) {
@@ -17,8 +18,7 @@ function trainer(id,parts,fields,trace,input={}) {
 export function td4() {
   const {parts,inv,and,or,eq,mux,add,reg,rom}=logic()
   const PC=bus('pc',4), A=bus('a',4), B=bus('b',4), OUT=bus('o',4), CF=['carry']
-  const data=rom(PC,[0x3f,0x01,0xef,0x20,0x40,0x51,0x90,0x70,
-                     0x60,0x10,0x0f,0xb3,0xee,0xb0,0x90,0xff],8)
+  const data=rom(PC,demo.rom,8)
   const imm=data.slice(0,4), op=range(16,i=>eq(data.slice(4),i))
   const source=mux(or(op[0],op[4]),A,mux(or(op[1],op[5],op[9]),B,
     mux(or(op[2],op[6]),bus('IN',4),word(0,4))))
@@ -28,12 +28,13 @@ export function td4() {
   reg(B,sum,or(...op.slice(4,8)))
   reg(OUT,sum,or(op[9],op[11]))
   reg(PC,mux(or(op[15],and(op[14],inv(CF[0]))),imm,add(PC,word(1,4))[0]))
-  return trainer('td4',parts,{PC,A,B,OUT,CF},[
+  const board=trainer('td4',parts,{PC,A,B,OUT,CF},[
     [0,0,0,0,0], [1,15,0,0,0], [2,0,0,0,1], [3,0,0,0,0],
     [4,9,0,0,0], [5,9,9,0,0], [6,9,10,0,0], [7,9,10,10,0],
     [8,9,0,10,0], [9,9,9,10,0], [10,9,9,10,0], [11,8,9,10,1],
     [12,8,9,3,0], [14,8,9,3,0], [15,8,9,9,0], [15,8,9,9,0]
-  ],{IN:9})
+  ],{IN:demo.input})
+  return {...board,probes:{word:data,sum,carry:[carry],source}}
 }
 
 export function ttm8() {

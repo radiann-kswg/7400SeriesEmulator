@@ -1,0 +1,5 @@
+{
+  "source":"trainers.mjs#td4", "gates":{"Not":"NOT","And":"AND","Or":"OR","XOr":"XOR","D_FF":"DFF"},
+  "fields":{"PC":["pc0","pc1","pc2","pc3"],"A":["a0","a1","a2","a3"],"B":["b0","b1","b2","b3"],"OUT":["o0","o1","o2","o3"],"CF":["carry"]},
+  "bitOrder":"lsb-first"
+}

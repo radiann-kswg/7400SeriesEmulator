@@ -1,0 +1,6 @@
+{
+  "id":"td4", "program":"td4", "expected":"trainers.mjs#td4.suite.rows",
+  "rows":32, "sample":"both clock levels after settling",
+  "outputs":["PC0","PC1","PC2","PC3","A0","A1","A2","A3","B0","B1","B2","B3","OUT0","OUT1","OUT2","OUT3","CF0"],
+  "negative":{"net":"carry","drive":"GND","row":6,"signal":"CF0","expected":1,"actual":0}
+}

@@ -1,0 +1,4 @@
+{
+  "id":"td4", "input":9, "stimulus":"trainers.mjs#td4.suite.inputs",
+  "rom":[63,1,239,32,64,81,144,112,96,16,15,179,238,176,144,255]
+}
