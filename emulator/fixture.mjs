@@ -11,7 +11,9 @@ const hashes={
   'Digital.jar':'72199dd6200b4928a2d72dad7b19f0fa354e92cf0ce9bd6859c75f415b97e388',
   '7400':'12fa10b65abc55d0ebd72eb7b4b7fb788b550072d6b8add272a666be5b88f197',
   '7402':'00df6cd03a8288ffed78afa7a073bc8f3d8537ca9540e18c96d30b2b1a398d4e',
+  '7411':'609c6f01d896171a3a93c2d2aa2ae2ab92596bcde894fedd8902da7490d8d9a2',
   '7432':'bf0ac459904e965b02a78a07af9defa796f5a0ea59468e739dc5e99794077647',
+  '7474':'bc68a35b4344a38daee5745e2066f78df18df82c58b3bf50b4a5595113c5089d',
   '74138':'63f4b2a680aac7b5e7c5e21b4a53d8ef37163adeaa9e99cfc11f0b7d096d04aa',
   '74139':'cb94f91948e86b026c91e4e678865b9906d6fd90a1eeab9bc7ced58ec9ec127d',
   '74541':'018b3843bac5a0fbeb60d20696c3148dd9b31b8d956d2dcf36a8192849ed8422',
@@ -39,7 +41,7 @@ export function digital() {
   return (suite,components,negative=false)=>{
     for (const part of new Set(components.map(p=>p.part).filter(Boolean))) {
       const id=part.replace('x','')
-      const kind=({'74138':'plexers','74139':'plexers','74541':'driver','74161':'counter'})[id] ??
+      const kind=({'7474':'flipflops','74138':'plexers','74139':'plexers','74541':'driver','74161':'counter'})[id] ??
         (id.length===5?'flipflops':'basic')
       check(join(home,'lib/DIL Chips/74xx',kind,id+'.dig'),hashes[id])
     }
