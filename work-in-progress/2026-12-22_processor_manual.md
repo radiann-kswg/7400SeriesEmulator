@@ -46,7 +46,7 @@
 
 Processor の D94〜D108 と索引の更新だけで、カード定義・模型・プログラムの変更は無い。processor と manifest の revision を合わせ、cpu-integration と verify-cpu を通した。
 
-## 7474・7411 の追加と、固定先を進められない理由（16:15）
+## 7474・7411 の追加と、固定先を進められない理由（16:04）
 
 - `emulator/fixture.mjs` に Digital v0.31 の 7474・7411 の照合値を足した。7400SeriesProcessor の書込み保護の比較案（`work-in-progress/2026-12-22_aux_wdt/`、3e55704）を Digital で確かめるため。`npm test` 55 件、`cpu-integration`、`verify-cpu --negative`、`loader-check` は合格。
 - `processor` を 3e55704 へ進めると、`Upstream pin mismatch collection` で止まる。Processor は `collection` 4ff5748・`structures` 81d1c1c、`decimalist` の main（5cf2763）は `collection` 4ca75a5 を固定しているため。先に 7400SeriesDecimalistProcessor の固定先を進める必要がある。それまで `processor` は 9efbf2f のままにする。
