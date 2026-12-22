@@ -10,7 +10,8 @@ function connect(pins,nets) {
   return Object.fromEntries(Object.entries(pins).map(([k,n])=>[k,nets[n]??n]))
 }
 
-function build({name,rom:program,states,input},pcParts) {
+// irNets: 命令を外の回路（pmem の IR など）から受けるときの 16 本。省くと ROM を中に作る。
+export function build({name,rom:program,states,input},pcParts,irNets) {
   const {parts,inv,and,or,xor,eq,mux,add,reg,rom,bank}=logic()
   const PC=bus('pc',8), A=bus('acc',8), C=['carry'], Z=['zero'], AV=['valid']
   const Q=['q1','q2'], RUN=['running'], [q1,q2]=Q, [run]=RUN
@@ -18,7 +19,7 @@ function build({name,rom:program,states,input},pcParts) {
   reg(Q,[inv(q2),q1],run)
   reg(RUN,['SW0'],or(inv(run),t3))
   const loader=and(inv(run),'WRITE0')
-  const ir=rom(PC,program,16), fn=ir.slice(8,12), operand=ir.slice(0,8)
+  const ir=irNets??rom(PC,program,16), fn=ir.slice(8,12), operand=ir.slice(0,8)
   const op=range(16,i=>eq(ir.slice(12),i))
   const addr=operand.slice(0,4)
   const store=and(t2,op[12]), strobe=and(t2,op[13]), read=and(op[14],or(q1,q2))
