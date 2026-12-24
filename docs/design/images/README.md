@@ -31,7 +31,7 @@ README の画面1〜7 は、動いている画面をそのまま撮ったもの�
 | [sandbox_cpu.png](sandbox_cpu.png) | 画面6。例「TD4 の全回路」を開いたところ |
 | [cpu_elapsed.png](cpu_elapsed.png) | 画面7。検証例の TD4 で `JNC 14` を選んだところ |
 
-`npm run gui` を起動したまま、[shoot.mjs](shoot.mjs) で撮る。幅 1,440 px の 2 倍で、`.temp/shots/` に出る。サンドボックスの画面は 256 色（64 色では凡例と線の色が崩れる）、画面7 は 64 色に減色してからここに置く。サンドボックスの書体は端末の BIZ UDGothic を使うので、入っていない端末では字の形が変わる。
+`npm run gui` を起動したまま、[shoot.mjs](shoot.mjs) で撮る。幅 1,280 px の 2 倍で、`.temp/shots/` に出る。サンドボックスの画面は 256 色（64 色では凡例と線の色が崩れる）、画面7 は 64 色に減色してからここに置く。サンドボックスの書体は [emulator/ui/fonts/](../../../emulator/ui/fonts/) のものを使うので、端末によって字の形は変わらない。画面7 は端末の書体で描く。
 
 ```powershell
 node docs/design/images/shoot.mjs .temp/shots
@@ -49,7 +49,7 @@ git -C collection submodule update --init -- third_party/fonts/x12y12pxMaruMinya
 
 別途取得した同じ版の Collection を使う場合は、[render.ps1](render.ps1) に `-FontRoot ../7400SeriesCollection/third_party/fonts` を指定できます。
 
-本文は [マルミーニャ](https://github.com/hicchicc/x12y12pxMaruMinya)、英字の信号名と数値は [でんきチップ](https://github.com/hicchicc/x8y12pxDenkiChip) で描きました。どちらも患者長ひっく（hicc）さんの書体で、SIL Open Font License 1.1 です。フォントファイルはこのリポジトリに同梱しません。
+本文は [マルミーニャ](https://github.com/hicchicc/x12y12pxMaruMinya)、英字の信号名と数値は [でんきチップ](https://github.com/hicchicc/x8y12pxDenkiChip) で描きました。どちらも患者長ひっく（hicc）さんの書体で、SIL Open Font License 1.1 です。図を描き直すときのフォントは、上のサブモジュールから取ります。画面用のフォントは [emulator/ui/fonts/](../../../emulator/ui/fonts/) に別に置いています。
 
 ## 書き出しの記録
 

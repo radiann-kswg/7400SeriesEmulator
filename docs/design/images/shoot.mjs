@@ -20,7 +20,7 @@ const SHOTS=[
   ['sandbox_mixed','/',860,[example('mixed_family'),click('#diagnostics button')]],
   ['sandbox_symbol','/',860,[example('card-7400sCCP8-acc'),click('#look [data-v=symbol]'),...['R7','R5','R2','R0'].map(net=>press(net,1)),press('ACK',3),click('#fit')]],
   ['sandbox_cpu','/',860,[example('cpu-td4')]],
-  ['cpu_elapsed','/examples',985,[`[...document.querySelectorAll('#profiles button')].find(b=>b.textContent.startsWith('TD4')).click()`,`[...document.querySelectorAll('#branches button')].find(b=>b.textContent.includes('14')).click()`]],
+  ['cpu_elapsed','/examples',965,[`[...document.querySelectorAll('#profiles button')].find(b=>b.textContent.startsWith('TD4')).click()`,`[...document.querySelectorAll('#branches button')].find(b=>b.textContent.includes('14')).click()`]],
 ]
 
 mkdirSync(out,{recursive:true})
@@ -43,7 +43,7 @@ try {
   const send=(method,params={})=>new Promise(done=>{ pending.set(++id,done); socket.send(JSON.stringify({id,method,params})) })
   await send('Page.enable'); await send('Runtime.enable')
   for (const [name,path,height,steps] of SHOTS.filter(([name])=>name.includes(only))) {
-    await send('Emulation.setDeviceMetricsOverride',{width:1440,height,deviceScaleFactor:2,mobile:false})
+    await send('Emulation.setDeviceMetricsOverride',{width:1280,height,deviceScaleFactor:2,mobile:false})
     await send('Page.navigate',{url:site+path}); await wait(1500)
     for (const expression of steps) { await send('Runtime.evaluate',{expression}); await wait(500) }
     const {data}=await send('Page.captureScreenshot',{format:'png'})
