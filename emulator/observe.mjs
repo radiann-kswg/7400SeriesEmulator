@@ -2,16 +2,16 @@
 // frames は timed.mjs の結果。どの関数も frames を変えない。
 
 // 入力 at で値が変わった時点を順に返す。values はその時点での全ネットの値。
+// unknown は、出典のない遅延を通って来た変化を含む時点（time は分かっている分だけの時刻）。
 export function moments(frames,at) {
   const f=frames[at], list=[]
   let values={...frames[at-1]?.values ?? Object.fromEntries(Object.keys(f.values).map(n=>[n,'Z']))}
   for (const c of f.changes) {
     const last=list.at(-1)
-    values={...values,[c.net]:c.after}
-    if (last?.time===c.time && last.delta===c.delta) { last.values=values; last.changed.push(c.net) }
-    else list.push({time:c.time,delta:c.delta,values,changed:[c.net],end:false})
+    if (last?.time===c.time && last.delta===c.delta) { values[c.net]=c.after; last.changed.push(c.net); last.unknown ||= Boolean(c.unknown) }
+    else { values={...values,[c.net]:c.after}; list.push({time:c.time,delta:c.delta,unknown:Boolean(c.unknown),values,changed:[c.net],end:false}) }
   }
-  if (!list.length) list.push({time:f.time,delta:0,values:f.values,changed:[],end:false})
+  if (!list.length) list.push({time:f.time,delta:0,unknown:false,values:f.values,changed:[],end:false})
   list.at(-1).end=f.status==='settled'
   return list
 }

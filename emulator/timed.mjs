@@ -2,7 +2,9 @@ import {behavior,bit} from './behavior.mjs'
 
 // ns と Δ 段で進むイベント駆動の模擬。IC の論理と遅延は library.open が返す部品に任せる。
 // 部品: {pins:[{pin,name,direction}], float, evaluate(Map pin→値, 変化した pin) → Map pin→値,
-//        delay(変化した pin[], 出力 pin, 前, 後) → {ns, from, source}}
+//        delay(変化した pin[], 出力 pin, 前, 後) → {ns, from, source}（出典のない遅延は ns:null）,
+//        reach(出力 pin) → その出力に届く入力 pin の集合（省くと全部）}
+// 出典のない遅延は 0 と数えない。時刻は分かっている分だけ進め、その変化と、そこから先の変化に unknown を付ける。
 const LIMIT={delta:512, changes:20000}
 const levels=v=>v===0||v===1
 // 反転の印を外した端子名。
@@ -76,7 +78,18 @@ export function open(doc, library) {
   // 入出力端子は、自分の駆動を除いた「外からの値」を受け取る。
   const seen=(d,pin)=>{
     const n=d.nets[pin]
-    return n===undefined ? 'Z' : d.out.has(pin) ? resolve(n,d.ref+'.'+pin) : nets.get(n).value
+    const v=n===undefined ? 'Z' : d.out.has(pin) ? resolve(n,d.ref+'.'+pin) : nets.get(n).value
+    return doubtful(d.ref+'.'+pin,n,v) ? 'X' : v
+  }
+  // 電圧を保証できない組（駆動端子 → 受け側の端子と値）。その値を出しているのがその組だけなら、受け側は X と読む。
+  const issues=library ? library.check({devices:[...devices.values()]},{supply,pulls}) : []
+  const weak=new Map()
+  for (const {kind,from,to,level} of issues) if (kind==='level') weak.set(to,new Set(weak.get(to)).add(from+(level==='H' ? 1 : 0)))
+  const doubtful=(id,n,v)=>{
+    const pairs=weak.get(id)
+    if (!pairs || !levels(v)) return false
+    const by=[...nets.get(n).drivers].filter(([from,x])=>x===v && from!==id)
+    return by.length>0 && by.every(([from])=>pairs.has(from+v))
   }
 
   // ponytail: 予約は整列済み配列への挿入。数千件を超える回路で遅くなったらヒープに替える。
@@ -90,6 +103,8 @@ export function open(doc, library) {
   const cause=new WeakMap()      // 変化 → {hop, previous}
   const latest=new Map()         // ネット → 直近の変化
   const conflicts=new Map()      // 続いている競合
+  const misreads=new Map()       // 電圧を保証できず X と読んでいる端子
+  const vague=new Set()          // 整定するまでの間に、いつ変わったか分からない変化があった線
   let now=0, started=false, halted=false
 
   function react(d,changed,time,delta) {
@@ -98,8 +113,11 @@ export function open(doc, library) {
       const queue=d.pending.get(pin).filter(t=>!t.dropped && !t.done)
       const before=queue.at(-1)?.value ?? d.out.get(pin)
       if (value!==before) {
-        const hop=d.delay(changed,pin,before,value)
-        const item={time:time+hop.ns, delta:hop.ns ? 0 : delta+1, id, device:d, pin, value,
+        const reach=d.reach?.(pin), near=reach ? changed.filter(p=>reach.has(p)) : changed
+        const hop=d.delay(near.length ? near : changed,pin,before,value)
+        // 届く入力のどれかの時刻が分からなければ、この出力がいつ変わるかも分からない。
+        const unknown=hop.ns===null || d.ins.some(p=>vague.has(d.nets[p]) && (!reach || reach.has(p)))
+        const item={unknown, time:time+hop.ns, delta:hop.ns ? 0 : delta+1, id, device:d, pin, value,
           hop:{ref:d.ref,from:hop.from,to:pin,ns:hop.ns,source:hop.source}, previous:latest.get(d.nets[hop.from])}
         // 伝搬遅延（transport）: 後から決まった早い変化が、それ以後の予約を取り消す。
         for (const t of queue) if (after(t,item)>=0) t.dropped=true
@@ -113,7 +131,8 @@ export function open(doc, library) {
   function advance(event={}, duration=step) {
     if (halted) throw Error('未整定で停止しています')
     if (!event || typeof event!=='object' || Array.isArray(event)) throw Error('Invalid event')
-    const start=now, end=now+duration, changes=[], diagnostics=[...conflicts.values()], missing=new Map()
+    if (!agenda.some(t=>!t.dropped)) vague.clear()
+    const start=now, end=now+duration, changes=[], diagnostics=[...conflicts.values(),...misreads.values()], missing=new Map()
     for (const [n,v] of Object.entries(event)) {
       if (!inputs.includes(n)) throw Error('Not an input: '+n)
       schedule({time:start,delta:0,id:'input.'+n,net:n,value:bit(v)})
@@ -148,7 +167,8 @@ export function open(doc, library) {
           conflicts.set(n,c); diagnostics.push(c)
         }
         if (x.value===before) continue
-        const t=why.get(n), change={time,delta,net:n,before,after:x.value,by:t.id}
+        const t=why.get(n), change={time,delta,net:n,before,after:x.value,by:t.id,...t.unknown ? {unknown:true} : {}}
+        if (t.unknown) vague.add(n)
         cause.set(change,{hop:t.hop,previous:t.previous})
         if (t.hop?.source==='missing') missing.set(t.hop.ref+'.'+t.hop.from+'>'+t.hop.to,t.hop)
         latest.set(n,change); changes.push(change)
@@ -160,7 +180,16 @@ export function open(doc, library) {
           if (!affected.has(device)) affected.set(device,[])
           if (!affected.get(device).includes(pin)) affected.get(device).push(pin)
         }
-      for (const [d,pins] of affected) for (const pin of pins) d.seen.set(pin,seen(d,pin))
+      for (const [d,pins] of affected) for (const pin of pins) {
+        const id=d.ref+'.'+pin, net=d.nets[pin], value=nets.get(net)?.value, ongoing=misreads.get(id)
+        d.seen.set(pin,seen(d,pin))
+        const now=weak.has(id) && d.seen.get(pin)==='X' && levels(value)
+        if (ongoing && !(now && ongoing.value===value)) { ongoing.to={time,delta}; misreads.delete(id) }
+        if (now && !misreads.has(id)) {
+          const m={kind:'misread',net,ref:d.ref,pin,value,from:{time,delta},to:null}
+          misreads.set(id,m); diagnostics.push(m)
+        }
+      }
       for (const [d,pins] of affected) react(d,pins,time,delta)
     }
     if (status==='settled' && agenda.some(t=>!t.dropped)) status='moving'
@@ -175,10 +204,12 @@ export function open(doc, library) {
     }
     now=end
     return {time:start,end,status,values:Object.fromEntries([...nets].sort().map(([n,x])=>[n,x.value])),
-      changes,diagnostics,path:trace(changes.findLast(c=>cause.get(c).hop)),missing:[...missing.values()]}
+      changes,diagnostics,path:trace(changes.findLast(c=>cause.get(c).hop)),missing:[...missing.values()],
+      unknown:changes.some(c=>c.unknown)}
   }
 
-  // 最後の変化から原因をさかのぼる。ns は経路の始点（入力の変化）から数える。
+  // 最後の変化から原因をさかのぼる。known は経路の始点（入力の変化）から数えた、分かっている分の ns。
+  // 分からない分を含む経路は、合計（ns）を出さずに null とする。
   function trace(last) {
     if (!last) return null
     const hops=[]
@@ -191,10 +222,11 @@ export function open(doc, library) {
       c=previous
     }
     const from=cause.get(first).hop ? null : first.net
-    return {ns:last.time-(from===null ? first.time-cause.get(first).hop.ns : first.time),from,to:last.net,hops}
+    const known=last.time-(from===null ? first.time-cause.get(first).hop.ns : first.time)
+    return {ns:last.unknown ? null : known,known,from,to:last.net,hops}
   }
 
-  return {advance, get now(){return now}, nets:[...nets.keys()].sort(), devices:[...devices.values()]}
+  return {advance, issues, get now(){return now}, nets:[...nets.keys()].sort(), devices:[...devices.values()]}
 }
 
 export function run(doc, library) {
@@ -204,5 +236,5 @@ export function run(doc, library) {
     frames.push(sim.advance(event))
     if (frames.at(-1).status==='unsettled') break
   }
-  return {status:frames.at(-1).status,frames,devices:sim.devices}
+  return {status:frames.at(-1).status,frames,devices:sim.devices,issues:sim.issues}
 }

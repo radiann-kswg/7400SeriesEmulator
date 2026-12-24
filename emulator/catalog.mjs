@@ -1,6 +1,7 @@
 // 部品の一覧と IC の中身。論理は 7400SeriesStructures の仮想 IC をそのまま動かし、ここには写しを持たない。
 // 4000 系・К155・汎用 DIP は、その仮想 IC を parts.json の結線で組み合わせて表す。
 import {models,Circuit} from '../structures/js/index.mjs'
+import {definitions} from '../structures/js/catalog.generated.mjs'
 import {plain,wirable} from './timed.mjs'
 import table from './parts.json' with {type:'json'}
 import timing from './timing.json' with {type:'json'}
@@ -71,9 +72,10 @@ export function conditions(id,family,supply) {
     maxOnly:rows.some((r,i)=>used[i]!==undefined && r.ns[used[i]][0]===null)}
 }
 
+const gates=new Map(definitions.map(([id,,,rows])=>[id,rows.map(row=>row.split('|').map((t,i)=>i ? t.split(' ') : t))]))   // [素子, 出力, 入力]
 function build(use) {
   const circuit=new Circuit()
-  const constants=new Set()
+  const constants=new Set(), feeds=new Map()   // feeds: ネット → それを直接決める素子 [{op, ins}]
   use.forEach((text,i)=>{
     const [id,...links]=text.split(' '), ports=virtual.get(id).ports, nets={}, open=new Set()
     for (const link of links) {
@@ -86,18 +88,28 @@ function build(use) {
     const left=ports.filter(p=>p.direction==='input' && !(p.pin in nets) && !open.has(p.pin))
     if (left.length) throw Error('結線していない入力: '+id+' '+left.map(p=>p.name))
     circuit.add('U'+i,id,nets)
+    const net=k=>nets[k] ?? 'U'+i+'/'+k
+    for (const [op,outs,sources] of gates.get(id)) for (const o of outs) feeds.set(net(o),[...feeds.get(net(o)) ?? [],{op,ins:sources.map(net)}])
   })
-  return {circuit,constants}
+  return {circuit,constants,feeds}
 }
+
+// 出力のネットから結線だけをさかのぼり、届く入力端子を集める。同じ IC の中の別の回路を分けるために使う。
+function cone(feeds,output,inputs) {
+  const seen=new Set([output]), hits=new Set()
+  for (const n of seen) { if (inputs.has(n)) hits.add(inputs.get(n)); for (const g of feeds.get(n) ?? []) g.ins.forEach(m=>seen.add(m)) }
+  return hits
+}
+
+const netsOf=d=>new Map(d.pins.map(p=>[p.pin,'n'+(d.system==='74' ? 'p'+p.pin : p.name)]))   // 74 系は p と端子番号（定数の 0・1 と分ける）、合成した部品は端子名
 
 export function open(part,{supply,delay}) {
   const d=described.get(part.ic)
   if (!d) throw Error('模擬できない型番です: '+part.ic)
   const family=part.family ?? d.family, rule=families[family]
   if (!fits(d,family)) throw Error('族が合いません: '+part.ic+' '+family)
-  const {circuit,constants}=build(d.use)
-  // 74 系は p と端子番号（定数の 0・1 と分ける）、合成した部品は端子名でネットを引く。
-  const net=new Map(d.pins.map(p=>[p.pin,'n'+(d.system==='74' ? 'p'+p.pin : p.name)]))
+  const {circuit,constants,feeds}=build(d.use)
+  const net=netsOf(d)
   for (const c of constants) circuit.drive('n'+c,Number(c))
   const name=new Map(d.pins.map(p=>[p.pin,plain(p.name)]))
   const ins=d.pins.filter(p=>['input','inout'].includes(p.direction))
@@ -140,13 +152,18 @@ export function open(part,{supply,delay}) {
     // 同時に変わった入力が複数あれば、いちばん遅い行を採る。
     const best=(fit.length ? fit : hits).map(h=>({from:h.from,ns:h.ns[delay==='max' ? 1 : 0] ?? h.ns[1],
       source:delay==='typ' && h.ns[0]===null ? 'maxOnly' : 'sheet'})).sort((a,b)=>b.ns-a.ns)[0]
-    return best ?? {ns:0,from:changed[0],source:'missing'}
+    return best ?? {ns:null,from:changed[0],source:'missing'}
   }
 
-  return {title:d.id,family,float:rule.float,pins:d.pins,evaluate,delay:delayOf}
+  const cones=new Map()
+  const reach=pin=>cones.get(pin) ?? cones.set(pin,cone(feeds,net.get(pin),new Map(ins.map(p=>[net.get(p.pin),p.pin])))).get(pin)
+
+  return {title:d.id,family,float:rule.float,pins:d.pins,evaluate,reach,delay:delayOf}
 }
 
-// 族どうしの電圧の突き合わせ。論理の結果は変えず、注意だけを返す。
+// 出す側の保証値（VOH 最小・VOL 最大）と受ける側の保証値（VIH 最小・VIL 最大）を比べる。
+// level は保証できない組。timed.mjs は、その組だけで駆動された受け側の端子を X と読む。
+// 値を照合していない族が関わる組は unknown-level とし、読み方は変えない。
 export function check(sim,{supply,pulls={}}) {
   const found=[], ics=sim.devices.filter(d=>d.family)
   for (const d of ics) {
@@ -154,14 +171,16 @@ export function check(sim,{supply,pulls={}}) {
     if (range && (supply<range[0] || supply>range[1])) found.push({kind:'supply',ref:d.ref,family:d.family,supply,range})
   }
   const level=({family})=>{ const row=families[family].levels; return row?.[column(row,family,supply)] }
-  for (const a of ics) for (const b of ics) if (a.family!==b.family) {
-    const sender=level(a), receiver=level(b)
+  for (const a of ics) for (const b of ics) {
+    const sender=level(a), receiver=level(b), unsourced=[a,b].some(d=>!families[d.family].levels)
+    if (!unsourced && !(sender && receiver)) continue   // 電源が範囲の外。supply で知らせている
     for (const out of a.outs) for (const pin of b.ins) {
       const net=a.nets[out]
-      if (!net || net!==b.nets[pin]) continue
-      if (!sender || !receiver) found.push({kind:'unknown-level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin})
+      if (!net || net!==b.nets[pin] || a===b && out===pin) continue
+      if (unsourced) found.push({kind:'unknown-level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin})
       else {
-        if (sender[2]<receiver[0] && pulls[net]!==1) found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'H',out:sender[2],need:receiver[0]})
+        // 開放形の出力は H を出さない。
+        if (sender[2]<receiver[0] && pulls[net]!==1 && a.pins.find(p=>p.pin===out).direction!=='open_collector') found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'H',out:sender[2],need:receiver[0]})
         if (sender[3]>receiver[1]) found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'L',out:sender[3],need:receiver[1]})
       }
     }

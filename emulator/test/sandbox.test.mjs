@@ -155,8 +155,8 @@ icTest('delay follows family, supply, direction and typ or max',()=>{
   assert.deepEqual(at('TTL',5,'typ'),[7,11])
   assert.deepEqual(at('LS',5,'max'),[15,15])
   assert.deepEqual(at('HC',3.3,'typ'),at('HC',2,'typ'))   // 間は補わず、低い側の列を使う
-  for (const [family,supply] of [['HC',1.8],['HC',12],['LS',4.5],['TTL',3.3]]) {   // 資料の範囲外は値を作らない
-    assert.deepEqual(at(family,supply,'typ'),[0,0],family+supply)
+  for (const [family,supply] of [['HC',1.8],['HC',12],['LS',4.5],['TTL',3.3]]) {   // 資料の範囲外は値を作らず、0 とも数えない
+    assert.deepEqual(at(family,supply,'typ'),[null,null],family+supply)
     assert.equal(library.conditions('74x00',family,supply).delay,undefined)
   }
   assert.equal(library.conditions('74x00','HC',5).delay,4.5)
@@ -168,8 +168,26 @@ icTest('the slowest path adds up, and unsourced delays are named',()=>{
   sim.advance({A:0,H:1})
   const f=sim.advance({A:1})
   assert.deepEqual(f.path.hops.map(h=>[h.ref,h.from,h.to,h.ns,h.source]),
-    [['U1','1','3',23,'sheet'],['U2','1','2',24,'sheet'],['U3','1','2',0,'missing']])
-  assert.deepEqual([f.path.ns,f.path.from,f.path.to,f.missing.length],[47,'A','Z1',1])
+    [['U1','1','3',23,'sheet'],['U2','1','2',24,'sheet'],['U3','1','2',null,'missing']])
+  assert.deepEqual([f.path.ns,f.path.known,f.path.from,f.path.to,f.missing.length,f.unknown],[null,47,'A','Z1',1,true])
+  assert.deepEqual(f.changes.map(c=>[c.net,Boolean(c.unknown)]),[['A',false],['M',false],['Y',false],['Z1',true]])
+})
+
+// 74x34（HC）には照合した遅延がない。その先へ伝わる変化は、値のある IC を通っても「不明」のままにする。
+icTest('an unknown delay spreads downstream, and stops at gates it does not reach',()=>{
+  const parts=[
+    {ref:'U1',ic:'74x34',pins:{1:'A',2:'M'}},
+    {ref:'U2',ic:'74x00',pins:{1:'M',2:'B',3:'Y',4:'B',5:'B',6:'W'}},   // Y は M と B、W は B だけで決まる
+    {ref:'U3',ic:'74x04',pins:{1:'Y',2:'Z1'}}]
+  const sim=open({inputs:['A','B'],parts},library), known=f=>Object.fromEntries(f.changes.map(c=>[c.net,!c.unknown]))
+  sim.advance({A:0,B:0})
+  const both=sim.advance({A:1,B:1})
+  assert.deepEqual(known(both),{A:true,B:true,M:false,Y:false,W:true,Z1:false})
+  assert.deepEqual([both.unknown,both.path.to,both.path.ns],[true,'Z1',null])
+  // 前の区間で整定した線は、次の入力では時刻の分かる入力として扱う。
+  const calm=sim.advance({B:0})
+  assert.deepEqual([calm.unknown,calm.path.ns,calm.missing.length],[false,18,0])
+  assert.deepEqual(open({inputs:['A','B'],delay:'zero',parts},library).advance({A:1,B:1}).unknown,false)
 })
 
 icTest('floating pins read high on TTL and unknown on CMOS, and both are reported',()=>{
@@ -225,6 +243,26 @@ icTest('family mixing is flagged only where the levels do not meet',()=>{
   assert.deepEqual(mixed('HC','LS'),[])
   assert.deepEqual(mixed('LS','HC',{pulls:{M:1}}),[])
   assert.deepEqual(mixed('LS','LS',{supply:3.3}),['supply','supply'])
+  assert.deepEqual(mixed('H','H'),['unknown-level'])   // 照合していない族は、同じ族どうしでも電圧は不明
+})
+
+icTest('a level that is not guaranteed reads as X at the receiver only, while the wire keeps its value',()=>{
+  const go=(a,b,extra={},more=[])=>{
+    const sim=open({inputs:['A','EN'],...extra,parts:[{ref:'U1',ic:'74x04',family:a,pins:{1:'A',2:'M'}},{ref:'U2',ic:'74x04',family:b,pins:{1:'M',2:'Y'}},{ref:'U3',ic:'74x04',family:a,pins:{1:'M',2:'W'}},...more]},library)
+    return [{A:0,EN:0},{A:1},{A:0,EN:1}].map(e=>sim.advance(e))
+  }
+  const see=f=>[f.values.M,f.values.W,f.values.Y]
+  const mixed=go('LS','HC')
+  assert.deepEqual(mixed.map(see),[[1,0,'X'],[0,1,1],[1,0,'X']])   // H だけが保証できない。L は届く
+  const misreads=mixed.map(f=>f.diagnostics.filter(d=>d.kind==='misread').map(d=>[d.ref+'.'+d.pin,d.net,d.value]))
+  assert.deepEqual(misreads[0],[['U2.1','M',1]])
+  assert.deepEqual(mixed[0].diagnostics.find(d=>d.kind==='misread').to,{time:1000,delta:1})   // LS の 74x04 は遅延が不明なので Δ だけ進む
+  assert.deepEqual(go('LS','HCT').map(see),[[1,0,0],[0,1,1],[1,0,0]])
+  assert.deepEqual(go('LS','HC',{pulls:{M:1}}).map(see),[[1,0,0],[0,1,1],[1,0,0]])
+  assert.deepEqual(go('H','HC').map(see),[[1,0,0],[0,1,1],[1,0,0]])   // 照合していない族は注意だけ
+  // 保証できる H を出す HC の出力が加われば、X とは読まない。
+  const helped=go('LS','HC',{},[{ref:'U4',ic:'74x125',family:'HC',pins:{1:'G',2:'EN',3:'M'}},{ref:'U5',ic:'74x04',family:'HC',pins:{1:'EN',2:'G'}}])
+  assert.deepEqual(see(helped[2]),[1,0,0])
 })
 
 icTest('К155 parts never borrow the 74 series conditions, and a max-only path says so',()=>{
@@ -233,6 +271,7 @@ icTest('К155 parts never borrow the 74 series conditions, and a max-only path s
     const d=doc(ic), sim=open(d,library)
     assert.equal(sim.devices[0].family,family)
     assert.deepEqual(library.check(sim,d).map(x=>x.kind),['unknown-level'])
+    assert.deepEqual(sim.issues,library.check(sim,d))
     assert.equal(library.conditions(ic,family,5).maxOnly,true)
     assert.equal(library.conditions(ic,family,4.75).delay,undefined)
     assert.throws(()=>open({...d,parts:[{...d.parts[0],family:'TTL'}]},library),/族が合いません/)
@@ -341,7 +380,8 @@ icTest('every bundled example opens, runs and matches its expected result',()=>{
   const jk=go('jk_latch').r
   assert.equal(jk.status,'moving')
   assert.deepEqual([jk.frames[1].values.Q,jk.frames[1].values.NQ],[0,1])
-  assert.equal(go('mixed_family').alerts[0].level,'H')
+  const mix=go('mixed_family')
+  assert.deepEqual([mix.alerts[0].level,mix.r.frames.map(f=>[f.values.M,f.values.Y])],['H',[[1,'X'],[0,1]]])
 })
 
 const word=r=>r && r.bits.join('')

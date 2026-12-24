@@ -18,7 +18,7 @@ const s=(tag,attrs,...kids)=>make(document.createElementNS(NS,tag),attrs,kids)
 
 let library=null, catalog=new Map()
 // at は何回目の入力か、moment はその中の何番目の変化か（Infinity は最後）。
-let doc=edit.empty(), sim=null, frames=[], at=0, moment=Infinity, issues=[]
+let doc=edit.empty(), sim=null, frames=[], at=0, moment=Infinity
 let selected=null, from=null, pointer=null, past=[], future=[], view={x:0,y:0,k:1}
 const STORE='7400-sandbox'
 const MAX_EVENTS=1000
@@ -28,9 +28,8 @@ const mode=()=>{ $('mode').textContent=(from ? '配線中' : selected ? '選択�
 
 // ---- 模擬 ----
 function rerun() {
-  frames=[]; issues=[]
+  frames=[]
   sim=simulate(doc,library)
-  issues=library?.check(sim,doc) ?? []
   for (const e of doc.events) {
     frames.push(sim.advance(e))
     if (frames.at(-1).status==='unsettled') break
@@ -88,8 +87,16 @@ function shape(id) {
 const ids=()=>[...doc.inputs,...doc.parts.map(p=>p.ref),...Object.keys(doc.leds)]
 let shown={}   // 見ている時点の値
 let clash=new Set()   // 見ている時点で競合している線
+let doubt=new Set()   // 見ている時点で、電圧を保証できず X と読んでいる端子
 const valueOf=net=>net===null ? 'free' : clash.has(net) ? 'vC' : 'v'+(shown[net] ?? 'Z')
 const WORDS={vC:'競合',v0:'L',v1:'H',vX:'不定',vZ:'浮き',free:'未接続'}
+
+// 値を資料で確かめていない事柄。配置した部品の下に添える。
+function unproven(p) {
+  const used=library.conditions(p.ic,p.family ?? catalog.get(p.ic).family,doc.supply)
+  const list=[doc.delay!=='zero' && used.delay===undefined && '遅延',used.levels===undefined && '電圧'].filter(Boolean)
+  return list.length ? list.join('・')+' 未検証' : ''
+}
 
 function curve(a,b) {
   const reach=Math.max(26,Math.min(110,Math.hypot(a.x-b.x,a.y-b.y)*.42))
@@ -114,16 +121,17 @@ function drawBoard() {
     for (const p of g.pins) places.set(p.id,{x:g.x+p.x,y:g.y+p.y,side:p.side})
     const pins=g.pins.map(p=>{
       if (p.fixed) return s('g',{class:'pin fixed'},s('rect',{class:'pad',x:p.x-3,y:p.y-3,width:6,height:6}))
-      const net=nets.get(p.id) ?? null, v=valueOf(net)
+      const net=nets.get(p.id) ?? null, bad=doubt.has(p.id), v=bad ? 'vX' : valueOf(net)
       return s('g',{class:'pin '+v+(from===p.id ? ' from' : ''),tabindex:0,role:'button','data-pin':p.id,'data-id':p.id,
-        'aria-label':(g.kind==='switch' ? 'スイッチ ' : g.kind==='led' ? 'LED ' : '')+p.id+' '+plain(p.name ?? '')+' '+WORDS[v]+(net ? ' 線 '+net : '')},
+        'aria-label':(g.kind==='switch' ? 'スイッチ ' : g.kind==='led' ? 'LED ' : '')+p.id+' '+plain(p.name ?? '')+' '+WORDS[v]+(net ? ' 線 '+net : '')+(bad ? ' は '+WORDS[valueOf(net)]+'。電圧を保証できないので不定と読みます' : '')},
         s('circle',{class:'hit',cx:p.x,cy:p.y,r:11}),...pad(v,p.x,p.y))
     })
     const labels=g.kind==='ic' || g.kind==='gate' ? [
       s('text',{class:'name on-bar',x:g.w/2,y:-6,'text-anchor':'middle'},g.id+'　'+(g.part.ic ? title(g.part) : g.part.model)),
       ...g.pins.flatMap(p=>[
         s('text',{class:'pinname'+(/^~\{/.test(p.name) ? ' bar' : ''),x:p.side<0 ? 7 : g.w-7,y:p.y+4,'text-anchor':p.side<0 ? 'start' : 'end'},plain(p.name)),
-        p.num && s('text',{class:'num',x:p.x+p.side*9,y:p.y-5,'text-anchor':p.side<0 ? 'end' : 'start'},p.num)])] : []
+        p.num && s('text',{class:'num',x:p.x+p.side*9,y:p.y-5,'text-anchor':p.side<0 ? 'end' : 'start'},p.num)]),
+      g.info && s('text',{class:'unproven',x:g.w/2,y:g.h+15,'text-anchor':'middle'},unproven(g.part))] : []
     const v=g.kind==='led' ? valueOf(doc.leds[id]) : g.kind==='switch' ? 'v'+inputNow(id) : ''
     const now=g.kind==='switch' ? inputNow(id) : null
     const body=g.kind==='switch' ? [s('rect',{class:'slot',x:0,y:0,width:g.w,height:g.h}),
@@ -188,7 +196,8 @@ function fit() {
 }
 
 // ---- 動いた順 ----
-const when=(p,f)=>doc.delay==='zero' ? 'Δ'+p.delta : p.time-f.time+' ns'+(p.delta ? ' Δ'+p.delta : '')
+// 出典のない遅延を通った変化は、分かっている分の時刻に「不明」を添える。
+const when=(p,f)=>doc.delay==='zero' ? 'Δ'+p.delta : p.time-f.time+' ns'+(p.unknown ? '＋不明' : '')+(p.delta ? ' Δ'+p.delta : '')
 function drawWave() {
   const f=frames[at], head=$('scopeTitle')
   if (!f) return
@@ -201,7 +210,7 @@ function drawWave() {
   $('prev').disabled=at===0; $('next').disabled=at>=frames.length-1
   $('back').disabled=at===0 && moment===0; $('forth').disabled=at>=frames.length-1 && moment===list.length-1
   const LIMIT=240, changes=f.changes.slice(0,LIMIT)
-  const points=[...new Map(changes.map(c=>[c.time+':'+c.delta,c])).values()]
+  const points=[...new Map(changes.map(c=>[c.time+':'+c.delta,c])).values()], hazy=new Set(changes.filter(c=>c.unknown).map(c=>c.time+':'+c.delta))
   const names=[...new Set(changes.map(c=>c.net))], left=92, width=Math.max(320,$('wave').clientWidth-8)
   if (!names.length) { $('wave').replaceChildren(h('p',{class:'dim'},'この入力で変わった線はありません。')); $('path').textContent=''; $('wave').onclick=null; return }
   // 横軸は ns。同じ時刻の Δ 段は、重ならないように少しずつ右へずらす。
@@ -213,7 +222,7 @@ function drawWave() {
   for (const m of points) {
     const px=x.get(m.time+':'+m.delta)
     if (px-ticked>46 || points.length<24) kids.push(s('path',{class:'rule',d:`M${px} ${top}V${top+names.length*row}`,'stroke-width':1}))
-    if (px-ticked>46) { kids.push(s('text',{class:'tick',x:px,y:13,'text-anchor':'middle'},doc.delay==='zero' ? 'Δ'+m.delta : span===1 && m.delta ? 'Δ'+m.delta : m.time-f.time+' ns')); ticked=px }
+    if (px-ticked>46) { kids.push(s('text',{class:'tick',x:px,y:13,'text-anchor':'middle'},doc.delay==='zero' ? 'Δ'+m.delta : (span===1 && m.delta ? 'Δ'+m.delta : m.time-f.time+' ns')+(hazy.has(m.time+':'+m.delta) ? '＋?' : ''))); ticked=px }
   }
   for (const n of names) {
     kids.push(s('text',{x:4,y:top+names.indexOf(n)*row+17},n))
@@ -222,7 +231,7 @@ function drawWave() {
     for (const c of [...own,null]) {
       const to=c ? x.get(c.time+':'+c.delta) : end
       kids.push(s('path',{class:'v'+value,d:`M${px} ${y(n,value)}H${to}`}))
-      if (c) { kids.push(s('path',{class:'v'+c.after,d:`M${to} ${y(n,value)}V${y(n,c.after)}`})); value=c.after; px=to }
+      if (c) { kids.push(s('path',{class:'v'+c.after+(c.unknown ? ' hazy' : ''),d:`M${to} ${y(n,value)}V${y(n,c.after)}`}),c.unknown && s('text',{class:'ask',x:to-4,y:top+names.indexOf(n)*row+17,'text-anchor':'end'},'?')); value=c.after; px=to }
     }
   }
   const p=f.path
@@ -247,10 +256,10 @@ function drawWave() {
     moment=list.findIndex(p=>p.time===near.time && p.delta===near.delta)
     render()
   }
-  $('wave').replaceChildren(s('svg',{width:end+14,height:top+names.length*row+6,role:'img','aria-label':'変わった線を、変わった順に並べた波形'},...kids))
+  $('wave').replaceChildren(s('svg',{width:end+14,height:top+names.length*row+6,role:'img','aria-label':'変わった線を、変わった順に並べた波形'},...kids.filter(Boolean)))
   const count=source=>p?.hops.filter(q=>q.source===source).length ?? 0, unknown=count('missing'), slow=count('maxOnly')
-  $('path').replaceChildren(...p?.hops.length ? [f.status==='settled' ? 'いちばん遅い経路　' : '最後の変化までの経路　',h('b',{},(p.hops.length>8 ? '… → ' : '')+[p.from,...p.hops.map(q=>q.net)].filter(Boolean).slice(-9).join(' → ')),
-    doc.delay==='zero' ? '　'+p.hops.length+' 段' : '　'+p.ns+' ns'+(unknown ? '（遅延の値がない '+unknown+' 段は 0 ns として数えています）' : '')+(slow ? '（代表値がない '+slow+' 段は最大値で数えています）' : '')] : [],
+  $('path').replaceChildren(...p?.hops.length ? [f.status!=='settled' ? '最後の変化までの経路　' : f.unknown ? '遅延の値がない段があるため、いちばん遅い経路は決められません。最後に数えた経路　' : 'いちばん遅い経路　',h('b',{},(p.hops.length>8 ? '… → ' : '')+[p.from,...p.hops.map(q=>q.net)].filter(Boolean).slice(-9).join(' → ')),
+    doc.delay==='zero' ? '　'+p.hops.length+' 段' : (p.ns===null ? '　合計は不明（分かっている分 '+p.known+' ns'+(unknown ? '、値のない段 '+unknown : '')+'）' : '　'+p.ns+' ns')+(slow ? '（代表値がない '+slow+' 段は最大値で数えています）' : '')] : [],
     f.changes.length>LIMIT ? '　最初の '+LIMIT+' 回の変化だけを描いています（全 '+f.changes.length+' 回）。' : '')
 }
 
@@ -322,10 +331,10 @@ function drawSelected() {
       row('論理の試験',info.system==='74' ? '7400SeriesStructures の試験に、この型番の動作例があります。' : '資料の式か機能表と、このリポジトリの試験で照合しています。')
       row('遅延の出典',...sheet ? [link(sheet.url,[sheet.maker,sheet.device,sheet.doc,'p.'+sheet.page].filter(Boolean).join(' ')),
         sheet.cond ? '　'+sheet.cond : '　代表値は 25 ℃・CL 50 pF、最大値は −40〜85 ℃',
-        used.delay===undefined ? '。'+doc.supply+' V に使える列がないため、0 ns で動かします。' : near(used.delay,'を使います。'),
+        used.delay===undefined ? '。'+doc.supply+' V に使える列がないため、この部品の遅延は不明として伝えます。' : near(used.delay,'を使います。'),
         used.maxOnly ? '代表値の記載がない経路は最大値を使います。' : '',info.system==='74' ? '論理の出典の品とは別の場合があります。' : ''] :
-        ['未検証。この族の値を資料で照合していないため、0 ns で動かします。'])
-      row('電圧の条件',rule.doc ? rule.doc+(rule.supply ? '　電源 '+rule.supply.join('〜')+' V' : '')+near(used.levels,'で比べます。') : '未検証。この族の電源範囲と入出力電圧は照合していません。')
+        ['未検証。この族の値を資料で照合していないため、値を入れず、不明として伝えます。'])
+      row('電圧の条件',rule.doc ? rule.doc+(rule.supply ? '　電源 '+rule.supply.join('〜')+' V' : '')+near(used.levels,'で比べます。')+'保証できない値は、受け側が X と読みます。' : '未検証。この族の電源範囲と入出力電圧は照合していないため、つないだ相手が読めるかは不明です。')
       if (info.note) row('扱い',info.note)
     }
   }
@@ -334,24 +343,39 @@ function drawSelected() {
 }
 
 function drawDiagnostics() {
-  const f=frames[at], items=[]
-  const add=(text,target,level='bad')=>items.push(h('li',{},h('button',{class:level,onclick:()=>select(target)},text)))
+  const f=frames[at], bad=[], notes=[]
+  const add=(text,target,level='bad')=>(level==='bad' ? bad : notes).push(h('li',{},h('button',{class:level,onclick:()=>select(target)},text)))
+  const why=d=>d.from+' の '+d.level+' は'+(d.level==='H' ? '最低 '+d.out+' V、'+d.to+' は '+d.need+' V 以上が必要です。プルアップか HCT を検討してください。' :
+    '最大 '+d.out+' V、'+d.to+' は '+d.need+' V 以下が必要です。')
+  const levels=sim.issues.filter(d=>d.kind==='level'), told=new Set()
   for (const d of f?.diagnostics ?? []) {
+    if (d.kind==='misread') {
+      const id=d.ref+'.'+d.pin, level=d.value===1 ? 'H' : 'L', cause=levels.filter(q=>q.to===id && q.level===level)
+      if (told.has(id+level)) continue
+      told.add(id+level)
+      add(id+'（線 '+d.net+'）は、届いた '+level+' の電圧を保証できないので X と読みます。'+why(cause[0]),'net:'+d.net)
+    }
     if (d.kind==='conflict') add('線 '+d.net+' で '+d.drivers.map(x=>x.replace('input.','スイッチ ')).join(' と ')+' が違う値を出しています。',
       'net:'+d.net)
     if (d.kind==='floating') add(d.ref+' の '+d.pin+' 番（線 '+d.net+'）が浮いています。'+(d.reads==='X' ? '値は決まりません。' : d.reads===1 ? 'TTL なので H と読みます。' : 'L と読みます。'),'net:'+d.net)
   }
-  for (const d of issues) {
+  for (const d of sim.issues) {
     if (d.kind==='supply') add(d.ref+' の電源は '+d.range.join('〜')+' V です。'+d.supply+' V は範囲外です。',d.ref)
-    if (d.kind==='level') add(d.from+' の '+d.level+' は'+(d.level==='H' ? '最低 '+d.out+' V、'+d.to+' は '+d.need+' V 以上が必要です。プルアップか HCT を検討してください。' :
-      '最大 '+d.out+' V、'+d.to+' は '+d.need+' V 以下が必要です。'),'net:'+d.net)
-    if (d.kind==='unknown-level') add(d.from+' と '+d.to+' の電圧は照合していません。','net:'+d.net,'note')
+    if (d.kind==='level' && !told.has(d.to+d.level)) add(why(d),'net:'+d.net)
   }
-  const strong=items.length
+  // 数の多い知らせは、族や部品でまとめて 1 件にする。
+  const list=(a,n=6)=>a.slice(0,n).join('・')+(a.length>n ? ' ほか '+(a.length-n) : '')
+  const vague=sim.issues.filter(d=>d.kind==='unknown-level'), lines=[...new Set(vague.map(d=>d.net))]
+  if (lines.length) {
+    const used=sim.devices.filter(d=>d.family && !library.families[d.family].levels && vague.some(q=>[q.from,q.to].some(id=>id.split('.')[0]===d.ref)))
+    add('電圧を照合していない族（'+list([...new Set(used.map(d=>d.family))])+'）が関わる線 '+lines.length+' 本（'+list(lines)+'）は、読めるかどうか不明です。値はそのまま伝えます。',used[0].ref,'note')
+  }
+  const late=Map.groupBy(f?.missing ?? [],q=>q.ref)
+  if (late.size) add('遅延の値がない部品 '+late.size+' 個（'+list([...late].map(([ref,q])=>ref+' の '+q[0].from+'→'+q[0].to+' 番'),4)+'）を通りました。そこから先の時刻は不明です。',[...late.keys()][0],'note')
   for (const d of f?.diagnostics ?? []) if (d.kind==='open')
     add(d.ref+' の未接続の入力 '+d.pins.length+' 本（'+d.pins.join('・')+' 番）は '+(d.reads==='X' ? '不定' : d.reads===1 ? 'H' : 'L')+' と読みます。',d.ref,'note')
-  $('alerts').textContent=strong ? strong+' 件' : 'なし'
-  $('diagnostics').replaceChildren(...items.length ? items : [h('li',{class:'dim'},'いまの回路に気になる点はありません。')])
+  $('alerts').textContent=bad.length ? bad.length+' 件' : 'なし'
+  $('diagnostics').replaceChildren(...bad.length+notes.length ? [...bad,...notes] : [h('li',{class:'dim'},'いまの回路に気になる点はありません。')])
 }
 
 function render() {
@@ -364,7 +388,9 @@ function render() {
   if (selected?.startsWith('net:') ? !edit.terminals(doc).some(t=>'net:'+t.net===selected) : !ids().includes(selected)) selected=null
   const p=clampMoment()[moment], order=(a,b)=>a.time-b.time || a.delta-b.delta
   shown=p.values
-  clash=new Set(frames[at].diagnostics.filter(d=>d.kind==='conflict' && order(d.from,p)<=0 && (!d.to || order(p,d.to)<0)).map(d=>d.net))
+  const current=frames[at].diagnostics.filter(d=>d.from && order(d.from,p)<=0 && (!d.to || order(p,d.to)<0))
+  clash=new Set(current.filter(d=>d.kind==='conflict').map(d=>d.net))
+  doubt=new Set(current.filter(d=>d.kind==='misread').map(d=>d.ref+'.'+d.pin))
   drawInputs(); drawReadouts(); drawSelected(); drawDiagnostics(); drawBoard(); drawWave(); mode()
   if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus()
 }
