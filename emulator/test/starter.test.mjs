@@ -33,8 +33,8 @@ icTest('every card either opens with the wiring of its card.json or says why it 
     assert.equal(run(doc,library).status,'settled',cards[i].id)
     const spots=Object.values(doc.layout).map(String)
     assert.equal(new Set(spots).size,spots.length)
-    // 論理シンボルは DIP より背が高いことがある。どちらの形でも、名札（20）を含めて重ならない。
-    const boxes=doc.parts.map(p=>{ const h=[edit.dipHeight(catalog.get(p.ic).pins.length),library.symbol(p.ic).reduce((s,u)=>s+edit.unitHeight(u),0)]; return {x:doc.layout[p.ref][0],y:doc.layout[p.ref][1]-20,h:Math.max(...h)+20} })
+    // 論理シンボルは DIP より背が高いことがある。どちらの形でも、名札（24）と下の注記（17）を含めて重ならない。
+    const boxes=doc.parts.map(p=>{ const h=[edit.dipHeight(catalog.get(p.ic).pins.length),library.symbol(p.ic).reduce((s,u)=>s+edit.unitHeight(u),0)]; return {x:doc.layout[p.ref][0],y:doc.layout[p.ref][1]-24,h:Math.max(...h)+24+17} })
     for (const [i,a] of boxes.entries()) for (const b of boxes.slice(i+1)) assert.ok(a.x!==b.x || a.y+a.h<=b.y || b.y+b.h<=a.y,cards[i]?.id)
   }
 })

@@ -42,8 +42,8 @@ npm の private 設定は GitHub リポジトリの可視性に影響しない�
 | ファイル | 使う所 | 版 | 利用条件 |
 |---|---|---|---|
 | x12y12pxMaruMinya.woff2 | 本文 | [ad836b6](https://github.com/hicchicc/x12y12pxMaruMinya/tree/ad836b68da9ccb3c51063ca164335db556413969) の TTF を woff2 に包み直した。字形と名前は変えていない | [SIL Open Font License 1.1](emulator/ui/fonts/OFL-MaruMinya.txt) |
-| x8y12pxDenkiChip.woff2 | 型番、信号名、時刻 | [a9c0114](https://github.com/hicchicc/x8y12pxDenkiChip/tree/a9c01147fb823e2175632585acef4b32222a0679) のまま | [SIL Open Font License 1.1](emulator/ui/fonts/OFL-DenkiChip.txt) |
-| x14y24pxHeadUpDaisy.ttf | いま読む値 | 配布元の 2025-09-19 版のまま | 配布元の「独自ライセンス版フォント利用規約」。© 2018-2025 hicc |
+| x8y12pxDenkiChip.woff2 | 信号名、部品番号、時刻 | [a9c0114](https://github.com/hicchicc/x8y12pxDenkiChip/tree/a9c01147fb823e2175632585acef4b32222a0679) のまま | [SIL Open Font License 1.1](emulator/ui/fonts/OFL-DenkiChip.txt) |
+| x14y24pxHeadUpDaisy.ttf | 型番、いま読む値 | 配布元の 2025-09-19 版のまま | 配布元の「独自ライセンス版フォント利用規約」。© 2018-2025 hicc |
 
 ヘッドアップデイジーの規約は、TTF の同梱、加工、改変、再配布、商用での利用を認め、フォントの販売を禁じる。規約は予告なく変わる場合がある。2026-12-24 に配布元のページで確かめた。OFL の 2 書体も、フォント単体では販売できない。
 

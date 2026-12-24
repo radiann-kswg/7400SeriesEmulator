@@ -70,45 +70,46 @@ function input(...events) {
 const inputNow=n=>doc.events.slice(0,at+1).findLast(e=>Object.hasOwn(e,n))?.[n] ?? 'Z'
 
 // ---- 図形 ----
-const {PITCH}=edit, WIDTH=108
+const {PITCH}=edit, WIDTH=108, BAR=24   // BAR は型番を入れる名札の高さ
 function shape(id,p=doc.parts.find(p=>p.ref===id)) {
   const [x,y]=doc.layout[id]
   if (doc.inputs.includes(id)) return {kind:'switch',id,x,y,w:84,h:36,pins:[{id,x:96,y:18,side:1}]}
   if (Object.hasOwn(doc.leds,id)) return {kind:'led',id,x,y,w:36,h:36,pins:[{id,x:-10,y:18,side:-1}]}
   if (!p.ic) return {kind:'gate',id,x,y,w:WIDTH,h:Math.max(p.in.length*PITCH+24,60),part:p,
     pins:[...p.in.map((_,i)=>({id:id+'.in'+i,x:-10,y:24+i*PITCH,side:-1,num:'',name:'入力 '+(i+1)})),{id:id+'.out',x:WIDTH+10,y:24,side:1,num:'',name:'出力'}]}
-  return {kind:'ic',id,x,y,part:p,info:catalog.get(p.ic),...outline(id,p.ic)}
+  return {kind:'ic',id,x,y,part:p,info:catalog.get(p.ic),...outline(id,p)}
 }
 
 // IC の外形。DIP は実物の端子の並び、論理シンボルは回路ごとの枠に分け、入力を左、出力を右に置く。
 const symbols=new Map()
-function outline(id,ic) {
+function outline(id,p) {
+  const {ic}=p, w=Math.max(WIDTH,Math.ceil((title(p).length*14+4)/12)*12)   // 型番は 1 字 14px。8 字以上なら胴を広げる
   const info=catalog.get(ic), pin=(q,x,y,side,more)=>({id:id+'.'+q.pin,num:q.pin,name:q.name,x,y,side,...more})
   if (!info || doc.look!=='symbol') {
     const n=info?.pins.length ?? 14, half=n/2
-    return {w:WIDTH,h:edit.dipHeight(n),pins:(info?.pins ?? []).map((q,i)=>pin(q,i<half ? -10 : WIDTH+10,18+(i<half ? i : n-1-i)*PITCH,i<half ? -1 : 1,{fixed:!wirable(q.direction)}))}
+    return {w,h:edit.dipHeight(n),pins:(info?.pins ?? []).map((q,i)=>pin(q,i<half ? -10 : w+10,18+(i<half ? i : n-1-i)*PITCH,i<half ? -1 : 1,{fixed:!wirable(q.direction)}))}
   }
   if (!symbols.has(ic)) symbols.set(ic,library.symbol(ic))
   const units=symbols.get(ic), pins=[], cells=[]
   let y=0
   for (const u of units) {
     const sides=[-1,1].map(side=>u.pins.filter(q=>q.side===side)), rows=Math.max(...sides.map(a=>a.length)), h=edit.unitHeight(u)
-    for (const list of sides) list.forEach((q,i)=>pins.push(pin(q,q.side<0 ? -10 : WIDTH+10,y+h/2+(u.shape ? i-(list.length-1)/2 : i-(rows-1)/2)*PITCH,q.side,
+    for (const list of sides) list.forEach((q,i)=>pins.push(pin(q,q.side<0 ? -10 : w+10,y+h/2+(u.shape ? i-(list.length-1)/2 : i-(rows-1)/2)*PITCH,q.side,
       {clock:q.clock,lift:Boolean(u.shape),low:!u.shape && /^~\{/.test(q.name)})))
     cells.push({...u,y,h})
     y+=h
   }
-  return {w:WIDTH,h:y,pins,cells}
+  return {w,h:y,pins,cells}
 }
 // 門の記号（MIL）。[輪郭, 出力側の先端, 入力線の終わり]
 const GATES={BUF:['M38 -13L64 0L38 13Z',64,38],AND:['M36 -14H50A14 14 0 0 1 50 14H36Z',64,36],OR:['M34 -14Q44 0 34 14C50 14 60 9 66 0C60 -9 50 -14 34 -14Z',66,42]}
 GATES.XOR=[GATES.OR[0]+'M29 -14Q39 0 29 14',66,42]
-function drawCell(c,pins) {
+function drawCell(c,pins,w) {
   if (!c.shape) return []
   const [d,tip,back]=GATES[c.shape], mid=c.y+c.h/2, ins=pins.filter(p=>p.side<0 && p.y>c.y && p.y<c.y+c.h), ys=ins.map(p=>p.y), end=tip+(c.invert ? 8 : 0)
   // 入力が門の背より広いときは、背を上下に延ばして受ける。
   const wing=Math.max(...ys)-mid>12 && s('path',{class:'lead',d:`M36 ${Math.min(...ys)}V${Math.max(...ys)}`})
-  return [s('path',{class:'lead',d:ins.map(p=>`M0 ${p.y}H${Math.abs(p.y-mid)>12 ? 36 : back}`).join('')+`M${end} ${mid}H${WIDTH}`}),wing,
+  return [s('path',{class:'lead',d:ins.map(p=>`M0 ${p.y}H${Math.abs(p.y-mid)>12 ? 36 : back}`).join('')+`M${end} ${mid}H${w}`}),wing,
     s('path',{class:'gate',d,transform:`translate(0 ${mid})`}),c.invert && s('circle',{class:'gate',cx:tip+4,cy:mid,r:4}),
     // ひし形と下線は、開放形の出力の印。
     c.open && s('path',{class:'gate',d:`M${end+6} ${mid}l5 -5l5 5l-5 5zM${end+6} ${mid+8}h10`})]
@@ -203,8 +204,11 @@ function drawBoard() {
         'aria-label':(g.kind==='switch' ? 'スイッチ ' : g.kind==='led' ? 'LED ' : '')+p.id+' '+plain(p.name ?? '')+' '+WORDS[v]+(net ? ' 線 '+net : '')+(bad ? ' は '+WORDS[valueOf(net)]+'。電圧を保証できないので不定と読みます' : '')},
         s('circle',{class:'hit',cx:p.x,cy:p.y,r:11}),...pad(v,p.x,p.y))
     })
-    const labels=g.kind==='ic' || g.kind==='gate' ? [
-      s('text',{class:'name on-bar '+(script(g.part.ic) ?? ''),x:g.w/2,y:-6,'text-anchor':'middle'},g.id+'　'+(g.part.ic ? title(g.part) : g.part.model)),
+    const lift=g.kind==='ic' ? BAR : g.kind==='gate' ? 20 : 0
+    const labels=lift ? [
+      // IC の名札は型番だけ。部品番号は、端子番号の列の上に出す。
+      ...g.kind==='ic' ? [s('text',{class:'model on-bar',x:g.w/2,y:-4,'text-anchor':'middle'},title(g.part)),s('text',{class:'name',x:-6,y:-8,'text-anchor':'end'},id)] :
+        [s('text',{class:'name on-bar',x:g.w/2,y:-6,'text-anchor':'middle'},id+'　'+g.part.model)],
       ...g.pins.flatMap(p=>[
         s('text',{class:'pinname'+(/^~\{/.test(p.name) ? ' bar' : ''),x:p.side<0 ? (p.clock ? 13 : p.lift ? 4 : 7) : g.w-(p.lift ? 4 : 7),y:p.y+(p.lift ? -3 : 4),'text-anchor':p.side<0 ? 'start' : 'end'},plain(p.name)),
         p.num && s('text',{class:'num',x:p.x+p.side*9,y:p.y-5,'text-anchor':p.side<0 ? 'end' : 'start'},p.num)]),
@@ -218,12 +222,11 @@ function drawBoard() {
       g.kind==='led' ? [s('path',{class:'rays',d:'M18 -1v-6M18 37v6M34 2l4 -4M34 34l4 4M2 2l-4 -4M2 34l-4 4'}),s('circle',{class:'lens',cx:18,cy:18,r:14}),
         s('text',{class:'glyph',x:18,y:22,'text-anchor':'middle'},{vX:'?',vZ:'~',vC:'!'}[v] ?? ''),
         s('text',{class:'name',x:52,y:22},(doc.leds[id] ?? id)+(v==='free' ? '' : ' '+(v==='vC' ? '競合' : v.slice(1))))] :
-      [s('rect',{class:'body',x:0,y:0,width:g.w,height:g.h}),s('rect',{class:'head-bar',x:-.75,y:-20,width:g.w+1.5,height:20}),
+      [s('rect',{class:'body',x:0,y:0,width:g.w,height:g.h}),s('rect',{class:'head-bar',x:-.75,y:-lift,width:g.w+1.5,height:lift}),
         g.kind==='ic' && !g.cells && s('path',{class:'head-bar',d:`M${g.w/2-7} 0a7 7 0 0 0 14 0`}),
-        ...(g.cells ?? []).flatMap(c=>[c.y>0 && s('path',{class:'cut',d:`M0 ${c.y}H${g.w}`}),...drawCell(c,g.pins)]),
+        ...(g.cells ?? []).flatMap(c=>[c.y>0 && s('path',{class:'cut',d:`M0 ${c.y}H${g.w}`}),...drawCell(c,g.pins,g.w)]),
         ...g.pins.map(p=>p.clock && s('path',{class:'lead',d:`M0 ${p.y-5}L9 ${p.y}L0 ${p.y+5}`})),
         ...g.pins.map(p=>p.low && s('circle',{class:'gate',cx:p.side<0 ? -3 : g.w+3,cy:p.y,r:3}))]
-    const lift=g.kind==='ic' || g.kind==='gate' ? 20 : 0
     return s('g',{class:'part '+(g.kind==='led' || g.kind==='switch' ? g.kind+' ' : '')+(on ? 'on ' : '')+(g.kind==='led' ? v : ''),
       transform:`translate(${g.x} ${g.y})`,'data-part':id,'data-id':'part:'+id,tabindex:0,role:'group','aria-label':id+(g.part?.ic ? ' '+title(g.part) : '')},
       s('rect',{class:'frame',x:-4,y:-4-lift,width:g.w+8,height:g.h+8+lift}),...body,...labels,...pins)
@@ -254,8 +257,7 @@ function drawBoard() {
 }
 
 // 74x00 に族を差し込んだ表示名。74LS00 など。
-// キリル文字は、でんきチップに無い。型番の中で書体が混ざらないように、その型番は丸ごと本文の書体で描く。
-const script=t=>/[\u0400-\u04ff]/.test(t) ? 'cyrillic' : undefined
+const model=t=>h('b',{class:'model'},t)
 const title=p=>{
   const info=catalog.get(p.ic), family=p.family ?? info?.family
   return info?.system==='74' ? p.ic.replace('x',family==='TTL' ? '' : family) : p.ic
@@ -381,7 +383,7 @@ function drawSelected() {
   const net=selected?.startsWith('net:') ? selected.slice(4) : null
   box.hidden=!selected
   if (!selected) return box.replaceChildren()
-  let heading, actions=[]
+  let heading, actions=[]   // heading は文字列か、その並び
   if (net!==null) {
     const ends=edit.terminals(doc).filter(t=>t.net===net)
     heading='線 '+net
@@ -397,7 +399,7 @@ function drawSelected() {
   } else if (Object.hasOwn(doc.leds,selected)) heading='LED '+selected
   else {
     const p=doc.parts.find(p=>p.ref===selected), info=p.ic && catalog.get(p.ic)
-    heading=p.ref+'　'+(p.ic ? title(p) : p.model)
+    heading=p.ic ? [h('b',{},p.ref),'　',model(title(p))] : [p.ref+'　'+p.model]
     if (!p.ic) row('種類','真理値表の素の部品（遅延 0）')
     if (info) {
       const family=p.family ?? info.family, sheet=info.timing[family], rule=library.families[family], used=library.conditions(p.ic,family,doc.supply)
@@ -408,7 +410,7 @@ function drawSelected() {
         info.families.map(f=>h('option',{value:f,selected:f===family},library.families[f].title+(info.timing[f] ? '' : '（遅延は未検証）')))))
       row('分類',library.categories[info.category])
       if (info.roles.length) row('CPU での役割',info.roles.map(r=>r.tags.map(t=>library.tags[t]).join('・')+'（'+r.card+'）').join('、'))
-      if (info.equivalent.length) row('対応する 74 系',info.equivalent.join('・'))
+      if (info.equivalent.length) row('対応する 74 系',h('div',{class:'actions'},info.equivalent.map(model)))
       const url=info.reference.match(/https:\/\/\S+/)?.[0]
       row('論理と端子の出典',link(url,info.reference.replace(/;?\s*https:\/\/\S+/,'') || '資料を開く'))
       row('論理の試験',info.system==='74' ? '7400SeriesStructures の試験に、この型番の動作例があります。' : '資料の式か機能表と、このリポジトリの試験で照合しています。')
@@ -422,7 +424,7 @@ function drawSelected() {
     }
   }
   if (net===null) actions=[h('button',{onclick:drop},'消す')]
-  box.replaceChildren(h('h2',{},heading),h('dl',{},...rows),h('div',{class:'actions'},...actions))
+  box.replaceChildren(h('h2',{},...[heading].flat()),h('dl',{},...rows),h('div',{class:'actions'},...actions))
 }
 
 function drawDiagnostics() {
@@ -565,8 +567,8 @@ addEventListener('keydown',e=>{
 function put(kind) {
   const r=$('board').getBoundingClientRect(), all=layout().shapes
   let x=Math.round((r.width/2-view.x)/view.k/12)*12-48, y=Math.round((r.height/3-view.y)/view.k/12)*12-24
-  const form=kind.ic && outline('',kind.ic), size=form ? [form.w,form.h] : [90,36]
-  const hits=()=>all.some(g=>x<g.x+g.w+48 && x+size[0]+48>g.x && y<g.y+g.h+36 && y+size[1]+36>g.y)
+  const form=kind.ic && outline('',kind), size=form ? [form.w,form.h] : [90,36]
+  const hits=()=>all.some(g=>x<g.x+g.w+48 && x+size[0]+48>g.x && y<g.y+g.h+48 && y+size[1]+48>g.y)
   for (let i=0;i<400 && hits();i++) { y+=48; if (i%8===7) { y-=384; x+=72 } }
   const {doc:next,id}=edit.add(doc,kind,[x,y])
   if (commit(next)) { select(id); const p=shape(id); if (p.x*view.k+view.x>r.width-160 || (p.y+p.h)*view.k+view.y>r.height) fit() }
@@ -588,8 +590,8 @@ function drawParts() {
   })
   const category=$('category').value, tag=$('role').value
   const hits=all.filter(p=>(!system || p.system===system) && (!category || p.category===category) && (!tag || used(p,tag).length) && match(p)), use=hits.filter(p=>p.use), off=hits.filter(p=>p.excluded)
-  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},h('b',{class:script(p.id)},p.id),h('i',{},sourced(p)),h('span',{},p.title),tag && h('span',{},used(p,tag).join('、'))))),
-    ...words.length ? off.slice(0,40).map(p=>h('li',{},h('div',{class:'off'},h('b',{class:script(p.id)},p.id),h('i',{},'置けません'),h('span',{},p.title+'　'+p.excluded)))) : []]
+  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},model(p.id),h('i',{},sourced(p)),h('span',{},p.title),tag && h('span',{},used(p,tag).join('、'))))),
+    ...words.length ? off.slice(0,40).map(p=>h('li',{},h('div',{class:'off'},model(p.id),h('i',{},'置けません'),h('span',{},p.title+'　'+p.excluded)))) : []]
   $('parts').replaceChildren(...rows)
   $('count').textContent=use.length+' 型番を置けます。'+(off.length ? words.length ? '置けない型番 '+off.length+' 件は理由を添えています。' : '置けない型番は検索すると理由が出ます。' : '')
 }

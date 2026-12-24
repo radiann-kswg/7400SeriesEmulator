@@ -25,7 +25,7 @@ function arrange(doc,sizes) {
     return depth.get(p)
   }
   doc.parts.forEach(deep)
-  const size=p=>sizes(p)+44, middle=new Map()   // 部品 → 縦の中央
+  const size=p=>sizes(p)+54, middle=new Map()   // 名札 24、下の注記 17、12 刻みへの丸めの分をあける。middle は部品 → 縦の中央
   let x, tall=620
   // 横長になりすぎる間は、列を長くして並べ直す。
   do { x=260; tall*=1.2; columns() } while (x>tall*2)

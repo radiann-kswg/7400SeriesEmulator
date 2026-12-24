@@ -7,11 +7,13 @@
 :root{
   --paper:#f5f8f4;--paper-2:#e6ede5;--sheet:#ffffff;--ink:#14261c;--ink-dim:#4d6156;--line:#76897e;--rule:#c3cfc6;--green:#1d5437;--on-green:#f5f8f4;
   --control:#00627d;--sig-h:#855400;--sig-l:#3f5d78;--sig-x:#b1241b;--sig-z:#6b3fa8;--led-on:#d3321f;
-  --cell:6px;--row:20px;--font-text:MaruMinya,"BIZ UDGothic",monospace;--font-sign:DenkiChip,MaruMinya,"BIZ UDGothic",monospace;--font-reading:HeadUpDaisy,MaruMinya,monospace;--ease-out:cubic-bezier(.23,1,.32,1)}
+  --cell:6px;--row:20px;--font-text:MaruMinya,"BIZ UDGothic",monospace;--font-sign:DenkiChip,MaruMinya,"BIZ UDGothic",monospace;--font-model:HeadUpDaisy,MaruMinya,monospace;--font-reading:HeadUpDaisy,MaruMinya,monospace;--ease-out:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:12px/var(--row) var(--font-text);font-synthesis:none}
 b,.sign{font-family:var(--font-sign);font-weight:400}
+/* 型番。それだけで立つ所（一覧・部品の名札・見出し）に使い、文の中の型番は本文の書体のままにする。 */
+.model{font:24px/24px var(--font-model)}
 h1,h2,p,dl,dd{margin:0}
 h1,h2{font:inherit}
 ul{list-style:none;margin:0;padding:0}
@@ -48,14 +50,15 @@ input::placeholder{color:var(--ink-dim);opacity:1}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
 
 /* 一覧 */
-.list button,.list .off{display:grid;grid-template-columns:2ch 1fr auto;width:100%;text-align:left;white-space:normal;padding:4px 13px 4px 7px;justify-content:stretch}
+.list button,.list .off{display:grid;grid-template-columns:2ch 1fr auto;width:100%;text-align:left;white-space:normal;padding:1px 13px 3px 7px;justify-content:stretch}
 .list button::before,.list .off::before{content:"";color:var(--green)}
 .list button:focus-visible::before{content:">"}
 .list button::after{content:none}
+.list button,.list .off{align-items:baseline}
 .list b{grid-column:2}
 .list i{font-style:normal;color:var(--ink-dim)}
 .list span{grid-column:2/-1;color:var(--ink-dim)}
-.list .off b{text-decoration:line-through}
+.list .off b{color:var(--ink-dim)}
 .list :focus-visible{outline-offset:-2px}
 @media(hover:hover) and (pointer:fine){.list button:hover::before{content:">"}}
 
@@ -103,9 +106,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;p
 .part .cut{stroke:var(--ink);stroke-width:1}
 .part .lead{fill:none;stroke:var(--ink);stroke-width:1.2}
 .part .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
-.part .unproven,.part .cyrillic{font-family:var(--font-text)}
-.part .unproven{fill:var(--ink-dim)}
-b.cyrillic{font-family:var(--font-text)}
+.part .model{font:24px var(--font-model)}
+.part .unproven{font-family:var(--font-text);fill:var(--ink-dim)}
 .part .frame{fill:none;stroke:none}
 .part.on .frame,.part:focus-visible .frame{stroke:var(--control);stroke-width:2.5}
 .part.on .head-bar{fill:var(--control)}
