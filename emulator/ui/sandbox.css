@@ -25,7 +25,8 @@ main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:18px}
 #board .grid{fill:var(--line)}
 .grab{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
 .rubber{fill:none;stroke:var(--control);stroke-width:2;stroke-dasharray:4 4;pointer-events:none}
-.legend{padding:3px 13px}
+#foot{display:flex;align-items:center;gap:0 14px;flex-wrap:wrap;padding:3px 13px}
+#foot .legend{flex:1}
 #scope{max-height:310px;display:flex;flex-direction:column;gap:4px}
 #scope .head{display:flex;gap:0 14px;align-items:center;flex-wrap:wrap}
 #scope .steps{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}

@@ -103,6 +103,35 @@ function cone(feeds,output,inputs) {
 
 const netsOf=d=>new Map(d.pins.map(p=>[p.pin,'n'+(d.system==='74' ? 'p'+p.pin : p.name)]))   // 74 系は p と端子番号（定数の 0・1 と分ける）、合成した部品は端子名
 
+// 論理シンボルの元になる区分け。入力を共有しない回路どうしを別の枠に分ける。
+// 1 段の門だけは shape（BUF・AND・OR・XOR）と反転・開放形を返し、ほかは枠（shape: null）で表す。
+const PRIME={BUF:['BUF'],NOT:['BUF',1],AND:['AND'],NAND:['AND',1],OR:['OR'],NOR:['OR',1],XOR:['XOR']}
+export function symbol(id) {
+  const d=described.get(id), {feeds}=build(d.use), net=netsOf(d), usable=d.pins.filter(p=>wirable(p.direction))
+  const ins=new Map(usable.filter(p=>p.direction!=='output').map(p=>[net.get(p.pin),p.pin]))
+  let units=usable.filter(p=>p.direction!=='input').map(p=>new Set([p.pin,...cone(feeds,net.get(p.pin),ins)]))
+  for (const p of usable) if (!units.some(u=>u.has(p.pin))) units.push(new Set([p.pin]))
+  for (let i=0;i<units.length;i++) for (let j=i+1;j<units.length;j++)
+    if (!units[i].isDisjointFrom(units[j])) { units[i]=units[i].union(units[j]); units.splice(j,1); j=i }
+  const clocks=new Set([...feeds.values()].flat().filter(g=>['RISE','FALL'].includes(g.op)).map(g=>ins.get(g.ins[1])).filter(Boolean))
+  return units.map(u=>{
+    const pins=usable.filter(p=>u.has(p.pin)), outs=pins.filter(p=>p.direction!=='input')
+    let n=net.get(outs[0]?.pin), shape=null, invert=false, open=false
+    if (outs.length===1 && outs[0].direction!=='inout') for (;;) {
+      const [g,...more]=feeds.get(n) ?? []
+      if (!g || more.length) break
+      const used=[...new Set(g.ins.filter(m=>!/^n[01]$/.test(m) && !m.includes('#')))]   // 定数につないだ余りの入力は除く
+      if (g.op==='OC') open=true
+      else if (PRIME[g.op] && used.every(m=>ins.has(m)) && used.length===pins.length-1) { shape=PRIME[g.op][0]; invert=invert!==Boolean(PRIME[g.op][1]); break }
+      else if (['NOT','BUF'].includes(g.op)) invert=invert!==(g.op==='NOT')
+      else break
+      n=g.ins[0]
+    }
+    const listed=pins.map(p=>({pin:p.pin,name:p.name,side:p.direction==='input' || p.direction==='inout' && Number(p.pin)<=d.pins.length/2 ? -1 : 1,clock:clocks.has(p.pin)}))
+    return {shape,invert:shape!==null && invert,open:shape!==null && open,pins:listed}
+  }).sort((a,b)=>Math.min(...a.pins.map(p=>+p.pin))-Math.min(...b.pins.map(p=>+p.pin)))
+}
+
 export function open(part,{supply,delay}) {
   const d=described.get(part.ic)
   if (!d) throw Error('模擬できない型番です: '+part.ic)

@@ -98,6 +98,9 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;p
 .part .num{font-size:9.5px;fill:var(--ink-dim)}
 .part .pinname{font-size:11px}
 .part .bar{text-decoration:overline}
+.part .cut{stroke:var(--ink);stroke-width:1}
+.part .lead{fill:none;stroke:var(--ink);stroke-width:1.2}
+.part .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .part .unproven{font-size:11px;fill:var(--ink-dim)}
 .part .frame{fill:none;stroke:none}
 .part.on .frame,.part:focus-visible .frame{stroke:var(--control);stroke-width:2.5}

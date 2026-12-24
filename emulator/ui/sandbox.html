@@ -34,10 +34,11 @@
         <label>電源 <select id="supply"></select></label>
         <span>遅延 <span id="delay" class="seg" role="group" aria-label="遅延の値"><button data-v="typ">代表値</button><button data-v="max">最大値</button><button data-v="zero" title="遅延を数えず、論理段 Δ の順だけを見る">論理段だけ</button></span></span>
         <button id="undo" title="Ctrl+Z">元に戻す</button><button id="redo" title="Ctrl+Y">やり直す</button>
-        <button id="fit">全体を表示</button>
       </div>
       <svg id="board" role="application" aria-label="基板。端子を 2 つ続けて選ぶとつながります"></svg>
-      <div class="legend" id="legend" aria-label="線の見分け方"></div>
+      <div id="foot"><div class="legend" id="legend" aria-label="線の見分け方"></div>
+        <span>IC の形 <span id="look" class="seg" role="group" aria-label="IC の形"><button data-v="dip">DIP</button><button data-v="symbol">論理シンボル</button></span></span>
+        <button id="fit">全体を表示</button></div>
     </section>
     <section id="scope" class="pane"><h2>動いた順</h2>
       <div class="head"><span id="scopeTitle"></span><span id="verdict"></span>

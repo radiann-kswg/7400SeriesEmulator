@@ -5,7 +5,7 @@ export const FORMAT='7400-sandbox'
 const NAME=/^[A-Za-z][A-Za-z0-9_]*$/
 const copy=doc=>structuredClone(doc)
 
-export const empty=()=>({format:FORMAT,version:1,supply:5,delay:'typ',step:1000,inputs:[],parts:[],leds:{},pulls:{},groups:[],events:[{}],layout:{}})
+export const empty=()=>({format:FORMAT,version:1,supply:5,delay:'typ',look:'dip',step:1000,inputs:[],parts:[],leds:{},pulls:{},groups:[],events:[{}],layout:{}})
 
 // すべての結線を {id, net, set} で並べる。set(null) で外す。
 function links(doc) {
@@ -146,6 +146,7 @@ export function normalize(raw) {
   if (raw.format!==undefined && (raw.format!==FORMAT || raw.version!==1)) throw Error('この版では読めない形式です: '+raw.format+' '+raw.version)
   const doc={...empty(),...copy(raw),format:FORMAT,version:1}
   if (!Array.isArray(doc.groups) || doc.groups.some(g=>typeof g?.name!=='string' || !Array.isArray(g.nets))) throw Error('groups は {name, nets} の並びで書いてください。')
+  if (!['dip','symbol'].includes(doc.look)) throw Error('look は dip か symbol で書いてください: '+doc.look)
   if (!Array.isArray(doc.events) || !doc.events.length) doc.events=[{}]
   for (const p of doc.parts) if (p.ic) p.pins ??= {}
   if (!raw.leds) {

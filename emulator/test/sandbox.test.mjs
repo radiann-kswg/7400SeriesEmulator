@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {simulate} from '../engine.mjs'
-import {open,plain,run} from '../timed.mjs'
+import {open,plain,run,wirable} from '../timed.mjs'
 import * as edit from '../sandbox.mjs'
 import {moments,readout} from '../observe.mjs'
 
@@ -297,6 +297,22 @@ test('the 74x10 pins agree with the checked pin table',{skip:ready && existsSync
   const {pins}=JSON.parse(readFileSync(sheet10))
   assert.deepEqual(Object.fromEntries(pinsOf('74x10').map(p=>[p.pin,[p.name,p.direction]])),
     Object.fromEntries(Object.entries(pins).map(([n,p])=>[n,[p.name,p.dir]])))
+})
+
+icTest('logic symbols show every wirable pin once, and only single gates become gate shapes',()=>{
+  const units=id=>library.symbol(id).map(u=>[(u.invert ? '!' : '')+(u.shape ?? '箱')+(u.open ? ' OC' : ''),...[-1,1].map(side=>u.pins.filter(p=>p.side===side).map(p=>Number(p.pin)))])
+  for (const p of library.list().filter(p=>p.use))
+    assert.deepEqual(library.symbol(p.id).flatMap(u=>u.pins.map(q=>q.pin)).sort(),p.pins.filter(q=>wirable(q.direction)).map(q=>q.pin).sort(),p.id)
+  assert.deepEqual(units('74x00'),[['!AND',[1,2],[3]],['!AND',[4,5],[6]],['!AND',[9,10],[8]],['!AND',[12,13],[11]]])
+  assert.deepEqual(units('74x02')[0],['!OR',[2,3],[1]])
+  assert.deepEqual(units('74x03')[0],['!AND OC',[1,2],[3]])
+  assert.deepEqual(units('4077')[0],['!XOR',[1,2],[3]])
+  assert.deepEqual(units('74x07')[0],['BUF OC',[1],[2]])
+  assert.deepEqual(units('74x125')[0],['箱',[1,2],[3]])   // 三状態は門の形にしない
+  assert.deepEqual(units('74x51').map(u=>u[0]),['箱','箱'])
+  assert.deepEqual(library.symbol('74x74').map(u=>u.pins.filter(p=>p.clock).map(p=>p.pin)),[['3'],['11']])
+  assert.throws(()=>edit.normalize({inputs:[],parts:[],look:'round'}),/look/)
+  assert.equal(edit.normalize({inputs:[],parts:[]}).look,'dip')
 })
 
 icTest('a miswired expectation is caught, and unknown parts are refused with a reason',()=>{

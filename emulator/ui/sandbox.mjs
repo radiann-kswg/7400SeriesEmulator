@@ -78,11 +78,41 @@ function shape(id) {
   const p=doc.parts.find(p=>p.ref===id)
   if (!p.ic) return {kind:'gate',id,x,y,w:WIDTH,h:Math.max(p.in.length*PITCH+24,60),part:p,
     pins:[...p.in.map((_,i)=>({id:id+'.in'+i,x:-10,y:24+i*PITCH,side:-1,num:'',name:'入力 '+(i+1)})),{id:id+'.out',x:WIDTH+10,y:24,side:1,num:'',name:'出力'}]}
-  const info=catalog.get(p.ic), n=info?.pins.length ?? 14, half=n/2
-  return {kind:'ic',id,x,y,w:WIDTH,h:half*PITCH+12,part:p,info,
-    pins:(info?.pins ?? []).map((q,i)=>({id:id+'.'+q.pin,num:q.pin,name:q.name,
-      fixed:!wirable(q.direction),
-      x:i<half ? -10 : WIDTH+10,y:18+(i<half ? i : n-1-i)*PITCH,side:i<half ? -1 : 1}))}
+  return {kind:'ic',id,x,y,part:p,info:catalog.get(p.ic),...outline(id,p.ic)}
+}
+
+// IC の外形。DIP は実物の端子の並び、論理シンボルは回路ごとの枠に分け、入力を左、出力を右に置く。
+const symbols=new Map()
+function outline(id,ic) {
+  const info=catalog.get(ic), pin=(q,x,y,side,more)=>({id:id+'.'+q.pin,num:q.pin,name:q.name,x,y,side,...more})
+  if (!info || doc.look!=='symbol') {
+    const n=info?.pins.length ?? 14, half=n/2
+    return {w:WIDTH,h:half*PITCH+12,pins:(info?.pins ?? []).map((q,i)=>pin(q,i<half ? -10 : WIDTH+10,18+(i<half ? i : n-1-i)*PITCH,i<half ? -1 : 1,{fixed:!wirable(q.direction)}))}
+  }
+  if (!symbols.has(ic)) symbols.set(ic,library.symbol(ic))
+  const units=symbols.get(ic), pins=[], cells=[]
+  let y=0
+  for (const u of units) {
+    const sides=[-1,1].map(side=>u.pins.filter(q=>q.side===side)), rows=Math.max(...sides.map(a=>a.length)), h=Math.max(rows*PITCH,u.shape ? 40 : 0)+8
+    for (const list of sides) list.forEach((q,i)=>pins.push(pin(q,q.side<0 ? -10 : WIDTH+10,y+h/2+(u.shape ? i-(list.length-1)/2 : i-(rows-1)/2)*PITCH,q.side,
+      {clock:q.clock,lift:Boolean(u.shape),low:!u.shape && /^~\{/.test(q.name)})))
+    cells.push({...u,y,h})
+    y+=h
+  }
+  return {w:WIDTH,h:y,pins,cells}
+}
+// 門の記号（MIL）。[輪郭, 出力側の先端, 入力線の終わり]
+const GATES={BUF:['M38 -13L64 0L38 13Z',64,38],AND:['M36 -14H50A14 14 0 0 1 50 14H36Z',64,36],OR:['M34 -14Q44 0 34 14C50 14 60 9 66 0C60 -9 50 -14 34 -14Z',66,42]}
+GATES.XOR=[GATES.OR[0]+'M29 -14Q39 0 29 14',66,42]
+function drawCell(c,pins) {
+  if (!c.shape) return []
+  const [d,tip,back]=GATES[c.shape], mid=c.y+c.h/2, ins=pins.filter(p=>p.side<0 && p.y>c.y && p.y<c.y+c.h), ys=ins.map(p=>p.y), end=tip+(c.invert ? 8 : 0)
+  // 入力が門の背より広いときは、背を上下に延ばして受ける。
+  const wing=Math.max(...ys)-mid>12 && s('path',{class:'lead',d:`M36 ${Math.min(...ys)}V${Math.max(...ys)}`})
+  return [s('path',{class:'lead',d:ins.map(p=>`M0 ${p.y}H${Math.abs(p.y-mid)>12 ? 36 : back}`).join('')+`M${end} ${mid}H${WIDTH}`}),wing,
+    s('path',{class:'gate',d,transform:`translate(0 ${mid})`}),c.invert && s('circle',{class:'gate',cx:tip+4,cy:mid,r:4}),
+    // ひし形と下線は、開放形の出力の印。
+    c.open && s('path',{class:'gate',d:`M${end+6} ${mid}l5 -5l5 5l-5 5zM${end+6} ${mid+8}h10`})]
 }
 const ids=()=>[...doc.inputs,...doc.parts.map(p=>p.ref),...Object.keys(doc.leds)]
 let shown={}   // 見ている時点の値
@@ -129,7 +159,7 @@ function drawBoard() {
     const labels=g.kind==='ic' || g.kind==='gate' ? [
       s('text',{class:'name on-bar',x:g.w/2,y:-6,'text-anchor':'middle'},g.id+'　'+(g.part.ic ? title(g.part) : g.part.model)),
       ...g.pins.flatMap(p=>[
-        s('text',{class:'pinname'+(/^~\{/.test(p.name) ? ' bar' : ''),x:p.side<0 ? 7 : g.w-7,y:p.y+4,'text-anchor':p.side<0 ? 'start' : 'end'},plain(p.name)),
+        s('text',{class:'pinname'+(/^~\{/.test(p.name) ? ' bar' : ''),x:p.side<0 ? (p.clock ? 13 : p.lift ? 4 : 7) : g.w-(p.lift ? 4 : 7),y:p.y+(p.lift ? -3 : 4),'text-anchor':p.side<0 ? 'start' : 'end'},plain(p.name)),
         p.num && s('text',{class:'num',x:p.x+p.side*9,y:p.y-5,'text-anchor':p.side<0 ? 'end' : 'start'},p.num)]),
       g.info && s('text',{class:'unproven',x:g.w/2,y:g.h+15,'text-anchor':'middle'},unproven(g.part))] : []
     const v=g.kind==='led' ? valueOf(doc.leds[id]) : g.kind==='switch' ? 'v'+inputNow(id) : ''
@@ -142,7 +172,10 @@ function drawBoard() {
         s('text',{class:'glyph',x:18,y:22,'text-anchor':'middle'},{vX:'?',vZ:'~',vC:'!'}[v] ?? ''),
         s('text',{class:'name',x:52,y:22},(doc.leds[id] ?? id)+(v==='free' ? '' : ' '+(v==='vC' ? '競合' : v.slice(1))))] :
       [s('rect',{class:'body',x:0,y:0,width:g.w,height:g.h}),s('rect',{class:'head-bar',x:-.75,y:-20,width:g.w+1.5,height:20}),
-        g.kind==='ic' && s('path',{class:'head-bar',d:`M${g.w/2-7} 0a7 7 0 0 0 14 0`})]
+        g.kind==='ic' && !g.cells && s('path',{class:'head-bar',d:`M${g.w/2-7} 0a7 7 0 0 0 14 0`}),
+        ...(g.cells ?? []).flatMap(c=>[c.y>0 && s('path',{class:'cut',d:`M0 ${c.y}H${g.w}`}),...drawCell(c,g.pins)]),
+        ...g.pins.map(p=>p.clock && s('path',{class:'lead',d:`M0 ${p.y-5}L9 ${p.y}L0 ${p.y+5}`})),
+        ...g.pins.map(p=>p.low && s('circle',{class:'gate',cx:p.side<0 ? -3 : g.w+3,cy:p.y,r:3}))]
     const lift=g.kind==='ic' || g.kind==='gate' ? 20 : 0
     return s('g',{class:'part '+(g.kind==='led' || g.kind==='switch' ? g.kind+' ' : '')+(on ? 'on ' : '')+(g.kind==='led' ? v : ''),
       transform:`translate(${g.x} ${g.y})`,'data-part':id,'data-id':'part:'+id,tabindex:0,role:'group','aria-label':id+(g.part?.ic ? ' '+title(g.part) : '')},
@@ -382,7 +415,7 @@ function render() {
   // 描き直しても、押していたボタンに焦点を残す。
   const key=document.activeElement?.dataset?.key
   $('supply').value=String(doc.supply)
-  for (const b of $('delay').children) b.setAttribute('aria-pressed',String(b.dataset.v===doc.delay))
+  for (const [id,v] of [['delay',doc.delay],['look',doc.look]]) for (const b of $(id).children) b.setAttribute('aria-pressed',String(b.dataset.v===v))
   $('title').textContent=doc.title ?? ''
   $('undo').disabled=!past.length; $('redo').disabled=!future.length
   if (selected?.startsWith('net:') ? !edit.terminals(doc).some(t=>'net:'+t.net===selected) : !ids().includes(selected)) selected=null
@@ -476,7 +509,7 @@ addEventListener('keydown',e=>{
 function put(kind) {
   const r=$('board').getBoundingClientRect(), all=ids().map(shape)
   let x=Math.round((r.width/2-view.x)/view.k/12)*12-48, y=Math.round((r.height/3-view.y)/view.k/12)*12-24
-  const size=kind.ic ? [WIDTH,(catalog.get(kind.ic).pins.length/2)*PITCH+12] : [90,36]
+  const form=kind.ic && outline('',kind.ic), size=form ? [form.w,form.h] : [90,36]
   const hits=()=>all.some(g=>x<g.x+g.w+48 && x+size[0]+48>g.x && y<g.y+g.h+36 && y+size[1]+36>g.y)
   for (let i=0;i<400 && hits();i++) { y+=48; if (i%8===7) { y-=384; x+=72 } }
   const {doc:next,id}=edit.add(doc,kind,[x,y])
@@ -513,6 +546,7 @@ $('delay').addEventListener('click',e=>{ const v=e.target.dataset.v; if (v && v!
 $('undo').addEventListener('click',()=>travel(past,future))
 $('redo').addEventListener('click',()=>travel(future,past))
 $('fit').addEventListener('click',fit)
+$('look').addEventListener('click',e=>{ const v=e.target.dataset.v; if (v && v!==doc.look) { commit({...doc,look:v}); fit() } })
 $('addSwitch').addEventListener('click',()=>put('switch'))
 $('addLed').addEventListener('click',()=>put('led'))
 $('more').addEventListener('click',()=>input({}))
