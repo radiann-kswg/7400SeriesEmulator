@@ -32,6 +32,7 @@ main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);gap:18px}
 #verdict{color:var(--green);font-weight:700}#verdict.bad{color:var(--sig-x)}
 #wave{overflow:auto;min-height:0;flex:1;cursor:pointer}
 #wave svg{display:block}
+#path{min-height:1.6em}
 #path b{color:var(--control)}
 #side{padding-right:14px;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:18px}
 #inputs{display:grid;gap:4px}
