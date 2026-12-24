@@ -1,0 +1,466 @@
+import {open as simulate} from '/timed.mjs'
+import * as edit from '/sandbox.mjs'
+
+const $=id=>document.getElementById(id)
+const NS='http://www.w3.org/2000/svg'
+const make=(node,attrs,kids)=>{
+  for (const [k,v] of Object.entries(attrs ?? {})) {
+    if (v===undefined || v===false) continue
+    if (k.startsWith('on')) node.addEventListener(k.slice(2),v)
+    else node.setAttribute(k,v===true ? '' : v)
+  }
+  node.append(...kids.flat().filter(k=>k!==null && k!==undefined && k!==false))
+  return node
+}
+const h=(tag,attrs,...kids)=>make(document.createElement(tag),attrs,kids)
+const s=(tag,attrs,...kids)=>make(document.createElementNS(NS,tag),attrs,kids)
+
+let library=null, catalog=new Map()
+let doc=edit.empty(), sim=null, frames=[], at=0, issues=[]
+let selected=null, from=null, pointer=null, past=[], future=[], view={x:0,y:0,k:1}
+const STORE='7400-sandbox'
+const MAX_EVENTS=1000
+
+const say=(text,bad=false)=>{ $('message').textContent=text; $('message').className=bad ? 'bad' : '' }
+
+// ---- 模擬 ----
+function rerun() {
+  frames=[]; issues=[]
+  sim=simulate(doc,library)
+  issues=library?.check(sim,doc) ?? []
+  for (const e of doc.events) {
+    frames.push(sim.advance(e))
+    if (frames.at(-1).status==='unsettled') break
+  }
+  at=Math.min(at,frames.length-1)
+}
+
+function commit(next,{replace=false,last=false}={}) {
+  const before=doc
+  try { doc=next; rerun() } catch (e) { doc=before; rerun(); render(); say(e.message,true); return false }
+  if (!replace) { past.push(before); if (past.length>200) past.shift(); future=[] }
+  if (last) at=frames.length-1
+  try { localStorage.setItem(STORE,JSON.stringify(doc)) } catch { /* 保存できない設定でも操作は続ける */ }
+  say('')
+  render()
+  return true
+}
+const attempt=f=>{ try { return commit(f()) } catch (e) { say(e.message,true); return false } }
+
+// 入力を 1 つ加える。前の時点を見ているときは、そこから先を捨ててやり直す。
+function input(...events) {
+  if (at<frames.length-1) { doc={...doc,events:doc.events.slice(0,at+1)}; rerun() }
+  if (frames.at(-1)?.status==='unsettled') return say('未整定で止まっています。配線を直すか、前の入力へ戻ってください。',true)
+  if (doc.events.length+events.length>MAX_EVENTS) return say('入力の履歴が '+MAX_EVENTS+' 回に達しました。新しく始めてください。',true)
+  for (const e of events) frames.push(sim.advance(e))
+  doc={...doc,events:[...doc.events,...events]}
+  at=frames.length-1
+  try { localStorage.setItem(STORE,JSON.stringify(doc)) } catch { /* 同上 */ }
+  render()
+}
+const inputNow=n=>doc.events.slice(0,at+1).findLast(e=>n in e)?.[n] ?? 'Z'
+
+// ---- 図形 ----
+const PITCH=24, WIDTH=108
+const plain=name=>name.replace(/^~\{(.*)\}$/,'$1')
+function shape(id) {
+  const [x,y]=doc.layout[id]
+  if (doc.inputs.includes(id)) return {kind:'switch',id,x,y,w:84,h:36,pins:[{id,x:96,y:18,side:1}]}
+  if (id in doc.leds) return {kind:'led',id,x,y,w:36,h:36,pins:[{id,x:-10,y:18,side:-1}]}
+  const p=doc.parts.find(p=>p.ref===id)
+  if (!p.ic) return {kind:'gate',id,x,y,w:WIDTH,h:Math.max(p.in.length*PITCH+24,60),part:p,
+    pins:[...p.in.map((_,i)=>({id:id+'.in'+i,x:-10,y:24+i*PITCH,side:-1,num:'',name:'入力 '+(i+1)})),{id:id+'.out',x:WIDTH+10,y:24,side:1,num:'',name:'出力'}]}
+  const info=catalog.get(p.ic), n=info?.pins.length ?? 14, half=n/2
+  return {kind:'ic',id,x,y,w:WIDTH,h:half*PITCH+12,part:p,info,
+    pins:(info?.pins ?? []).map((q,i)=>({id:id+'.'+q.pin,num:q.pin,name:q.name,
+      fixed:['power','ground','nc','analog','expander'].includes(q.direction) ? q.direction : null,
+      x:i<half ? -10 : WIDTH+10,y:18+(i<half ? i : n-1-i)*PITCH,side:i<half ? -1 : 1}))}
+}
+const ids=()=>[...doc.inputs,...doc.parts.map(p=>p.ref),...Object.keys(doc.leds)]
+const valueOf=net=>net===null ? 'free' : 'v'+(frames[at]?.values[net] ?? 'Z')
+const WORDS={v0:'L',v1:'H',vX:'不定',vZ:'浮き',free:'未接続'}
+
+function curve(a,b) {
+  const reach=Math.max(26,Math.min(110,Math.hypot(a.x-b.x,a.y-b.y)*.42))
+  return `M${a.x} ${a.y}C${a.x+a.side*reach} ${a.y} ${b.x+(b.side ?? 0)*reach} ${b.y} ${b.x} ${b.y}`
+}
+
+function drawBoard() {
+  const board=$('board'), focused=document.activeElement?.closest?.('#board [data-id]')?.dataset.id
+  const nets=new Map(edit.terminals(doc).map(t=>[t.id,t.net])), places=new Map()
+  const parts=ids().map(id=>{
+    const g=shape(id), on=selected===id
+    for (const p of g.pins) places.set(p.id,{x:g.x+p.x,y:g.y+p.y,side:p.side})
+    const pins=g.pins.map(p=>{
+      if (p.fixed) return s('g',{class:'pin fixed'},s('circle',{class:'pad',cx:p.x,cy:p.y,r:3.5}))
+      const net=nets.get(p.id) ?? null, v=valueOf(net)
+      return s('g',{class:'pin '+v+(from===p.id ? ' from' : ''),tabindex:0,role:'button','data-pin':p.id,'data-id':p.id,
+        'aria-label':(g.kind==='switch' ? 'スイッチ ' : g.kind==='led' ? 'LED ' : '')+p.id+' '+plain(p.name ?? '')+' '+WORDS[v]+(net ? ' 線 '+net : '')},
+        s('circle',{class:'hit',cx:p.x,cy:p.y,r:12}),s('circle',{class:'pad',cx:p.x,cy:p.y,r:5}))
+    })
+    const labels=g.kind==='ic' || g.kind==='gate' ? [
+      s('text',{class:'name',x:g.w/2,y:-10,'text-anchor':'middle'},g.id+'　'+(g.part.ic ? title(g.part) : g.part.model)),
+      ...g.pins.flatMap(p=>[
+        s('text',{class:'pinname'+(/^~\{/.test(p.name) ? ' bar' : ''),x:p.side<0 ? 7 : g.w-7,y:p.y+4,'text-anchor':p.side<0 ? 'start' : 'end'},plain(p.name)),
+        p.num && s('text',{class:'num',x:p.x+p.side*9,y:p.y-5,'text-anchor':p.side<0 ? 'end' : 'start'},p.num)])] : []
+    const v=g.kind==='led' ? valueOf(doc.leds[id]) : g.kind==='switch' ? 'v'+inputNow(id) : ''
+    const body=g.kind==='switch' ? [s('rect',{class:'slot',x:0,y:0,width:g.w,height:g.h,rx:3}),
+        s('rect',{class:'knob',x:v==='v1' ? g.w-27 : v==='v0' ? 5 : g.w/2-11,y:5,width:22,height:g.h-10,rx:2}),
+        s('text',{class:'name',x:0,y:-8},id),s('text',{x:v==='v1' ? 18 : g.w-26,y:23},v.slice(1))] :
+      g.kind==='led' ? [s('circle',{class:'halo',cx:18,cy:18,r:26}),s('circle',{class:'lens',cx:18,cy:18,r:15}),
+        s('text',{class:'name',x:42,y:23},doc.leds[id] ?? id)] :
+      [s('rect',{class:'body',x:0,y:0,width:g.w,height:g.h,rx:3}),
+        g.kind==='ic' && s('path',{d:`M${g.w/2-9} 0a9 9 0 0 0 18 0`,fill:'#0b0b0c'})]
+    return s('g',{class:'part '+(g.kind==='led' || g.kind==='switch' ? g.kind+' ' : '')+(on ? 'on ' : '')+(g.kind==='led' ? v : ''),
+      transform:`translate(${g.x} ${g.y})`,'data-part':id,'data-id':'part:'+id,tabindex:0,role:'group','aria-label':id+(g.part?.ic ? ' '+title(g.part) : '')},
+      s('rect',{class:'frame',x:-4,y:-4,width:g.w+8,height:g.h+8,rx:6,'stroke-opacity':on || g.kind==='ic' ? undefined : 0}),...body,...labels,...pins)
+  })
+  const wires=[], over=[], byNet=Map.groupBy(edit.terminals(doc),t=>t.net)
+  for (const [net,ends] of byNet) {
+    // 近い端子から順に継ぎ足す。配線の長さが短くなり、たどりやすい。
+    const left=ends.map(t=>places.get(t.id)).filter(Boolean), joined=left.splice(0,1)
+    // プルの付いた線は、最初の端子の外側に電源か GND の印を出す。
+    if (net in doc.pulls && joined[0]) {
+      const {x,y,side}=joined[0], up=doc.pulls[net]===1, px=x+side*34
+      over.push(s('g',{class:'pull '+valueOf(net)},s('path',{d:`M${x} ${y}H${px}`}),s('path',{d:up ? `M${px} ${y}V${y-7}M${px-7} ${y-7}h14` : `M${px} ${y}V${y+6}M${px-7} ${y+6}h14M${px-4} ${y+9}h8`}),
+        s('text',{x:px+side*11,y:y+4,'text-anchor':side<0 ? 'end' : 'start'},up ? 'H' : 'L')))
+    }
+    while (left.length) {
+      let best=[Infinity]
+      for (const a of joined) for (const b of left) { const d=Math.hypot(a.x-b.x,a.y-b.y); if (d<best[0]) best=[d,a,b] }
+      const d=curve(best[1],best[2])
+      const shown='wire '+valueOf(net)+(selected==='net:'+net ? ' on' : '')
+      wires.push(s('path',{class:shown,d}),s('path',{class:'grab','data-net':net,d}))
+      over.push(s('path',{class:shown+' over',d}))
+      joined.push(best[2]); left.splice(left.indexOf(best[2]),1)
+    }
+  }
+  const start=from && places.get(from)
+  board.classList.toggle('wiring',Boolean(from))
+  board.replaceChildren(s('g',{transform:`translate(${view.x} ${view.y}) scale(${view.k})`},
+    ...parts.length ? [] : [s('text',{class:'name',x:0,y:0},'左の一覧から部品を選ぶと、ここに置きます。')],
+    ...wires,...parts,...over,start && pointer && s('path',{class:'rubber',d:curve(start,{...pointer,side:0})})))
+  if (focused) board.querySelector(`[data-id="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
+}
+
+// 74x00 に族を差し込んだ表示名。74LS00 など。
+const title=p=>{
+  const info=catalog.get(p.ic), family=p.family ?? info?.family
+  return info?.system==='74' ? p.ic.replace('x',family==='TTL' ? '' : family) : p.ic
+}
+
+function fit() {
+  const box=$('board').getBoundingClientRect(), all=ids().map(shape)
+  if (!all.length) { view={x:60,y:80,k:1}; return drawBoard() }
+  const x0=Math.min(...all.map(g=>g.x))-50, y0=Math.min(...all.map(g=>g.y))-44
+  const x1=Math.max(...all.map(g=>g.x+g.w))+(all.some(g=>g.kind==='led') ? 110 : 50), y1=Math.max(...all.map(g=>g.y+g.h))+30
+  const k=Math.max(.35,Math.min(1.5,box.width/(x1-x0),box.height/(y1-y0)))
+  view={k,x:(box.width-(x1-x0)*k)/2-x0*k,y:(box.height-(y1-y0)*k)/2-y0*k}
+  drawBoard()
+}
+
+// ---- 動いた順 ----
+function drawWave() {
+  const f=frames[at], head=$('scopeTitle')
+  if (!f) return
+  const event=doc.events[at], what=Object.entries(event).map(([n,v])=>n+'='+v).join('、')
+  head.textContent=(at+1)+' / '+frames.length+' 回目の入力'+(what ? '　'+what : '')
+  const words={settled:'整定しました',moving:'まだ動いています（区間の終わりで予約が残っています）',unsettled:'未整定のため止めました'}
+  $('verdict').textContent=words[f.status]; $('verdict').className=f.status==='settled' ? '' : 'bad'
+  $('more').hidden=f.status!=='moving' || at<frames.length-1
+  $('prev').disabled=at===0; $('next').disabled=at>=frames.length-1
+  const LIMIT=240, changes=f.changes.slice(0,LIMIT)
+  const moments=[...new Map(changes.map(c=>[c.time+':'+c.delta,c])).values()]
+  const names=[...new Set(changes.map(c=>c.net))], left=92, width=Math.max(320,$('wave').clientWidth-8)
+  if (!names.length) { $('wave').replaceChildren(h('p',{class:'empty'},'この入力で変わった線はありません。')); $('path').textContent=''; return }
+  // 横軸は ns。同じ時刻の Δ 段は、重ならないように少しずつ右へずらす。
+  const span=Math.max(1,moments.at(-1).time-f.time), room=Math.max(0,width-left-90-moments.length*10), x=new Map()
+  moments.forEach((m,i)=>x.set(m.time+':'+m.delta,left+16+(m.time-f.time)/span*room+i*Math.max(10,span===1 ? 44 : 10)))
+  const end=Math.max(width-14,...x.values())+0, row=28, top=22, y=(n,v)=>top+names.indexOf(n)*row+(v===1 ? 5 : v===0 ? 21 : 13)
+  const kids=[]
+  let shown=-Infinity
+  for (const m of moments) {
+    const px=x.get(m.time+':'+m.delta)
+    if (px-shown>46 || moments.length<24) kids.push(s('path',{class:'rule',d:`M${px} ${top}V${top+names.length*row}`,'stroke-width':1}))
+    if (px-shown>46) { kids.push(s('text',{class:'tick',x:px,y:13,'text-anchor':'middle'},span===1 && m.delta ? 'Δ'+m.delta : m.time-f.time+' ns')); shown=px }
+  }
+  for (const n of names) {
+    kids.push(s('text',{x:4,y:top+names.indexOf(n)*row+17},n))
+    const own=changes.filter(c=>c.net===n)
+    let px=left, value=own[0].before
+    for (const c of [...own,null]) {
+      const to=c ? x.get(c.time+':'+c.delta) : end
+      kids.push(s('path',{class:'v'+value,d:`M${px} ${y(n,value)}H${to}`}))
+      if (c) { kids.push(s('path',{class:'v'+c.after,d:`M${to} ${y(n,value)}V${y(n,c.after)}`})); value=c.after; px=to }
+    }
+  }
+  const p=f.path
+  if (p) {
+    let last=null
+    const start=p.from===null ? null : changes.find(c=>c.net===p.from && c.time===f.time)
+    if (start) last=[x.get(start.time+':'+start.delta),y(start.net,start.after)]
+    for (const hop of p.hops) {
+      const c=changes.findLast(c=>c.net===hop.net && c.time===hop.time)
+      if (!c) continue
+      const next=[x.get(c.time+':'+c.delta),y(c.net,c.after)]
+      if (last) kids.push(s('path',{class:'hop',d:`M${last}L${next}`}))
+      kids.push(s('circle',{class:'dot',cx:next[0],cy:next[1],r:4}))
+      last=next
+    }
+  }
+  $('wave').replaceChildren(s('svg',{width:end+14,height:top+names.length*row+6,role:'img','aria-label':'変わった線を、変わった順に並べた波形'},...kids))
+  const unknown=p?.hops.filter(q=>q.source==='missing').length ?? 0
+  $('path').replaceChildren(...p?.hops.length ? [f.status==='settled' ? 'いちばん遅い経路　' : '最後の変化までの経路　',h('b',{},(p.hops.length>8 ? '… → ' : '')+[p.from,...p.hops.map(q=>q.net)].filter(Boolean).slice(-9).join(' → ')),
+    '　'+p.ns+' ns'+(unknown ? '（遅延の出典がない '+unknown+' 段は 0 ns として数えています）' : '')] : [],
+    f.changes.length>LIMIT ? '　最初の '+LIMIT+' 回の変化だけを描いています（全 '+f.changes.length+' 回）。' : '')
+}
+
+// ---- 右の欄 ----
+function drawInputs() {
+  $('inputs').replaceChildren(...doc.inputs.length ? doc.inputs.map(n=>{
+    const now=inputNow(n)
+    return h('div',{},h('b',{},n),
+      h('span',{class:'seg',role:'group','aria-label':n},[0,1,'Z'].map(v=>h('button',{'aria-pressed':String(now===v),'data-key':n+v,onclick:()=>input({[n]:v})},String(v)))),
+      h('button',{class:'pulse','data-key':n+'p',title:'反転して戻す',disabled:now!==0 && now!==1,onclick:()=>input({[n]:1-now},{[n]:now})},'1 回打つ'))
+  }) : [h('p',{class:'empty'},'スイッチを置くと、ここで 0・1・Z を切り替えられます。')])
+}
+
+const link=(url,text)=>/^https:\/\//.test(url ?? '') ? h('a',{href:url,target:'_blank',rel:'noreferrer'},text) : text
+function drawSelected() {
+  const box=$('selected'), rows=[]
+  const row=(name,...value)=>rows.push(h('dt',{},name),h('dd',{},...value))
+  const net=selected?.startsWith('net:') ? selected.slice(4) : null
+  box.hidden=!selected
+  if (!selected) return box.replaceChildren()
+  let heading, actions=[]
+  if (net!==null) {
+    const ends=edit.terminals(doc).filter(t=>t.net===net)
+    heading='線 '+net
+    row('名前',h('input',{value:net,'aria-label':'線の名前',onchange:e=>{ const to=e.target.value.trim(); if (attempt(()=>edit.renameNet(doc,net,to))) select('net:'+to); else e.target.value=net }}))
+    row('値',WORDS[valueOf(net)])
+    row('つながっている端子',h('div',{class:'actions'},ends.map(t=>h('button',{title:'外す','aria-label':t.id+' を外す',onclick:()=>attempt(()=>edit.disconnect(doc,t.id))},t.id+' を外す'))))
+    const now=doc.pulls[net]
+    row('抵抗',h('span',{class:'seg',role:'group','aria-label':'プル'},[[1,'H へ'],[0,'L へ'],[null,'なし']].map(([v,t])=>
+      h('button',{'aria-pressed':String((now ?? null)===v),onclick:()=>attempt(()=>edit.pull(doc,ends[0].id,v))},t))))
+  } else if (doc.inputs.includes(selected)) {
+    heading='スイッチ '+selected
+    row('名前',h('input',{value:selected,'aria-label':'スイッチの名前',onchange:e=>{ const to=e.target.value.trim(), old=selected; if (attempt(()=>edit.renameNet(doc,old,to))) select(to); else e.target.value=old }}))
+  } else if (selected in doc.leds) heading='LED '+selected
+  else {
+    const p=doc.parts.find(p=>p.ref===selected), info=p.ic && catalog.get(p.ic)
+    heading=p.ref+'　'+(p.ic ? title(p) : p.model)
+    if (!p.ic) row('種類','真理値表の素の部品（遅延 0）')
+    if (info) {
+      const family=p.family ?? info.family, sheet=info.timing[family]
+      row('機能',info.title || '名称の記録なし')
+      if (info.families.length>1) row('族',h('select',{'aria-label':'族',onchange:e=>attempt(()=>{
+        const next=structuredClone(doc), q=next.parts.find(q=>q.ref===selected); q.family=e.target.value; return next })},
+        info.families.map(f=>h('option',{value:f,selected:f===family},library.families[f].title+(info.timing[f] ? '' : '（遅延は未検証）')))))
+      const url=info.reference.match(/https:\/\/\S+/)?.[0]
+      row('論理と端子の出典',link(url,info.reference.replace(/;?\s*https:\/\/\S+/,'') || '資料を開く'))
+      row('遅延の出典',...sheet ? [link(sheet.url,[sheet.maker,sheet.device,sheet.doc,'p.'+sheet.page].filter(Boolean).join(' ')),
+        sheet.cond ? '　'+sheet.cond : '　代表値は 25 ℃・CL 50 pF、最大値は −40〜85 ℃',info.system==='74' ? '。論理の出典の品とは別の場合があります。' : ''] :
+        ['未検証。この族の値を資料で照合していないため、0 ns で動かします。'])
+      if (info.note) row('扱い',info.note)
+    }
+  }
+  if (net===null) actions=[h('button',{onclick:drop},'消す')]
+  box.replaceChildren(h('h2',{},heading),h('dl',{},...rows),h('div',{class:'actions'},...actions))
+}
+
+function drawDiagnostics() {
+  const f=frames[at], items=[]
+  const add=(text,target,level='bad')=>items.push(h('li',{},h('button',{class:level,onclick:()=>select(target)},text)))
+  for (const d of f?.diagnostics ?? []) {
+    if (d.kind==='conflict') add('線 '+d.net+' で '+d.drivers.map(x=>x.replace('input.','スイッチ ')).join(' と ')+' が違う値を出しています。',
+      'net:'+d.net)
+    if (d.kind==='floating') add(d.ref+' の '+d.pin+' 番（線 '+d.net+'）が浮いています。'+(d.reads==='X' ? '値は決まりません。' : d.reads===1 ? 'TTL なので H と読みます。' : 'L と読みます。'),'net:'+d.net)
+  }
+  for (const d of issues) {
+    if (d.kind==='supply') add(d.ref+' の電源は '+d.range.join('〜')+' V です。'+d.supply+' V は範囲外です。',d.ref)
+    if (d.kind==='level') add(d.from+' の '+d.level+' は'+(d.level==='H' ? '最低 '+d.out+' V、'+d.to+' は '+d.need+' V 以上が必要です。プルアップか HCT を検討してください。' :
+      '最大 '+d.out+' V、'+d.to+' は '+d.need+' V 以下が必要です。'),'net:'+d.net)
+    if (d.kind==='unknown-level') add(d.from+' と '+d.to+' の電圧は照合していません。','net:'+d.net,'note')
+  }
+  const strong=items.length
+  for (const d of f?.diagnostics ?? []) if (d.kind==='open')
+    add(d.ref+' の未接続の入力 '+d.pins.length+' 本（'+d.pins.join('・')+' 番）は '+(d.reads==='X' ? '不定' : d.reads===1 ? 'H' : 'L')+' と読みます。',d.ref,'note')
+  $('alerts').textContent=strong ? strong+' 件' : 'なし'
+  $('diagnostics').replaceChildren(...items)
+}
+
+function render() {
+  // 描き直しても、押していたボタンに焦点を残す。
+  const key=document.activeElement?.dataset?.key
+  $('supply').value=String(doc.supply)
+  for (const b of $('delay').children) b.setAttribute('aria-pressed',String(b.dataset.v===doc.delay))
+  $('undo').disabled=!past.length; $('redo').disabled=!future.length
+  if (selected?.startsWith('net:') ? !edit.terminals(doc).some(t=>'net:'+t.net===selected) : !ids().includes(selected)) selected=null
+  drawInputs(); drawSelected(); drawDiagnostics(); drawBoard(); drawWave()
+  if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus()
+}
+function select(id) { selected=id; drawSelected(); drawBoard() }
+function drop() {
+  if (!selected || selected.startsWith('net:')) return
+  const id=selected
+  selected=null
+  attempt(()=>edit.remove(doc,id))
+}
+const step=(a,b)=>{ if (!a.length) return; b.push(doc); commit(a.pop(),{replace:true}) }
+
+// ---- 端子・部品・基板の操作 ----
+const toBoard=e=>{ const r=$('board').getBoundingClientRect(); return {x:(e.clientX-r.left-view.x)/view.k,y:(e.clientY-r.top-view.y)/view.k} }
+function press(pin) {
+  if (!from) { from=pin; pointer=null; say('つなぐ相手の端子を選んでください。Esc でやめます。'); return drawBoard() }
+  const a=from
+  from=null; pointer=null
+  if (a===pin) {
+    const net=edit.netOf(doc,pin)
+    say('')
+    return select(net===null ? pin.split('.')[0] : 'net:'+net)
+  }
+  if (!attempt(()=>edit.connect(doc,a,pin))) drawBoard()
+}
+let drag=null
+$('board').addEventListener('pointerdown',e=>{
+  if (e.button) return
+  const pin=e.target.closest('[data-pin]')?.dataset.pin
+  if (pin) return press(pin)
+  const net=e.target.closest('[data-net]')?.dataset.net
+  if (net) { from=null; return select('net:'+net) }
+  if (from) { from=null; say(''); return drawBoard() }
+  const part=e.target.closest('[data-part]')?.dataset.part
+  drag={part,start:[e.clientX,e.clientY],origin:part ? doc.layout[part] : [view.x,view.y],moved:false,before:doc}
+  $('board').setPointerCapture(e.pointerId)
+  if (!part) $('board').classList.add('pan')
+})
+$('board').addEventListener('pointermove',e=>{
+  if (from) { pointer=toBoard(e); return drawBoard() }
+  if (!drag) return
+  const dx=e.clientX-drag.start[0], dy=e.clientY-drag.start[1]
+  if (!drag.moved && Math.hypot(dx,dy)<4) return
+  drag.moved=true
+  if (drag.part) {
+    const snap=v=>Math.round(v/12)*12
+    doc={...doc,layout:{...doc.layout,[drag.part]:[snap(drag.origin[0]+dx/view.k),snap(drag.origin[1]+dy/view.k)]}}
+  } else view={...view,x:drag.origin[0]+dx,y:drag.origin[1]+dy}
+  drawBoard()
+})
+$('board').addEventListener('pointerup',()=>{
+  if (!drag) return
+  const d=drag
+  drag=null
+  $('board').classList.remove('pan')
+  if (!d.moved) {
+    if (d.part && d.part===selected && doc.inputs.includes(d.part)) return input({[d.part]:inputNow(d.part)===1 ? 0 : 1})
+    return select(d.part ?? null)
+  }
+  if (d.part) { const after=doc; doc=d.before; commit(after); select(d.part) }
+})
+$('board').addEventListener('wheel',e=>{
+  e.preventDefault()
+  const r=$('board').getBoundingClientRect(), k=Math.max(.3,Math.min(3,view.k*Math.exp(-e.deltaY*.0015))), px=e.clientX-r.left, py=e.clientY-r.top
+  view={k,x:px-(px-view.x)*k/view.k,y:py-(py-view.y)*k/view.k}
+  drawBoard()
+},{passive:false})
+$('board').addEventListener('keydown',e=>{
+  const pin=e.target.closest('[data-pin]')?.dataset.pin, part=e.target.closest('[data-part]')?.dataset.part
+  const move={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key]
+  if (['Enter',' '].includes(e.key)) { e.preventDefault(); if (pin) press(pin); else if (part) select(part) }
+  else if (move && part && !pin) { e.preventDefault(); const [x,y]=doc.layout[part]; commit({...doc,layout:{...doc.layout,[part]:[x+move[0],y+move[1]]}}); select(part) }
+})
+addEventListener('keydown',e=>{
+  if (e.target.closest?.('input,select')) return
+  if (e.key==='Escape') { from=null; pointer=null; say(''); select(null) }
+  else if (e.key==='Delete' || e.key==='Backspace') drop()
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); if (e.shiftKey) step(future,past); else step(past,future) }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='y') { e.preventDefault(); step(future,past) }
+})
+
+// 見えている範囲の中央から、重ならない場所を探して置く。
+function put(kind) {
+  const r=$('board').getBoundingClientRect(), all=ids().map(shape)
+  let x=Math.round((r.width/2-view.x)/view.k/12)*12-48, y=Math.round((r.height/3-view.y)/view.k/12)*12-24
+  const size=kind.ic ? [WIDTH,(catalog.get(kind.ic).pins.length/2)*PITCH+12] : [90,36]
+  const hits=()=>all.some(g=>x<g.x+g.w+48 && x+size[0]+48>g.x && y<g.y+g.h+36 && y+size[1]+36>g.y)
+  for (let i=0;i<400 && hits();i++) { y+=48; if (i%8===7) { y-=384; x+=72 } }
+  const {doc:next,id}=edit.add(doc,kind,[x,y])
+  if (commit(next)) { select(id); const p=shape(id); if (p.x*view.k+view.x>r.width-160 || (p.y+p.h)*view.k+view.y>r.height) fit() }
+}
+
+// ---- 部品の一覧 ----
+const SYSTEMS=[['','すべて'],['74','74 系'],['4000','4000 系'],['К155','К155'],['DIP','汎用']]
+let system='', all=[]
+const latin=t=>t.toUpperCase().replace(/[АВЕКМНОРСТХЛИДГ]/g,c=>({А:'A',В:'B',Е:'E',К:'K',М:'M',Н:'N',О:'O',Р:'R',С:'S',Т:'T',Х:'H',Л:'L',И:'I',Д:'D',Г:'G'})[c])
+function drawParts() {
+  const words=latin($('query').value.trim()).split(/\s+/).filter(Boolean)
+  const match=p=>words.every(w=>{
+    const id=latin(p.id), number=w.replace(/^74(HCT|HC|ALS|AS|LS|S|F)?(?=\d)/,'74X')
+    return id.includes(w) || id.includes(number) || latin(p.title).includes(w)
+  })
+  const hits=all.filter(p=>(!system || p.system===system) && match(p)), use=hits.filter(p=>p.use), off=hits.filter(p=>p.excluded)
+  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},h('b',{},p.id),h('i',{},Object.keys(p.timing).length ? '遅延の出典あり' : '遅延は未検証'),h('span',{},p.title)))),
+    ...words.length ? off.slice(0,40).map(p=>h('li',{},h('div',{class:'off'},h('b',{},p.id),h('i',{},'置けません'),h('span',{},p.title+'　'+p.excluded)))) : []]
+  $('parts').replaceChildren(...rows)
+  $('count').textContent=use.length+' 型番を置けます。'+(off.length ? words.length ? '置けない型番 '+off.length+' 件は理由を添えています。' : '置けない型番は検索すると理由が出ます。' : '')
+}
+$('query').addEventListener('input',drawParts)
+$('systems').append(...SYSTEMS.map(([v,t])=>h('button',{'aria-pressed':String(v===system),onclick:e=>{
+  system=v
+  for (const b of $('systems').children) b.setAttribute('aria-pressed',String(b===e.currentTarget))
+  drawParts()
+}},t)))
+
+// ---- 上の操作 ----
+$('supply').append(...[2,3.3,4.5,5,6,10,12,15].map(v=>h('option',{value:v},v+' V')))
+$('supply').addEventListener('change',e=>commit({...doc,supply:Number(e.target.value)}))
+$('delay').addEventListener('click',e=>{ const v=e.target.dataset.v; if (v && v!==doc.delay) commit({...doc,delay:v}) })
+$('undo').addEventListener('click',()=>step(past,future))
+$('redo').addEventListener('click',()=>step(future,past))
+$('fit').addEventListener('click',fit)
+$('addSwitch').addEventListener('click',()=>put('switch'))
+$('addLed').addEventListener('click',()=>put('led'))
+$('more').addEventListener('click',()=>input({}))
+const go=i=>{ at=i; render() }
+$('prev').addEventListener('click',()=>go(at-1))
+$('next').addEventListener('click',()=>go(at+1))
+function load(raw) {
+  let next
+  try { next=edit.normalize(raw) } catch (e) { say(e.message,true); return false }
+  selected=null; from=null; at=0
+  if (!commit(next,{last:true})) return false
+  fit()
+  return true
+}
+$('new').addEventListener('click',()=>{ load(edit.empty()); say('新しい回路にしました。Ctrl+Z で前の回路に戻せます。') })
+$('save').addEventListener('click',()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,1)],{type:'application/json'}))
+  h('a',{href:url,download:'sandbox.json'}).click()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+})
+$('open').addEventListener('change',async e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if (!file) return
+  if (file.size>2e6) return say('2 MB を超えるファイルは開けません。',true)
+  try { load(JSON.parse(await file.text())) } catch { say('JSON として読めないファイルです。',true) }
+})
+const EXAMPLES={half_adder:'半加算器',counter:'4 ビットカウンタ',jk_latch:'JK ラッチ',mixed_family:'LS から HC へつなぐ'}
+$('example').append(...Object.entries(EXAMPLES).map(([v,t])=>h('option',{value:v},t)))
+const example=async id=>load(await (await fetch('/sandbox/'+id+'.json')).json())
+$('example').addEventListener('change',e=>{ const id=e.target.value; e.target.value=''; if (id) example(id) })
+new ResizeObserver(()=>drawWave()).observe($('wave'))
+
+try {
+  library=await import('/catalog.mjs')
+  all=library.list()
+  catalog=new Map(all.filter(p=>p.use).map(p=>[p.id,p]))
+} catch (e) {
+  console.error(e)
+}
+drawParts()
+let saved=null
+try { saved=JSON.parse(localStorage.getItem(STORE)) } catch { /* 壊れた保存は使わない */ }
+if (!library) { load(saved ?? edit.empty()); say('IC の一覧を読めません。git submodule update --init --recursive を実行してから開き直してください。',true) }
+else if (!saved || !load(saved)) await example('half_adder')
+past=[]; future=[]; render()

@@ -1,7 +1,7 @@
 {
   "name": "7400-series-emulator",
   "version": "0.1.0-local",
-  "files": ["emulator/*.mjs", "emulator/*.json", "emulator/cpu/**/*.mjs", "emulator/cpu/**/*.json", "emulator/reference.py", "emulator/examples/*.json", "emulator/ui/*.mjs", "emulator/ui/*.html", "emulator/ui/*.css", "emulator/test/*.mjs", "THIRD_PARTY.md"],
+  "files": ["emulator/*.mjs", "emulator/*.json", "emulator/cpu/**/*.mjs", "emulator/cpu/**/*.json", "emulator/reference.py", "emulator/examples/*.json", "emulator/examples/sandbox/*.json", "emulator/ui/*.mjs", "emulator/ui/*.html", "emulator/ui/*.css", "emulator/test/*.mjs", "THIRD_PARTY.md"],
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },

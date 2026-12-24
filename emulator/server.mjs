@@ -9,7 +9,14 @@ import { cpuRegistry } from './cpu/registry.mjs'
 const cards=new Map()
 
 const routes = new Map([
-  ['/', 'ui/index.html'], ['/ui.css','ui/style.css'], ['/ui.mjs','ui/app.mjs'],
+  ['/', 'ui/sandbox.html'], ['/sandbox.css','ui/sandbox.css'], ['/sandbox-ui.mjs','ui/sandbox.mjs'], ['/sandbox.mjs','sandbox.mjs'],
+  ...['timed.mjs','catalog.mjs','parts.json','timing.json'].map(f=>['/'+f,f]),
+  // 仮想 IC・端子表・名称はサブモジュールの正本をそのまま渡す。
+  ...['structures/js/index.mjs','structures/js/catalog.generated.mjs','series4000/docs/design/pinouts.json',
+    'collection/overview/7400_series_ic_overview.json','series4000/overview/4000_series_ic_overview.json',
+    'collection/seriesK1/overview/categories/_unverified.json','collection/seriesVariousDIP/overview/various_dip_series_ic_overview.json'].map(f=>['/'+f,'../'+f]),
+  ...['half_adder','counter','jk_latch','mixed_family'].map(id=>['/sandbox/'+id+'.json','examples/sandbox/'+id+'.json']),
+  ['/examples', 'ui/index.html'], ['/ui.css','ui/style.css'], ['/ui.mjs','ui/app.mjs'],
   ['/behavior.mjs','behavior.mjs'], ['/behavior.json','behavior.json'],
   ['/timeline.mjs','ui/timeline.mjs'],
   ['/td4.mjs','td4.mjs'], ['/processor.mjs','ui/processor.mjs'],

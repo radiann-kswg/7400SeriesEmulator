@@ -20,7 +20,7 @@ function ideal(p) {
   return {
     title:p.model, float:'X',
     pins:[...ins.map(pin=>({pin,name:pin,direction:'input'})),{pin:'out',name:'out',direction:'output'}],
-    nets:Object.fromEntries([...p.in.map((n,i)=>['in'+i,n]),['out',p.out]]),
+    nets:Object.fromEntries([...p.in.map((n,i)=>['in'+i,n]),['out',p.out]].filter(([,n])=>n!==null)),   // null は未接続
     evaluate:v=>new Map([['out',model.evaluate(ins.map(i=>v.get(i)),state)]]),
     delay:changed=>({ns:0,from:changed[0],source:'ideal'})
   }
@@ -55,8 +55,10 @@ export function open(doc, library) {
     devices.set(p.ref,d)
     if (!p.ic) net(p.out)
   }
+  // 手書きの JSON では、どこにも出どころのない名前を書き間違いとして止める。画面で編集中の回路は、浮きとして知らせる。
+  if (!doc.format) for (const p of parts) if (!p.ic) for (const n of p.in)
+    if (n!==null && !nets.has(n) && !(n in pulls) && !parts.some(q=>q.ic && Object.values(q.pins ?? {}).includes(n))) throw Error('Unknown net: '+n)
   for (const d of devices.values()) for (const [pin,n] of Object.entries(d.nets)) {
-    if (!nets.has(n) && d.nets.out) throw Error('Unknown net: '+n)
     if (d.ins.includes(pin)) net(n).sinks.push({device:d,pin}); else net(n)
   }
   for (const [n,v] of Object.entries(pulls)) if (!nets.has(n) || !levels(v)) throw Error('Invalid pull: '+n)
@@ -127,6 +129,8 @@ export function open(doc, library) {
         nets.get(n).drivers.set(t.id,t.value)
         touched.add(n); why.set(n,t)
       }
+      // どこからも駆動されない線も、プルの値で始める。
+      if (!started) for (const n of Object.keys(pulls)) if (!touched.has(n)) { touched.add(n); why.set(n,{id:'pull'}) }
       for (const n of [...touched].sort()) {
         const x=nets.get(n), before=x.value
         x.value=resolve(n)

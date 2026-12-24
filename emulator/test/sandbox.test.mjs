@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {simulate} from '../engine.mjs'
 import {open,run} from '../timed.mjs'
+import * as edit from '../sandbox.mjs'
 
 const example=id=>JSON.parse(readFileSync(new URL('../examples/'+id+'.json',import.meta.url)))
 // IC を使う試験はサブモジュールが要る。無い環境では素の部品の試験だけを動かす。
@@ -201,4 +202,67 @@ icTest('a miswired expectation is caught, and unknown parts are refused with a r
   assert.equal(new Set(all.map(p=>p.id)).size,all.length)
   assert.ok(all.every(p=>p.use ? p.reference && p.families.includes(p.family) : p.excluded))
   assert.match(all.find(p=>p.id==='LM358').excluded,/対象外/)
+})
+
+test('editing keeps one net per switch, and undoing a wire leaves no stray net',()=>{
+  let {doc,id:a}=edit.add(edit.empty(),'switch',[0,0]), b, u, l
+  ;({doc,id:b}=edit.add(doc,'switch',[0,60]))
+  ;({doc,id:u}=edit.add(doc,{ic:'74x00'},[200,0]))
+  ;({doc,id:l}=edit.add(doc,'led',[400,0]))
+  assert.deepEqual([a,b,u,l],['A','B','U1','L1'])
+  const bare=doc
+  assert.throws(()=>edit.connect(doc,a,b),/スイッチどうし/)
+  doc=edit.connect(edit.connect(edit.connect(doc,'U1.1',a),b,'U1.2'),'U1.3',l)
+  assert.deepEqual(doc.parts[0].pins,{1:'A',2:'B',3:'N1'})
+  assert.equal(doc.leds.L1,'N1')
+  assert.deepEqual(bare.parts[0].pins,{})                       // 元の doc は変わらない
+  doc=edit.disconnect(doc,'U1.3')
+  assert.deepEqual([doc.parts[0].pins,doc.leds.L1],[{1:'A',2:'B'},null])
+  doc=edit.renameNet(doc,'A','CLK')
+  assert.deepEqual([doc.inputs,doc.events[0],doc.parts[0].pins[1]],[['CLK','B'],{B:0,CLK:0},'CLK'])
+  assert.throws(()=>edit.renameNet(doc,'CLK','B'),/もう使って/)
+  doc=edit.pull(doc,'U1.4',1)
+  assert.deepEqual(doc.pulls,{N1:1})
+  doc=edit.remove(doc,'CLK')
+  assert.deepEqual([doc.inputs,doc.parts[0].pins],[['B'],{2:'B',4:'N1'}])
+  doc=edit.remove(doc,'U1')
+  assert.deepEqual([doc.pulls,edit.terminals(doc)],[{},[{id:'B',net:'B'}]])
+})
+
+test('merging two nets keeps the switch name, and opposite pulls are refused',()=>{
+  const base={...edit.empty(),inputs:['A'],parts:[{ref:'U1',ic:'74x00',pins:{1:'A',3:'N1',4:'N1',6:'N2',9:'N2'}}],layout:{A:[0,0],U1:[0,0]}}
+  assert.deepEqual(edit.connect(base,'U1.3','U1.1').parts[0].pins,{1:'A',3:'A',4:'A',6:'N2',9:'N2'})
+  assert.throws(()=>edit.connect({...base,pulls:{N1:1,N2:0}},'U1.3','U1.6'),/プルアップ/)
+})
+
+test('circuits saved before the sandbox open with a layout and the same result',()=>{
+  for (const id of ['nand','bus','ripple','feedback']) {
+    const old=example(id), doc=edit.normalize(old)
+    assert.deepEqual(run(doc).frames.map(f=>f.values),run(old).frames.map(f=>f.values),id)
+    assert.ok([...doc.inputs,...doc.parts.map(p=>p.ref),...Object.keys(doc.leds)].every(n=>doc.layout[n]),id)
+    assert.deepEqual(edit.normalize(JSON.parse(JSON.stringify(doc))),doc,id)
+  }
+  assert.throws(()=>edit.normalize({parts:[]}),/回路の JSON/)
+  assert.throws(()=>edit.normalize({format:'7400-sandbox',version:2,inputs:[],parts:[]}),/この版では/)
+  const cut=edit.disconnect(edit.normalize(example('nand')),'U1.in0')
+  assert.equal(run(cut).frames.at(-1).diagnostics.some(d=>d.kind==='open' && d.ref==='U1'),true)
+})
+
+test('a net with only a pull reads the pulled level from the start',()=>{
+  const r=run({inputs:[],parts:[{ref:'U1',model:'NAND',in:['H','H2'],out:'Y'}],pulls:{H:1,H2:1},events:[{}]})
+  assert.deepEqual(r.frames[0].values,{H:1,H2:1,Y:0})
+  assert.deepEqual(r.frames[0].diagnostics,[])
+})
+
+icTest('every bundled example opens, runs and matches its expected result',()=>{
+  const read=id=>edit.normalize(example('sandbox/'+id))
+  const go=id=>{ const doc=read(id), r=run(doc,library); return {r,alerts:library.check(r,doc)} }
+  const half=go('half_adder').r.frames.at(-1)
+  assert.deepEqual([half.values.S,half.values.C,half.path.ns],[0,1,12])
+  const count=go('counter').r.frames
+  assert.deepEqual(count.map(f=>['QD','QC','QB','QA'].map(n=>f.values[n]).join('')),['0000','0000','0001','0001','0010','0010','0011','0011','0100'])
+  const jk=go('jk_latch').r
+  assert.equal(jk.status,'moving')
+  assert.deepEqual([jk.frames[1].values.Q,jk.frames[1].values.NQ],[0,1])
+  assert.equal(go('mixed_family').alerts[0].level,'H')
 })
