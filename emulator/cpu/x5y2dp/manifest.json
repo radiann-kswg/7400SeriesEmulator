@@ -3,7 +3,7 @@
   "id":"x5y2dp",
   "name":"X5Y2DP",
   "source":"7400SeriesDecimalistProcessor / sim/cpu.mjs・sim/display.mjs、show d89e381",
-  "revision":"5cf2763",
+  "revision":"29bdf6d",
   "format":"bench",
   "tests":["x5y2dp"],
   "circuit":"x5y2dp.mjs#x5y2dp",

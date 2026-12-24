@@ -65,7 +65,7 @@
       ["TRI",6,"EN",14],["TRI",7,"EN",13],["TRI",8,"EN",12],["TRI",9,"EN",11]]
   },
   "74x574": {
-    "device": "SN74ABT574A", "reference": "TI SCBS191F pp.1–2, N (DIP-20)",
+    "device": "SN74ABT574AN", "reference": "TI SCBS191F pp.1–2, N (DIP-20)",
     "pinspec": "processor/hw/pinspec/74x574",
     "doc": "SCBS191F",
     "attributes": {"1":["active_low"],"11":["clock"]},
