@@ -101,7 +101,7 @@ export function open(doc, library) {
     agenda.splice(i,0,item)
   }
   const cause=new WeakMap()      // 変化 → {hop, previous}
-  const latest=new Map()         // ネット → 直近の変化
+  const latest=new Map()         // ネット → 直近の変化（値は同じで、駆動する端子だけが替わった場合も含む）
   const conflicts=new Map()      // 続いている競合
   const misreads=new Map()       // 電圧を保証できず X と読んでいる端子
   const vague=new Set()          // 整定するまでの間に、いつ変わったか分からない変化があった線
@@ -142,7 +142,7 @@ export function open(doc, library) {
     while (agenda.length && agenda[0].time<end) {
       const {time,delta}=agenda[0], touched=new Set()
       if (delta>LIMIT.delta || changes.length>=LIMIT.changes) { status='unsettled'; halted=true; break }
-      const why=new Map()
+      const why=new Map(), unsure=new Set()
       while (agenda.length && agenda[0].time===time && agenda[0].delta===delta) {
         const t=agenda.shift()
         if (t.dropped || !t.id) continue
@@ -152,6 +152,9 @@ export function open(doc, library) {
         if (n===undefined) continue
         nets.get(n).drivers.set(t.id,t.value)
         touched.add(n); why.set(n,t)
+        // 線の値が変わらなくても、駆動する端子が替われば受け側の読みは変わりうる。
+        if (t.unknown) { unsure.add(n); vague.add(n) }
+        if (t.hop?.source==='missing') missing.set(t.hop.ref+'.'+t.hop.from+'>'+t.hop.to,t.hop)
       }
       // どこからも駆動されない線も、プルの値で始める。
       if (!started) for (const n of Object.keys(pulls)) if (!touched.has(n)) { touched.add(n); why.set(n,{id:'pull'}) }
@@ -166,12 +169,10 @@ export function open(doc, library) {
           const c={kind:'conflict',net:n,drivers,from:{time,delta},to:null}
           conflicts.set(n,c); diagnostics.push(c)
         }
-        if (x.value===before) continue
-        const t=why.get(n), change={time,delta,net:n,before,after:x.value,by:t.id,...t.unknown ? {unknown:true} : {}}
-        if (t.unknown) vague.add(n)
+        const t=why.get(n), change={time,delta,net:n,before,after:x.value,by:t.id,...unsure.has(n) ? {unknown:true} : {}}
         cause.set(change,{hop:t.hop,previous:t.previous})
-        if (t.hop?.source==='missing') missing.set(t.hop.ref+'.'+t.hop.from+'>'+t.hop.to,t.hop)
-        latest.set(n,change); changes.push(change)
+        latest.set(n,change)
+        if (x.value!==before) changes.push(change)
       }
       const affected=new Map()
       if (!started) { started=true; for (const d of devices.values()) affected.set(d,[...d.ins]) }
@@ -180,13 +181,15 @@ export function open(doc, library) {
           if (!affected.has(device)) affected.set(device,[])
           if (!affected.get(device).includes(pin)) affected.get(device).push(pin)
         }
-      for (const [d,pins] of affected) for (const pin of pins) {
-        const id=d.ref+'.'+pin, net=d.nets[pin], value=nets.get(net)?.value, ongoing=misreads.get(id)
-        d.seen.set(pin,seen(d,pin))
-        const now=weak.has(id) && d.seen.get(pin)==='X' && levels(value)
+      for (const [d,pins] of affected) for (const pin of pins) d.seen.set(pin,seen(d,pin))
+      // 読みが X のまま変わらなくても、線の値が変われば、電圧を保証できない状態かどうかは変わる。
+      for (const n of touched) for (const {device:d,pin} of nets.get(n).sinks) {
+        const id=d.ref+'.'+pin
+        if (!weak.has(id)) continue
+        const value=nets.get(n).value, ongoing=misreads.get(id), now=d.seen.get(pin)==='X' && levels(value)
         if (ongoing && !(now && ongoing.value===value)) { ongoing.to={time,delta}; misreads.delete(id) }
         if (now && !misreads.has(id)) {
-          const m={kind:'misread',net,ref:d.ref,pin,value,from:{time,delta},to:null}
+          const m={kind:'misread',net:n,ref:d.ref,pin,value,from:{time,delta},to:null}
           misreads.set(id,m); diagnostics.push(m)
         }
       }

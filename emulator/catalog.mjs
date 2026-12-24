@@ -200,21 +200,22 @@ export function open(part,{supply,delay}) {
 
 // 出す側の保証値（VOH 最小・VOL 最大）と受ける側の保証値（VIH 最小・VIL 最大）を比べる。
 // level は保証できない組。timed.mjs は、その組だけで駆動された受け側の端子を X と読む。
-// 値を照合していない族が関わる組は unknown-level とし、読み方は変えない。
+// 族か、その電源電圧での値を照合していない部品が関わる組は unknown-level とし（refs はその部品）、読み方は変えない。
 export function check(sim,{supply,pulls={}}) {
   const found=[], ics=sim.devices.filter(d=>d.family)
+  const outside=d=>{ const range=families[d.family].supply; return range && (supply<range[0] || supply>range[1]) }
   for (const d of ics) {
     const range=families[d.family].supply
-    if (range && (supply<range[0] || supply>range[1])) found.push({kind:'supply',ref:d.ref,family:d.family,supply,range})
+    if (outside(d)) found.push({kind:'supply',ref:d.ref,family:d.family,supply,range})
   }
   const level=({family})=>{ const row=families[family].levels; return row?.[column(row,family,supply)] }
   for (const a of ics) for (const b of ics) {
-    const sender=level(a), receiver=level(b), unsourced=[a,b].some(d=>!families[d.family].levels)
-    if (!unsourced && !(sender && receiver)) continue   // 電源が範囲の外。supply で知らせている
+    if (outside(a) || outside(b)) continue   // supply で知らせている
+    const sender=level(a), receiver=level(b), refs=[...new Set([a,b])].filter(d=>!level(d)).map(d=>d.ref)
     for (const out of a.outs) for (const pin of b.ins) {
       const net=a.nets[out]
       if (!net || net!==b.nets[pin] || a===b && out===pin) continue
-      if (unsourced) found.push({kind:'unknown-level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin})
+      if (refs.length) found.push({kind:'unknown-level',refs,net,from:a.ref+'.'+out,to:b.ref+'.'+pin})
       else {
         // 開放形の出力は H を出さない。
         if (sender[2]<receiver[0] && pulls[net]!==1 && a.pins.find(p=>p.pin===out).direction!=='open_collector') found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'H',out:sender[2],need:receiver[0]})

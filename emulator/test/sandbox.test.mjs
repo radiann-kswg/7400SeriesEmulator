@@ -234,8 +234,9 @@ icTest('an input during propagation is moving, a ring never settles into one val
 })
 
 icTest('family mixing is flagged only where the levels do not meet',()=>{
+  const inverter=family=>family==='4000B' ? {ic:'4069'} : {ic:'74x04',family}
   const mixed=(a,b,extra={})=>{
-    const doc={inputs:['A'],supply:5,...extra,parts:[{ref:'U1',ic:'74x04',family:a,pins:{1:'A',2:'M'}},{ref:'U2',ic:'74x04',family:b,pins:{1:'M',2:'Y'}}]}
+    const doc={inputs:['A'],supply:5,...extra,parts:[{ref:'U1',...inverter(a),pins:{1:'A',2:'M'}},{ref:'U2',...inverter(b),pins:{1:'M',2:'Y'}}]}
     return library.check(open(doc,library),doc).map(d=>d.kind+(d.level ?? ''))
   }
   assert.deepEqual(mixed('LS','HC'),['levelH'])
@@ -243,6 +244,9 @@ icTest('family mixing is flagged only where the levels do not meet',()=>{
   assert.deepEqual(mixed('HC','LS'),[])
   assert.deepEqual(mixed('LS','HC',{pulls:{M:1}}),[])
   assert.deepEqual(mixed('LS','LS',{supply:3.3}),['supply','supply'])
+  // 電源の範囲内でも、その電圧の値が資料になければ黙って通さない。
+  for (const supply of [3.3,4.5]) assert.deepEqual(mixed('HC','4000B',{supply}),['unknown-level'])
+  assert.deepEqual(mixed('HC','4000B',{supply:2}),['supply'])
   assert.deepEqual(mixed('H','H'),['unknown-level'])   // 照合していない族は、同じ族どうしでも電圧は不明
 })
 
@@ -265,8 +269,34 @@ icTest('a level that is not guaranteed reads as X at the receiver only, while th
   assert.deepEqual(see(helped[2]),[1,0,0])
 })
 
+// 74 系の族を 2 つ混ぜた線で、読みが X のまま、または線の値が同じままの変化を調べる。
+icTest('a receiver that keeps reading X still reports when the guarantee is lost and restored',()=>{
+  const misread=f=>f.diagnostics.filter(d=>d.kind==='misread').map(d=>[d.pin,d.value,d.to!==null])
+  const sim=open({inputs:['EN','D','S'],parts:[{ref:'U1',ic:'74x125',family:'LS',pins:{1:'EN',2:'D',3:'M'}},{ref:'U2',ic:'74x04',family:'HC',pins:{1:'M',2:'Y'}},{ref:'U3',ic:'74x125',family:'HC',pins:{1:'S',2:'L',3:'M'}}],pulls:{L:0}},library)
+  const off=sim.advance({EN:1,D:1,S:1})
+  assert.deepEqual([off.values.M,off.values.Y,misread(off)],['Z','X',[]])
+  const weak=sim.advance({EN:0})          // 浮き（X と読む）→ 保証できない H（やはり X と読む）
+  assert.deepEqual([weak.values.M,weak.values.Y,misread(weak)],[1,'X',[['1',1,false]]])
+  const fight=sim.advance({S:0})          // 競合の X は、電圧の注意ではない
+  assert.deepEqual([fight.values.M,misread(fight)],['X',[['1',1,true]]])
+  assert.deepEqual(misread(sim.advance({D:1})),[])
+})
+
+icTest('a driver that takes over a wire without changing its value still passes on its time and doubt',()=>{
+  const go=(ic,D,pins)=>{
+    const sim=open({inputs:['A','F'],parts:[{ref:'U1',ic:'74x04',family:'LS',pins:{1:'A',2:'M'}},{ref:'U2',ic,family:'HC',pins},{ref:'U3',ic:'74x04',family:'HC',pins:{1:'M',2:'Y'}}],pulls:{D}},library)
+    const before=sim.advance({A:0,F:1}), f=sim.advance({F:0})
+    assert.deepEqual([before.values.M,before.values.Y,f.values.M,f.values.Y],[1,'X',1,0])
+    return [f.changes.map(c=>c.net).join(),f.changes.at(-1).unknown ?? false,f.path.from,f.path.ns,f.path.hops.map(h=>h.ref).join(),f.missing.length]
+  }
+  // 保証できない LS の H に、HC の H が加わる。線 M は 1 のまま、受け側だけが X から 1 へ変わる。
+  const open125=library.open({ic:'74x125',family:'HC',pins:{}},{supply:5,delay:'typ'}).delay(['1'],'3','Z',1).ns, not=library.open({ic:'74x04',family:'HC',pins:{}},{supply:5,delay:'typ'}).delay(['1'],'2',1,0).ns
+  assert.deepEqual(go('74x125',1,{1:'F',2:'D',3:'M'}),['F,Y',false,'F',open125+not,'U2,U3',0])   // 前の入力 A からではなく、F から数える
+  assert.deepEqual(go('74x240',0,{1:'F',2:'D',18:'M'}),['F,Y',true,'F',null,'U2,U3',1])          // HC の 74x240 には照合した遅延がない
+})
+
 icTest('К155 parts never borrow the 74 series conditions, and a max-only path says so',()=>{
-  const doc=(ic,extra={})=>({inputs:['A','B'],...extra,parts:[{ref:'U1',ic,pins:{1:'A',13:'B',9:'A',10:'B',8:'M'}},{ref:'U2',ic:'74x04',family:'LS',pins:{1:'M',2:'Y'}}]})
+  const doc=(ic,extra={})=>({inputs:['A','B'],supply:5,...extra,parts:[{ref:'U1',ic,pins:{1:'A',13:'B',9:'A',10:'B',8:'M'}},{ref:'U2',ic:'74x04',family:'LS',pins:{1:'M',2:'Y'}}]})
   for (const [ic,family] of [['К155ЛР1','К155'],['К131ЛР3','К131']]) {
     const d=doc(ic), sim=open(d,library)
     assert.equal(sim.devices[0].family,family)
