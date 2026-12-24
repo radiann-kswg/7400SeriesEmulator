@@ -71,11 +71,10 @@ const inputNow=n=>doc.events.slice(0,at+1).findLast(e=>Object.hasOwn(e,n))?.[n] 
 
 // ---- 図形 ----
 const PITCH=24, WIDTH=108
-function shape(id) {
+function shape(id,p=doc.parts.find(p=>p.ref===id)) {
   const [x,y]=doc.layout[id]
   if (doc.inputs.includes(id)) return {kind:'switch',id,x,y,w:84,h:36,pins:[{id,x:96,y:18,side:1}]}
   if (Object.hasOwn(doc.leds,id)) return {kind:'led',id,x,y,w:36,h:36,pins:[{id,x:-10,y:18,side:-1}]}
-  const p=doc.parts.find(p=>p.ref===id)
   if (!p.ic) return {kind:'gate',id,x,y,w:WIDTH,h:Math.max(p.in.length*PITCH+24,60),part:p,
     pins:[...p.in.map((_,i)=>({id:id+'.in'+i,x:-10,y:24+i*PITCH,side:-1,num:'',name:'入力 '+(i+1)})),{id:id+'.out',x:WIDTH+10,y:24,side:1,num:'',name:'出力'}]}
   return {kind:'ic',id,x,y,part:p,info:catalog.get(p.ic),...outline(id,p.ic)}
@@ -141,14 +140,61 @@ function pad(v,x,y) {
   return mark ? [box,s('path',{class:'mark',d:mark})] : [box]
 }
 
+// 部品の形と線の道筋。値だけが変わったときと、見る場所を動かしたときは作り直さない。
+let plan={key:[]}
+function layout() {
+  const key=[doc.inputs,doc.parts,doc.leds,doc.pulls,doc.layout,doc.look]
+  if (key.every((v,i)=>v===plan.key[i])) return plan
+  const parts=new Map(doc.parts.map(p=>[p.ref,p])), shapes=ids().map(id=>shape(id,parts.get(id))), places=new Map(), nets=new Map(), legs=[], first=new Map()
+  for (const g of shapes) for (const p of g.pins) places.set(p.id,{x:g.x+p.x,y:g.y+p.y,side:p.side})
+  for (const [net,ends] of Map.groupBy(edit.terminals(doc),t=>t.net)) {
+    for (const t of ends) nets.set(t.id,net)
+    // 近い端子から順に継ぎ足す。配線の長さが短くなり、たどりやすい。
+    const [root,...rest]=ends.map(t=>places.get(t.id)).filter(Boolean), far=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+    if (!root) continue
+    first.set(net,root)
+    const left=rest.map(b=>({a:root,b,d:far(root,b)}))
+    while (left.length) {
+      const next=left.reduce((m,q)=>q.d<m.d ? q : m), {a,b}=next
+      legs.push({net,a,b,d:curve(a,b)})
+      left.splice(left.indexOf(next),1)
+      for (const q of left) { const d=far(b,q.b); if (d<q.d) { q.a=b; q.d=d } }
+    }
+  }
+  return plan={key,shapes,places,nets,legs,first}
+}
+
+// 部品が多い回路では、見えている部品と、そこにつながる線だけを描く。引いて見ているときは、部品を値の色の四角にし、名前と端子を省く。
+const MANY=150, FAR=.45
+let drawn=null   // いま描いてある範囲と、省いているかどうか
+const windowed=()=>{ const r=$('board').getBoundingClientRect(); return {x0:-view.x/view.k,y0:-view.y/view.k,x1:(r.width-view.x)/view.k,y1:(r.height-view.y)/view.k} }
+function drawFar({shapes,legs}) {
+  const box=g=>`M${g.x} ${g.y}h${g.w}v${g.h}h${-g.w}z`, value=g=>g.kind==='switch' ? 'v'+inputNow(g.id) : g.kind==='led' ? valueOf(doc.leds[g.id]) : g.kind==='gate' ? valueOf(g.part.out) : ''
+  const paths=(list,look,d)=>[...Map.groupBy(list,look)].map(([c,all])=>s('path',{class:c,d:all.map(d).join('')})), mine=shapes.filter(g=>g.id===selected)
+  return s('g',{class:'far'},...paths(legs,l=>'wire '+valueOf(l.net),l=>l.d),...paths(shapes,g=>'block '+value(g),box),
+    ...paths(legs.filter(l=>'net:'+l.net===selected),()=>'wire mine',l=>l.d),...paths(mine,()=>'mine',box))
+}
+
+// 見る場所だけを動かす。描いてある範囲の外へ出るときに限り、描き直す。
+function slide() {
+  const w=windowed(), d=drawn
+  if (d.far!==(doc.parts.length>MANY && view.k<FAR) || w.x0<d.x0 || w.y0<d.y0 || w.x1>d.x1 || w.y1>d.y1) return drawBoard()
+  const gap=24*view.k*(view.k<.3 ? 10 : 1), dots=$('dots')
+  for (const [k,v] of Object.entries({width:gap,height:gap,x:view.x-gap/2,y:view.y-gap/2})) dots.setAttribute(k,v)
+  dots.firstChild.setAttribute('x',gap/2-.5); dots.firstChild.setAttribute('y',gap/2-.5)
+  $('scene').setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`)
+}
+
 function drawBoard() {
   const board=$('board'), focused=document.activeElement?.closest?.('#board [data-id]')?.dataset.id
-  const nets=new Map(edit.terminals(doc).map(t=>[t.id,t.net])), places=new Map()
+  const plan=layout(), {places,nets}=plan, many=doc.parts.length>MANY, far=many && view.k<FAR
+  const w=windowed(), pad4=(w.x1-w.x0)/4
+  drawn=many && !far ? {x0:w.x0-pad4,y0:w.y0-pad4,x1:w.x1+pad4,y1:w.y1+pad4,far} : {x0:-Infinity,y0:-Infinity,x1:Infinity,y1:Infinity,far}
+  const near=(x0,y0,x1,y1)=>x1>=drawn.x0 && x0<=drawn.x1 && y1>=drawn.y0 && y0<=drawn.y1
   const boxes=[]
-  const parts=ids().map(id=>{
-    const g=shape(id), on=selected===id
+  const parts=far ? [drawFar(plan)] : plan.shapes.filter(g=>near(g.x-60,g.y-30,g.x+g.w+110,g.y+g.h+30)).map(g=>{
+    const {id}=g, on=selected===id
     if (g.part) boxes.push(s('rect',{x:g.x,y:g.y,width:g.w,height:g.h}))
-    for (const p of g.pins) places.set(p.id,{x:g.x+p.x,y:g.y+p.y,side:p.side})
     const pins=g.pins.map(p=>{
       if (p.fixed) return s('g',{class:'pin fixed'},s('rect',{class:'pad',x:p.x-3,y:p.y-3,width:6,height:6}))
       const net=nets.get(p.id) ?? null, bad=doubt.has(p.id), v=bad ? 'vX' : valueOf(net)
@@ -181,34 +227,28 @@ function drawBoard() {
       transform:`translate(${g.x} ${g.y})`,'data-part':id,'data-id':'part:'+id,tabindex:0,role:'group','aria-label':id+(g.part?.ic ? ' '+title(g.part) : '')},
       s('rect',{class:'frame',x:-4,y:-4-lift,width:g.w+8,height:g.h+8+lift}),...body,...labels,...pins)
   })
-  const wires=[], over=[], byNet=Map.groupBy(edit.terminals(doc),t=>t.net)
-  for (const [net,ends] of byNet) {
-    // 近い端子から順に継ぎ足す。配線の長さが短くなり、たどりやすい。
-    const left=ends.map(t=>places.get(t.id)).filter(Boolean), joined=left.splice(0,1)
+  const wires=[], over=[]
+  if (!far) {
     // プルの付いた線は、最初の端子の外側に電源か GND の印を出す。
-    if (Object.hasOwn(doc.pulls,net) && joined[0]) {
-      const {x,y,side}=joined[0], up=doc.pulls[net]===1, px=x+side*34
+    for (const net of Object.keys(doc.pulls)) if (plan.first.has(net)) {
+      const {x,y,side}=plan.first.get(net), up=doc.pulls[net]===1, px=x+side*34
       wires.push(s('g',{class:'pull '+valueOf(net)},s('path',{d:`M${x} ${y}H${px}`}),s('path',{d:up ? `M${px} ${y}V${y-7}M${px-7} ${y-7}h14` : `M${px} ${y}V${y+6}M${px-7} ${y+6}h14M${px-4} ${y+9}h8`}),
         s('text',{x:px+side*11,y:y+4,'text-anchor':side<0 ? 'end' : 'start'},up ? 'H' : 'L')))
     }
-    while (left.length) {
-      let best=[Infinity]
-      for (const a of joined) for (const b of left) { const d=Math.hypot(a.x-b.x,a.y-b.y); if (d<best[0]) best=[d,a,b] }
-      const d=curve(best[1],best[2])
+    for (const {net,a,b,d} of plan.legs) if (near(a.x,a.y,a.x,a.y) || near(b.x,b.y,b.x,b.y)) {
       const look='wire '+valueOf(net)+(selected==='net:'+net ? ' on' : '')
       wires.push(s('path',{class:look,d}),valueOf(net)==='vC' && s('path',{class:'wire gap',d}),s('path',{class:'grab','data-net':net,d}))
       over.push(s('path',{class:look+' over',d}))
-      joined.push(best[2]); left.splice(left.indexOf(best[2]),1)
     }
   }
   // 線は部品の下に描き、IC の中を通る所だけ上から薄く重ねる。
   const start=from && places.get(from)
   board.classList.toggle('wiring',Boolean(from))
-  const k=view.k, gap=24*k
-  board.replaceChildren(s('defs',{},s('pattern',{id:'dots',width:gap,height:gap,x:view.x-gap/2,y:view.y-gap/2,patternUnits:'userSpaceOnUse'},s('rect',{class:'grid',x:gap/2-.5,y:gap/2-.5,width:1,height:1})),s('clipPath',{id:'inside'},...boxes)),
-    s('rect',{width:'100%',height:'100%',fill:'url(#dots)'}),s('g',{transform:`translate(${view.x} ${view.y}) scale(${view.k})`},
+  board.replaceChildren(s('defs',{},s('pattern',{id:'dots',patternUnits:'userSpaceOnUse'},s('rect',{class:'grid',width:1,height:1})),s('clipPath',{id:'inside'},...boxes)),
+    s('rect',{width:'100%',height:'100%',fill:'url(#dots)'}),s('g',{id:'scene'},
     ...parts.length ? [] : [s('text',{class:'name',x:0,y:0},'左の一覧から部品を選ぶと、ここに置きます。')],
-    ...wires.filter(Boolean),...parts,s('g',{'clip-path':'url(#inside)'},...over),start && pointer && s('path',{class:'rubber',d:curve(start,{...pointer,side:0})})))
+    ...wires.filter(Boolean),...parts,s('g',{'clip-path':'url(#inside)'},...over),start && s('path',{class:'rubber',d:pointer ? curve(start,{...pointer,side:0}) : ''})))
+  slide()
   if (focused) board.querySelector(`[data-id="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
 }
 
@@ -218,12 +258,14 @@ const title=p=>{
   return info?.system==='74' ? p.ic.replace('x',family==='TTL' ? '' : family) : p.ic
 }
 
+let least=.3   // いちばん引いたときの倍率。大きい回路は全体が入るところまで引ける。
 function fit() {
-  const box=$('board').getBoundingClientRect(), all=ids().map(shape)
+  const box=$('board').getBoundingClientRect(), all=layout().shapes
   if (!all.length) { view={x:60,y:80,k:1}; return drawBoard() }
   const x0=Math.min(...all.map(g=>g.x))-50, y0=Math.min(...all.map(g=>g.y))-44
   const x1=Math.max(...all.map(g=>g.x+g.w))+(all.some(g=>g.kind==='led') ? 110 : 50), y1=Math.max(...all.map(g=>g.y+g.h))+30
-  const k=Math.max(.35,Math.min(1.5,box.width/(x1-x0),box.height/(y1-y0)))
+  const k=Math.min(1.5,box.width/(x1-x0),box.height/(y1-y0))
+  least=Math.min(.3,k)
   view={k,x:(box.width-(x1-x0)*k)/2-x0*k,y:(box.height-(y1-y0)*k)/2-y0*k}
   drawBoard()
 }
@@ -419,6 +461,8 @@ function render() {
   $('supply').value=String(doc.supply)
   for (const [id,v] of [['delay',doc.delay],['look',doc.look]]) for (const b of $(id).children) b.setAttribute('aria-pressed',String(b.dataset.v===v))
   $('title').textContent=doc.title ?? ''
+  const about=[doc.note,doc.parts.length>MANY && '引いている間は名前と端子を省きます。ホイールで寄ると、見えている部品とその線を描きます。'].filter(Boolean)
+  $('note').textContent=about.join(''); $('note').hidden=!about.length
   $('undo').disabled=!past.length; $('redo').disabled=!future.length
   if (selected?.startsWith('net:') ? !edit.terminals(doc).some(t=>'net:'+t.net===selected) : !ids().includes(selected)) selected=null
   const p=clampMoment()[moment], order=(a,b)=>a.time-b.time || a.delta-b.delta
@@ -457,6 +501,9 @@ $('board').addEventListener('pointerdown',e=>{
   const pin=e.target.closest('[data-pin]')?.dataset.pin
   if (pin) return press(pin)
   const net=e.target.closest('[data-net]')?.dataset.net
+  // 省いて描いている間は、座標から部品を探す。
+  const spot=toBoard(e), hit=drawn.far && layout().shapes.find(g=>spot.x>=g.x && spot.x<=g.x+g.w && spot.y>=g.y && spot.y<=g.y+g.h)
+  if (hit) return select(hit.id)
   if (net) { from=null; return select('net:'+net) }
   if (from) { from=null; say(''); return drawBoard() }
   const part=e.target.closest('[data-part]')?.dataset.part
@@ -465,7 +512,7 @@ $('board').addEventListener('pointerdown',e=>{
   if (!part) $('board').classList.add('pan')
 })
 $('board').addEventListener('pointermove',e=>{
-  if (from) { pointer=toBoard(e); return drawBoard() }
+  if (from) { pointer=toBoard(e); const line=$('board').querySelector('.rubber'); return line?.setAttribute('d',curve(layout().places.get(from),{...pointer,side:0})) }
   if (!drag) return
   const dx=e.clientX-drag.start[0], dy=e.clientY-drag.start[1]
   if (!drag.moved && Math.hypot(dx,dy)<4) return
@@ -473,8 +520,8 @@ $('board').addEventListener('pointermove',e=>{
   if (drag.part) {
     const snap=v=>Math.round(v/12)*12
     doc={...doc,layout:{...doc.layout,[drag.part]:[snap(drag.origin[0]+dx/view.k),snap(drag.origin[1]+dy/view.k)]}}
-  } else view={...view,x:drag.origin[0]+dx,y:drag.origin[1]+dy}
-  drawBoard()
+    drawBoard()
+  } else { view={...view,x:drag.origin[0]+dx,y:drag.origin[1]+dy}; slide() }
 })
 $('board').addEventListener('pointerup',()=>{
   if (!drag) return
@@ -489,9 +536,9 @@ $('board').addEventListener('pointerup',()=>{
 })
 $('board').addEventListener('wheel',e=>{
   e.preventDefault()
-  const r=$('board').getBoundingClientRect(), k=Math.max(.3,Math.min(3,view.k*Math.exp(-e.deltaY*.0015))), px=e.clientX-r.left, py=e.clientY-r.top
+  const r=$('board').getBoundingClientRect(), k=Math.max(least,Math.min(3,view.k*Math.exp(-e.deltaY*.0015))), px=e.clientX-r.left, py=e.clientY-r.top
   view={k,x:px-(px-view.x)*k/view.k,y:py-(py-view.y)*k/view.k}
-  drawBoard()
+  slide()
 },{passive:false})
 $('board').addEventListener('keydown',e=>{
   const pin=e.target.closest('[data-pin]')?.dataset.pin, part=e.target.closest('[data-part]')?.dataset.part
@@ -509,7 +556,7 @@ addEventListener('keydown',e=>{
 
 // 見えている範囲の中央から、重ならない場所を探して置く。
 function put(kind) {
-  const r=$('board').getBoundingClientRect(), all=ids().map(shape)
+  const r=$('board').getBoundingClientRect(), all=layout().shapes
   let x=Math.round((r.width/2-view.x)/view.k/12)*12-48, y=Math.round((r.height/3-view.y)/view.k/12)*12-24
   const form=kind.ic && outline('',kind.ic), size=form ? [form.w,form.h] : [90,36]
   const hits=()=>all.some(g=>x<g.x+g.w+48 && x+size[0]+48>g.x && y<g.y+g.h+36 && y+size[1]+36>g.y)
@@ -583,7 +630,15 @@ $('open').addEventListener('change',async e=>{
 })
 const EXAMPLES={half_adder:'半加算器',ripple:'リップルカウンタ（途中の値）',counter:'4 ビットカウンタ',jk_latch:'JK ラッチ',mixed_family:'LS から HC へつなぐ'}
 $('example').append(...Object.entries(EXAMPLES).map(([v,t])=>h('option',{value:v},t)))
-const example=async id=>load(await (await fetch('/sandbox/'+id+'.json')).json())
+const example=async id=>{
+  const res=await fetch((/^(card|cpu)-/.test(id) ? '/starter/' : '/sandbox/')+id+'.json')
+  if (!res.ok) return say(await res.text(),true)
+  return load(await res.json())
+}
+// 自作 CPU のカードと、CPU の全回路。開けないカードは、理由を添えて選べなくする。
+fetch('/starters.json').then(r=>r.ok ? r.json() : null).then(list=>{
+  if (list) $('example').append(...[['自作 CPU のカード',list.cards],['CPU の全回路',list.cpus]].map(([label,all])=>h('optgroup',{label},all.map(c=>h('option',{value:c.id,disabled:Boolean(c.reason)},c.title+(c.reason ? '（'+c.reason+'）' : ''))))))
+}).catch(e=>console.error(e))
 $('example').addEventListener('change',e=>{ const id=e.target.value; e.target.value=''; if (id) example(id) })
 $('legend').append(...[['v1','H'],['v0','L'],['vX','不定'],['vZ','浮き'],['vC','競合']].map(([v,name])=>h('span',{},
   s('svg',{width:46,height:14,'aria-hidden':'true'},s('path',{class:'wire '+v,d:'M2 7H30'}),v==='vC' && s('path',{class:'wire gap',d:'M2 7H30'}),s('g',{class:v},...pad(v,38,7))),name)))

@@ -41,6 +41,13 @@ const server=createServer(async(req,res)=>{
       res.writeHead(200,{'Content-Type':types[path.split('.').pop()]+'; charset=utf-8'}).end(data)
       return
     }
+    const starter=req.url.match(/^\/starter\/((?:card|cpu)-[\w-]+)\.json$/)?.[1]
+    if ((req.url==='/starters.json' || starter) && req.method==='GET') {
+      const starters=await import('./starter.mjs')
+      const data=starter ? await starters.open(starter) : starters.list()
+      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(data))
+      return
+    }
     const match=req.url.match(/^\/cpu\/([a-z0-9][a-z0-9_-]*)\.json(?:\?test=([a-z0-9_-]+))?$/)
     const cpu=match?.[1] ?? (req.url==='/td4.json'?'td4':null)
     if ((req.url==='/cpus.json' || cpu) && req.method==='GET') {

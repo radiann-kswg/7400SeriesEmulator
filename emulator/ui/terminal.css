@@ -118,6 +118,11 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;p
 .led .rays{stroke:var(--led-on);stroke-width:2;visibility:hidden}
 .led.v1 .rays{visibility:visible}
 .led .glyph{font-weight:700;fill:var(--v)}
+/* 引いて見ているとき。線と部品を値の色だけで示す。太さは倍率によらない。 */
+.far .wire{vector-effect:non-scaling-stroke;stroke-width:.5;stroke-dasharray:none;opacity:.55}
+.far .wire.v1{stroke-width:.9}
+.far .block{fill:var(--v,var(--ink));stroke:none}
+.far .mine{fill:none;stroke:var(--control);stroke-width:2.5;opacity:1;vector-effect:non-scaling-stroke}
 
 /* 波形 */
 .wave text{fill:var(--ink);font:12px var(--font-mono)}

@@ -10,6 +10,8 @@
   "ALS":   {"title":"74ALS","system":"74","supply":[4.5,5.5],"float":1,"doc":"TI SDAS191A p.2","levels":{"4.5":[2,0.8,2.5,0.5]}},
   "AS":    {"title":"74AS","system":"74","supply":[4.5,5.5],"float":1,"doc":"TI SDAS191A p.3","levels":{"4.5":[2,0.8,2.5,0.5]}},
   "F":     {"title":"74F","system":"74","supply":[4.5,5.5],"float":1,"doc":"TI SDFS039A p.2","levels":{"4.5":[2,0.8,2.5,0.5]}},
+  "ACT":   {"title":"74ACT","system":"74","only":"74x573","supply":[4.5,5.5],"float":"X","doc":"TI SCHS291 p.4（7400SeriesProcessor の hw/elec/CD74ACT573.json）","levels":{"4.5":[2,0.8,3.8,0.44]}},
+  "ABT":   {"title":"74ABT","system":"74","only":"74x574","float":"X"},
   "4000B": {"title":"4000B","supply":[3,18],"float":"X","doc":"TI SCHS021D p.1-2","levels":{"5":[3.5,1.5,4.95,0.05],"10":[7,3,9.95,0.05],"15":[11,4,14.95,0.05]}},
   "К155":  {"title":"К155","float":1},
   "К131":  {"title":"К131","float":1},
