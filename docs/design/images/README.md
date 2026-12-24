@@ -19,7 +19,7 @@
 
 ## 画面の画像
 
-README の画面1〜5 は、動いている画面をそのまま撮ったもの。図とは番号を分けている。画面の見た目や例を変えたら撮り直す。
+README の画面1〜7 は、動いている画面をそのまま撮ったもの。図とは番号を分けている。画面の見た目や例を変えたら撮り直す。
 
 | 画像 | 撮る画面 |
 | --- | --- |
@@ -27,9 +27,11 @@ README の画面1〜5 は、動いている画面をそのまま撮ったもの�
 | [sandbox_ripple.png](sandbox_ripple.png) | 画面2。例「3 ビットのリップルカウンタ」で Δ2 を選んだところ |
 | [sandbox_jk.png](sandbox_jk.png) | 画面3。例「JK ラッチ」を開いたところ |
 | [sandbox_mixed.png](sandbox_mixed.png) | 画面4。例「LS から HC へつなぐ」で注意の 1 行目を選んだところ |
-| [cpu_elapsed.png](cpu_elapsed.png) | 画面5。検証例の TD4 で `JNC 14` を選んだところ |
+| [sandbox_symbol.png](sandbox_symbol.png) | 画面5。例「7400sCCP8 acc」を論理シンボルにし、`R` に `10100101` を入れて `ACK` を 1 回打ったところ |
+| [sandbox_cpu.png](sandbox_cpu.png) | 画面6。例「TD4 の全回路」を開いたところ |
+| [cpu_elapsed.png](cpu_elapsed.png) | 画面7。検証例の TD4 で `JNC 14` を選んだところ |
 
-`npm run gui` を起動したまま、[shoot.mjs](shoot.mjs) で撮る。幅 1,440 px の 2 倍で、`.temp/shots/` に出る。64 色に減色してからここに置く。サンドボックスの書体は端末の BIZ UDGothic を使うので、入っていない端末では字の形が変わる。
+`npm run gui` を起動したまま、[shoot.mjs](shoot.mjs) で撮る。幅 1,440 px の 2 倍で、`.temp/shots/` に出る。64 色（画面5・6 は凡例の色が崩れるので 256 色）に減色してからここに置く。サンドボックスの書体は端末の BIZ UDGothic を使うので、入っていない端末では字の形が変わる。
 
 ```powershell
 node docs/design/images/shoot.mjs .temp/shots

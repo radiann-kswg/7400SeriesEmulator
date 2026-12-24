@@ -10,12 +10,16 @@ const [out='.temp/shots',only='']=process.argv.slice(2)
 const site='http://127.0.0.1:'+(process.env.PORT ?? 7457)
 const example=name=>`{const e=document.getElementById('example');e.value='${name}';e.dispatchEvent(new Event('change'))}`
 const click=selector=>`document.querySelector('${selector}').click()`
+// スイッチの行を名前で探し、0・1・Z・1 回打つの何番目かを押す
+const press=(net,nth)=>`[...document.querySelectorAll('#inputs > *')].find(row=>row.textContent.trim().startsWith('${net}')).querySelectorAll('button')[${nth}].click()`
 const SHOTS=[
   // 名前、番地、高さ、撮る前の操作
   ['sandbox_counter','/',860,[example('counter')]],
   ['sandbox_ripple','/',860,[example('ripple'),click('#back'),click('#back')]],
   ['sandbox_jk','/',860,[example('jk_latch')]],
   ['sandbox_mixed','/',860,[example('mixed_family'),click('#diagnostics button')]],
+  ['sandbox_symbol','/',860,[example('card-7400sCCP8-acc'),click('#look [data-v=symbol]'),...['R7','R5','R2','R0'].map(net=>press(net,1)),press('ACK',3),click('#fit')]],
+  ['sandbox_cpu','/',860,[example('cpu-td4')]],
   ['cpu_elapsed','/examples',985,[`[...document.querySelectorAll('#profiles button')].find(b=>b.textContent.startsWith('TD4')).click()`,`[...document.querySelectorAll('#branches button')].find(b=>b.textContent.includes('14')).click()`]],
 ]
 
