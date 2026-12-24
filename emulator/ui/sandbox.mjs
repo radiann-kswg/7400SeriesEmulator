@@ -182,7 +182,8 @@ function slide() {
   const gap=24*view.k*(view.k<.3 ? 10 : 1), dots=$('dots')
   for (const [k,v] of Object.entries({width:gap,height:gap,x:view.x-gap/2,y:view.y-gap/2})) dots.setAttribute(k,v)
   dots.firstChild.setAttribute('x',gap/2-.5); dots.firstChild.setAttribute('y',gap/2-.5)
-  $('scene').setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`)
+  const snap=v=>Math.round(v*devicePixelRatio)/devicePixelRatio   // 画素の境目に合わせて、文字をにじませない
+  $('scene').setAttribute('transform',`translate(${snap(view.x)} ${snap(view.y)}) scale(${view.k})`)
 }
 
 function drawBoard() {
@@ -203,11 +204,11 @@ function drawBoard() {
         s('circle',{class:'hit',cx:p.x,cy:p.y,r:11}),...pad(v,p.x,p.y))
     })
     const labels=g.kind==='ic' || g.kind==='gate' ? [
-      s('text',{class:'name on-bar',x:g.w/2,y:-6,'text-anchor':'middle'},g.id+'　'+(g.part.ic ? title(g.part) : g.part.model)),
+      s('text',{class:'name on-bar '+(script(g.part.ic) ?? ''),x:g.w/2,y:-6,'text-anchor':'middle'},g.id+'　'+(g.part.ic ? title(g.part) : g.part.model)),
       ...g.pins.flatMap(p=>[
         s('text',{class:'pinname'+(/^~\{/.test(p.name) ? ' bar' : ''),x:p.side<0 ? (p.clock ? 13 : p.lift ? 4 : 7) : g.w-(p.lift ? 4 : 7),y:p.y+(p.lift ? -3 : 4),'text-anchor':p.side<0 ? 'start' : 'end'},plain(p.name)),
         p.num && s('text',{class:'num',x:p.x+p.side*9,y:p.y-5,'text-anchor':p.side<0 ? 'end' : 'start'},p.num)]),
-      g.info && s('text',{class:'unproven',x:g.w/2,y:g.h+15,'text-anchor':'middle'},unproven(g.part))] : []
+      g.info && s('text',{class:'unproven',x:g.w/2,y:g.h+17,'text-anchor':'middle'},unproven(g.part))] : []
     const v=g.kind==='led' ? valueOf(doc.leds[id]) : g.kind==='switch' ? 'v'+inputNow(id) : ''
     const now=g.kind==='switch' ? inputNow(id) : null
     const body=g.kind==='switch' ? [s('rect',{class:'slot',x:0,y:0,width:g.w,height:g.h}),
@@ -253,6 +254,8 @@ function drawBoard() {
 }
 
 // 74x00 に族を差し込んだ表示名。74LS00 など。
+// キリル文字は、でんきチップに無い。型番の中で書体が混ざらないように、その型番は丸ごと本文の書体で描く。
+const script=t=>/[\u0400-\u04ff]/.test(t) ? 'cyrillic' : undefined
 const title=p=>{
   const info=catalog.get(p.ic), family=p.family ?? info?.family
   return info?.system==='74' ? p.ic.replace('x',family==='TTL' ? '' : family) : p.ic
@@ -264,7 +267,9 @@ function fit() {
   if (!all.length) { view={x:60,y:80,k:1}; return drawBoard() }
   const x0=Math.min(...all.map(g=>g.x))-50, y0=Math.min(...all.map(g=>g.y))-44
   const x1=Math.max(...all.map(g=>g.x+g.w))+(all.some(g=>g.kind==='led') ? 110 : 50), y1=Math.max(...all.map(g=>g.y+g.h))+30
-  const k=Math.min(1.5,box.width/(x1-x0),box.height/(y1-y0))
+  const room=Math.min(1.5,box.width/(x1-x0),box.height/(y1-y0)), dpr=devicePixelRatio
+  // 等倍以上で入るときは、ドット文字の 1 ドットが画面の画素の整数倍になる倍率へ落とす。
+  const k=Math.floor(room*dpr)>=dpr ? Math.floor(room*dpr)/dpr : room<.5 ? room*.94 : room   // 引いた表示では、まわりに余白を残す
   least=Math.min(.3,k)
   view={k,x:(box.width-(x1-x0)*k)/2-x0*k,y:(box.height-(y1-y0)*k)/2-y0*k}
   drawBoard()
@@ -583,8 +588,8 @@ function drawParts() {
   })
   const category=$('category').value, tag=$('role').value
   const hits=all.filter(p=>(!system || p.system===system) && (!category || p.category===category) && (!tag || used(p,tag).length) && match(p)), use=hits.filter(p=>p.use), off=hits.filter(p=>p.excluded)
-  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},h('b',{},p.id),h('i',{},sourced(p)),h('span',{},p.title),tag && h('span',{},used(p,tag).join('、'))))),
-    ...words.length ? off.slice(0,40).map(p=>h('li',{},h('div',{class:'off'},h('b',{},p.id),h('i',{},'置けません'),h('span',{},p.title+'　'+p.excluded)))) : []]
+  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},h('b',{class:script(p.id)},p.id),h('i',{},sourced(p)),h('span',{},p.title),tag && h('span',{},used(p,tag).join('、'))))),
+    ...words.length ? off.slice(0,40).map(p=>h('li',{},h('div',{class:'off'},h('b',{class:script(p.id)},p.id),h('i',{},'置けません'),h('span',{},p.title+'　'+p.excluded)))) : []]
   $('parts').replaceChildren(...rows)
   $('count').textContent=use.length+' 型番を置けます。'+(off.length ? words.length ? '置けない型番 '+off.length+' 件は理由を添えています。' : '置けない型番は検索すると理由が出ます。' : '')
 }

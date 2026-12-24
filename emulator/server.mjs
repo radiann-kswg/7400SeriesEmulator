@@ -16,6 +16,7 @@ const routes = new Map([
     'collection/overview/7400_series_ic_overview.json','series4000/overview/4000_series_ic_overview.json',
     'collection/seriesK1/overview/categories/_unverified.json','collection/seriesVariousDIP/overview/various_dip_series_ic_overview.json'].map(f=>['/'+f,'../'+f]),
   ...['half_adder','ripple','counter','jk_latch','mixed_family'].map(id=>['/sandbox/'+id+'.json','examples/sandbox/'+id+'.json']),
+  ...['x12y12pxMaruMinya.woff2','x8y12pxDenkiChip.woff2','x14y24pxHeadUpDaisy.ttf'].map(f=>['/fonts/'+f,'ui/fonts/'+f]),
   ['/examples', 'ui/index.html'], ['/ui.css','ui/style.css'], ['/ui.mjs','ui/app.mjs'],
   ['/behavior.mjs','behavior.mjs'], ['/behavior.json','behavior.json'],
   ['/timeline.mjs','ui/timeline.mjs'],
@@ -23,7 +24,7 @@ const routes = new Map([
   ['/phase.mjs','phase.mjs'], ['/bench.mjs','bench.mjs'],
   ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple','feedback'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
 ])
-const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json'}
+const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json',woff2:'font/woff2',ttf:'font/ttf'}
 const port=Number(process.env.PORT || 7457)
 const host='127.0.0.1'
 const origin='http://'+host+':'+port

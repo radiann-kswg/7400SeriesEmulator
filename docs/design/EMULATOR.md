@@ -58,7 +58,7 @@
 | [palette.json](../../emulator/palette.json) | 部品の分類の名前と、自作 CPU のカードでの役割 |
 | [starter.mjs](../../emulator/starter.mjs) | カードと CPU の結線を、開ける回路 JSON に展開する |
 | [observe.mjs](../../emulator/observe.mjs) | 途中の値と整定した値の読み分け |
-| [ui/sandbox.*](../../emulator/ui/)・[ui/terminal.css](../../emulator/ui/terminal.css) | 画面 |
+| [ui/sandbox.*](../../emulator/ui/)・[ui/terminal.css](../../emulator/ui/terminal.css) | 画面。書体は `ui/fonts/` のドット文字 3 種で、図と同じ使い分けにする。大きさは 12px と 24px だけ |
 
 ### 部品の正本
 

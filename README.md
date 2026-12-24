@@ -469,7 +469,7 @@ Windows の既設パイロット環境は `%USERPROFILE%\AppData\Local\7400-Digi
 | [`emulator/cpu/`](emulator/cpu/) | ブラウザで追う CPU の登録（TD4、Mini4）と、[登録の読み込み](emulator/cpu/registry.mjs) |
 | [`emulator/phase.mjs`](emulator/phase.mjs) | 登録した CPU の実行、期待値との照合、入力の変更 |
 | [`emulator/verify_cpu.wl`](emulator/verify_cpu.wl) | Wolfram Language で桁補正、分岐、乗算などの式を確認 |
-| [`emulator/ui/`](emulator/ui/) | サンドボックス（`sandbox.*`・`terminal.css`）と検証例の画面 |
+| [`emulator/ui/`](emulator/ui/) | サンドボックス（`sandbox.*`・`terminal.css`・`fonts/`）と検証例の画面 |
 | [`emulator/test/`](emulator/test/) | 単体試験。サブモジュールがないときは、IC を使う試験だけを飛ばします |
 | [`docs/design/images/`](docs/design/images/) | README の図・画面の画像と作り直す手順 |
 | [`work-in-progress/`](work-in-progress/) | 試験に使った版、検証結果、残課題 |
@@ -484,7 +484,7 @@ MIT License（[LICENSE](LICENSE)）。
 
 **創作ロールプレイプロンプトは、このリポジトリの MIT ライセンスの対象に含みません。** [`SOUL.md`](SOUL.md) は CC BY-NC 4.0 です。条件は [ROLEPLAY-LICENSE.md](ROLEPLAY-LICENSE.md) にあります。
 
-**Digital と各サブモジュールにはそれぞれの利用条件が適用されます。** Digital の JAR と公式回路ライブラリは同梱しません。サンドボックスの遅延と電圧は各社のデータシートから写した数値で、文書名と版、頁を部品ごとに記録しています。[参照元とライセンスの扱い](THIRD_PARTY.md) を参照してください。
+**Digital と各サブモジュールにはそれぞれの利用条件が適用されます。** Digital の JAR と公式回路ライブラリは同梱しません。サンドボックスの遅延と電圧は各社のデータシートから写した数値で、文書名と版、頁を部品ごとに記録しています。画面の書体 3 種（患者長ひっくさんのマルミーニャ・でんきチップ・ヘッドアップデイジー）は MIT License の対象に含まず、それぞれの利用条件に従います。[参照元とライセンスの扱い](THIRD_PARTY.md) を参照してください。
 
 ラストラステクニカ・インストゥルメントのロゴ（[`docs/brand/`](docs/brand/README.md)）はこのリポジトリの MIT License の対象に含まず、[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ja) で提供します。
 
