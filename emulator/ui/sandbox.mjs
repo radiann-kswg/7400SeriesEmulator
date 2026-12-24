@@ -1,5 +1,6 @@
 import {open as simulate} from '/timed.mjs'
 import * as edit from '/sandbox.mjs'
+import {moments,readout} from '/observe.mjs'
 
 const $=id=>document.getElementById(id)
 const NS='http://www.w3.org/2000/svg'
@@ -16,12 +17,14 @@ const h=(tag,attrs,...kids)=>make(document.createElement(tag),attrs,kids)
 const s=(tag,attrs,...kids)=>make(document.createElementNS(NS,tag),attrs,kids)
 
 let library=null, catalog=new Map()
-let doc=edit.empty(), sim=null, frames=[], at=0, issues=[]
+// at は何回目の入力か、moment はその中の何番目の変化か（Infinity は最後）。
+let doc=edit.empty(), sim=null, frames=[], at=0, moment=Infinity, issues=[]
 let selected=null, from=null, pointer=null, past=[], future=[], view={x:0,y:0,k:1}
 const STORE='7400-sandbox'
 const MAX_EVENTS=1000
 
-const say=(text,bad=false)=>{ $('message').textContent=text; $('message').className=bad ? 'bad' : '' }
+const say=(text,bad=false)=>{ $('message').textContent=text; $('message').className=bad ? 'bad' : ''; mode() }
+const mode=()=>{ $('mode').textContent=(from ? '配線中' : selected ? '選択中' : '待機中')+'　'+(doc.inputs.length+doc.parts.length+Object.keys(doc.leds).length)+' 部品　注意 '+$('alerts').textContent }
 
 // ---- 模擬 ----
 function rerun() {
@@ -33,7 +36,9 @@ function rerun() {
     if (frames.at(-1).status==='unsettled') break
   }
   at=Math.min(at,frames.length-1)
+  moment=Infinity
 }
+const steps=()=>{ const list=moments(frames,at); moment=Math.max(0,Math.min(moment,list.length-1)); return list }
 
 function commit(next,{replace=false,last=false}={}) {
   const before=doc
@@ -54,7 +59,7 @@ function input(...events) {
   if (doc.events.length+events.length>MAX_EVENTS) return say('入力の履歴が '+MAX_EVENTS+' 回に達しました。新しく始めてください。',true)
   for (const e of events) frames.push(sim.advance(e))
   doc={...doc,events:[...doc.events,...events]}
-  at=frames.length-1
+  at=frames.length-1; moment=Infinity
   try { localStorage.setItem(STORE,JSON.stringify(doc)) } catch { /* 同上 */ }
   render()
 }
@@ -77,43 +82,59 @@ function shape(id) {
       x:i<half ? -10 : WIDTH+10,y:18+(i<half ? i : n-1-i)*PITCH,side:i<half ? -1 : 1}))}
 }
 const ids=()=>[...doc.inputs,...doc.parts.map(p=>p.ref),...Object.keys(doc.leds)]
-const valueOf=net=>net===null ? 'free' : 'v'+(frames[at]?.values[net] ?? 'Z')
-const WORDS={v0:'L',v1:'H',vX:'不定',vZ:'浮き',free:'未接続'}
+let shown={}   // 見ている時点の値
+let clash=new Set()   // 見ている時点で競合している線
+const valueOf=net=>net===null ? 'free' : clash.has(net) ? 'vC' : 'v'+(shown[net] ?? 'Z')
+const WORDS={vC:'競合',v0:'L',v1:'H',vX:'不定',vZ:'浮き',free:'未接続'}
 
 function curve(a,b) {
   const reach=Math.max(26,Math.min(110,Math.hypot(a.x-b.x,a.y-b.y)*.42))
   return `M${a.x} ${a.y}C${a.x+a.side*reach} ${a.y} ${b.x+(b.side ?? 0)*reach} ${b.y} ${b.x} ${b.y}`
 }
 
+// 値ごとに形も変える: H は塗り、L は中抜き、不定は ×、浮きは丸、競合は !。
+function pad(v,x,y) {
+  if (v==='vZ') return [s('circle',{class:'pad',cx:x,cy:y,r:4.6})]
+  const e=v==='free' ? 3.4 : 5, box=s('rect',{class:'pad',x:x-e,y:y-e,width:2*e,height:2*e})
+  const mark={vX:`M${x-3} ${y-3}l6 6m0 -6l-6 6`,vC:`M${x} ${y-3.4}v4m0 2v1`}[v]
+  return mark ? [box,s('path',{class:'mark',d:mark})] : [box]
+}
+
 function drawBoard() {
   const board=$('board'), focused=document.activeElement?.closest?.('#board [data-id]')?.dataset.id
   const nets=new Map(edit.terminals(doc).map(t=>[t.id,t.net])), places=new Map()
+  const boxes=[]
   const parts=ids().map(id=>{
     const g=shape(id), on=selected===id
+    if (g.part) boxes.push(s('rect',{x:g.x,y:g.y,width:g.w,height:g.h}))
     for (const p of g.pins) places.set(p.id,{x:g.x+p.x,y:g.y+p.y,side:p.side})
     const pins=g.pins.map(p=>{
-      if (p.fixed) return s('g',{class:'pin fixed'},s('circle',{class:'pad',cx:p.x,cy:p.y,r:3.5}))
+      if (p.fixed) return s('g',{class:'pin fixed'},s('rect',{class:'pad',x:p.x-3,y:p.y-3,width:6,height:6}))
       const net=nets.get(p.id) ?? null, v=valueOf(net)
       return s('g',{class:'pin '+v+(from===p.id ? ' from' : ''),tabindex:0,role:'button','data-pin':p.id,'data-id':p.id,
         'aria-label':(g.kind==='switch' ? 'スイッチ ' : g.kind==='led' ? 'LED ' : '')+p.id+' '+plain(p.name ?? '')+' '+WORDS[v]+(net ? ' 線 '+net : '')},
-        s('circle',{class:'hit',cx:p.x,cy:p.y,r:12}),s('circle',{class:'pad',cx:p.x,cy:p.y,r:5}))
+        s('circle',{class:'hit',cx:p.x,cy:p.y,r:11}),...pad(v,p.x,p.y))
     })
     const labels=g.kind==='ic' || g.kind==='gate' ? [
-      s('text',{class:'name',x:g.w/2,y:-10,'text-anchor':'middle'},g.id+'　'+(g.part.ic ? title(g.part) : g.part.model)),
+      s('text',{class:'name on-bar',x:g.w/2,y:-6,'text-anchor':'middle'},g.id+'　'+(g.part.ic ? title(g.part) : g.part.model)),
       ...g.pins.flatMap(p=>[
         s('text',{class:'pinname'+(/^~\{/.test(p.name) ? ' bar' : ''),x:p.side<0 ? 7 : g.w-7,y:p.y+4,'text-anchor':p.side<0 ? 'start' : 'end'},plain(p.name)),
         p.num && s('text',{class:'num',x:p.x+p.side*9,y:p.y-5,'text-anchor':p.side<0 ? 'end' : 'start'},p.num)])] : []
     const v=g.kind==='led' ? valueOf(doc.leds[id]) : g.kind==='switch' ? 'v'+inputNow(id) : ''
-    const body=g.kind==='switch' ? [s('rect',{class:'slot',x:0,y:0,width:g.w,height:g.h,rx:3}),
-        s('rect',{class:'knob',x:v==='v1' ? g.w-27 : v==='v0' ? 5 : g.w/2-11,y:5,width:22,height:g.h-10,rx:2}),
-        s('text',{class:'name',x:0,y:-8},id),s('text',{x:v==='v1' ? 18 : g.w-26,y:23},v.slice(1))] :
-      g.kind==='led' ? [s('circle',{class:'halo',cx:18,cy:18,r:26}),s('circle',{class:'lens',cx:18,cy:18,r:15}),
-        s('text',{class:'name',x:42,y:23},doc.leds[id] ?? id)] :
-      [s('rect',{class:'body',x:0,y:0,width:g.w,height:g.h,rx:3}),
-        g.kind==='ic' && s('path',{d:`M${g.w/2-9} 0a9 9 0 0 0 18 0`,fill:'#0b0b0c'})]
+    const now=g.kind==='switch' ? inputNow(id) : null
+    const body=g.kind==='switch' ? [s('rect',{class:'slot',x:0,y:0,width:g.w,height:g.h}),
+        now!=='Z' && s('rect',{class:'knob',x:now===1 ? g.w/2 : 0,y:0,width:g.w/2,height:g.h}),
+        s('text',{class:'name',x:0,y:-7},id+(now==='Z' ? '　切り離し' : '')),
+        ...[0,1].map(b=>s('text',{class:now===b ? 'now' : '',x:g.w*(b ? .75 : .25),y:g.h/2+4,'text-anchor':'middle'},String(b)))] :
+      g.kind==='led' ? [s('path',{class:'rays',d:'M18 -1v-6M18 37v6M34 2l4 -4M34 34l4 4M2 2l-4 -4M2 34l-4 4'}),s('circle',{class:'lens',cx:18,cy:18,r:14}),
+        s('text',{class:'glyph',x:18,y:22,'text-anchor':'middle'},{vX:'?',vZ:'~',vC:'!'}[v] ?? ''),
+        s('text',{class:'name',x:52,y:22},(doc.leds[id] ?? id)+(v==='free' ? '' : ' '+(v==='vC' ? '競合' : v.slice(1))))] :
+      [s('rect',{class:'body',x:0,y:0,width:g.w,height:g.h}),s('rect',{class:'head-bar',x:-.75,y:-20,width:g.w+1.5,height:20}),
+        g.kind==='ic' && s('path',{class:'head-bar',d:`M${g.w/2-7} 0a7 7 0 0 0 14 0`})]
+    const lift=g.kind==='ic' || g.kind==='gate' ? 20 : 0
     return s('g',{class:'part '+(g.kind==='led' || g.kind==='switch' ? g.kind+' ' : '')+(on ? 'on ' : '')+(g.kind==='led' ? v : ''),
       transform:`translate(${g.x} ${g.y})`,'data-part':id,'data-id':'part:'+id,tabindex:0,role:'group','aria-label':id+(g.part?.ic ? ' '+title(g.part) : '')},
-      s('rect',{class:'frame',x:-4,y:-4,width:g.w+8,height:g.h+8,rx:6,'stroke-opacity':on || g.kind==='ic' ? undefined : 0}),...body,...labels,...pins)
+      s('rect',{class:'frame',x:-4,y:-4-lift,width:g.w+8,height:g.h+8+lift}),...body,...labels,...pins)
   })
   const wires=[], over=[], byNet=Map.groupBy(edit.terminals(doc),t=>t.net)
   for (const [net,ends] of byNet) {
@@ -122,24 +143,27 @@ function drawBoard() {
     // プルの付いた線は、最初の端子の外側に電源か GND の印を出す。
     if (net in doc.pulls && joined[0]) {
       const {x,y,side}=joined[0], up=doc.pulls[net]===1, px=x+side*34
-      over.push(s('g',{class:'pull '+valueOf(net)},s('path',{d:`M${x} ${y}H${px}`}),s('path',{d:up ? `M${px} ${y}V${y-7}M${px-7} ${y-7}h14` : `M${px} ${y}V${y+6}M${px-7} ${y+6}h14M${px-4} ${y+9}h8`}),
+      wires.push(s('g',{class:'pull '+valueOf(net)},s('path',{d:`M${x} ${y}H${px}`}),s('path',{d:up ? `M${px} ${y}V${y-7}M${px-7} ${y-7}h14` : `M${px} ${y}V${y+6}M${px-7} ${y+6}h14M${px-4} ${y+9}h8`}),
         s('text',{x:px+side*11,y:y+4,'text-anchor':side<0 ? 'end' : 'start'},up ? 'H' : 'L')))
     }
     while (left.length) {
       let best=[Infinity]
       for (const a of joined) for (const b of left) { const d=Math.hypot(a.x-b.x,a.y-b.y); if (d<best[0]) best=[d,a,b] }
       const d=curve(best[1],best[2])
-      const shown='wire '+valueOf(net)+(selected==='net:'+net ? ' on' : '')
-      wires.push(s('path',{class:shown,d}),s('path',{class:'grab','data-net':net,d}))
-      over.push(s('path',{class:shown+' over',d}))
+      const look='wire '+valueOf(net)+(selected==='net:'+net ? ' on' : '')
+      wires.push(s('path',{class:look,d}),valueOf(net)==='vC' && s('path',{class:'wire gap',d}),s('path',{class:'grab','data-net':net,d}))
+      over.push(s('path',{class:look+' over',d}))
       joined.push(best[2]); left.splice(left.indexOf(best[2]),1)
     }
   }
+  // 線は部品の下に描き、IC の中を通る所だけ上から薄く重ねる。
   const start=from && places.get(from)
   board.classList.toggle('wiring',Boolean(from))
-  board.replaceChildren(s('g',{transform:`translate(${view.x} ${view.y}) scale(${view.k})`},
+  const k=view.k, gap=24*k
+  board.replaceChildren(s('defs',{},s('pattern',{id:'dots',width:gap,height:gap,x:view.x-gap/2,y:view.y-gap/2,patternUnits:'userSpaceOnUse'},s('rect',{class:'grid',x:gap/2-.5,y:gap/2-.5,width:1,height:1})),s('clipPath',{id:'inside'},...boxes)),
+    s('rect',{width:'100%',height:'100%',fill:'url(#dots)'}),s('g',{transform:`translate(${view.x} ${view.y}) scale(${view.k})`},
     ...parts.length ? [] : [s('text',{class:'name',x:0,y:0},'左の一覧から部品を選ぶと、ここに置きます。')],
-    ...wires,...parts,...over,start && pointer && s('path',{class:'rubber',d:curve(start,{...pointer,side:0})})))
+    ...wires.filter(Boolean),...parts,s('g',{'clip-path':'url(#inside)'},...over),start && pointer && s('path',{class:'rubber',d:curve(start,{...pointer,side:0})})))
   if (focused) board.querySelector(`[data-id="${CSS.escape(focused)}"]`)?.focus({preventScroll:true})
 }
 
@@ -164,25 +188,27 @@ function drawWave() {
   const f=frames[at], head=$('scopeTitle')
   if (!f) return
   const event=doc.events[at], what=Object.entries(event).map(([n,v])=>n+'='+v).join('、')
-  head.textContent=(at+1)+' / '+frames.length+' 回目の入力'+(what ? '　'+what : '')
+  const list=steps(), here=list[moment], ns=here.time-f.time
+  head.textContent=(at+1)+' / '+frames.length+' 回目の入力'+(what ? '　'+what : '')+'　'+(doc.delay==='zero' ? 'Δ'+here.delta : ns+' ns'+(here.delta ? ' Δ'+here.delta : ''))
   const words={settled:'整定しました',moving:'まだ動いています（区間の終わりで予約が残っています）',unsettled:'未整定のため止めました'}
-  $('verdict').textContent=words[f.status]; $('verdict').className=f.status==='settled' ? '' : 'bad'
+  $('verdict').textContent=here.end || f.status!=='settled' ? words[f.status] : '伝わる途中です'; $('verdict').className=here.end ? '' : 'bad'
   $('more').hidden=f.status!=='moving' || at<frames.length-1
   $('prev').disabled=at===0; $('next').disabled=at>=frames.length-1
+  $('back').disabled=at===0 && moment===0; $('forth').disabled=at>=frames.length-1 && moment===list.length-1
   const LIMIT=240, changes=f.changes.slice(0,LIMIT)
-  const moments=[...new Map(changes.map(c=>[c.time+':'+c.delta,c])).values()]
+  const points=[...new Map(changes.map(c=>[c.time+':'+c.delta,c])).values()]
   const names=[...new Set(changes.map(c=>c.net))], left=92, width=Math.max(320,$('wave').clientWidth-8)
-  if (!names.length) { $('wave').replaceChildren(h('p',{class:'empty'},'この入力で変わった線はありません。')); $('path').textContent=''; return }
+  if (!names.length) { $('wave').replaceChildren(h('p',{class:'dim'},'この入力で変わった線はありません。')); $('path').textContent=''; $('wave').onclick=null; return }
   // 横軸は ns。同じ時刻の Δ 段は、重ならないように少しずつ右へずらす。
-  const span=Math.max(1,moments.at(-1).time-f.time), room=Math.max(0,width-left-90-moments.length*10), x=new Map()
-  moments.forEach((m,i)=>x.set(m.time+':'+m.delta,left+16+(m.time-f.time)/span*room+i*Math.max(10,span===1 ? 44 : 10)))
+  const span=Math.max(1,points.at(-1).time-f.time), room=Math.max(0,width-left-90-points.length*10), x=new Map()
+  points.forEach((m,i)=>x.set(m.time+':'+m.delta,left+16+(m.time-f.time)/span*room+i*Math.max(10,span===1 ? 44 : 10)))
   const end=Math.max(width-14,...x.values())+0, row=28, top=22, y=(n,v)=>top+names.indexOf(n)*row+(v===1 ? 5 : v===0 ? 21 : 13)
   const kids=[]
-  let shown=-Infinity
-  for (const m of moments) {
+  let ticked=-Infinity
+  for (const m of points) {
     const px=x.get(m.time+':'+m.delta)
-    if (px-shown>46 || moments.length<24) kids.push(s('path',{class:'rule',d:`M${px} ${top}V${top+names.length*row}`,'stroke-width':1}))
-    if (px-shown>46) { kids.push(s('text',{class:'tick',x:px,y:13,'text-anchor':'middle'},span===1 && m.delta ? 'Δ'+m.delta : m.time-f.time+' ns')); shown=px }
+    if (px-ticked>46 || points.length<24) kids.push(s('path',{class:'rule',d:`M${px} ${top}V${top+names.length*row}`,'stroke-width':1}))
+    if (px-ticked>46) { kids.push(s('text',{class:'tick',x:px,y:13,'text-anchor':'middle'},doc.delay==='zero' ? 'Δ'+m.delta : span===1 && m.delta ? 'Δ'+m.delta : m.time-f.time+' ns')); ticked=px }
   }
   for (const n of names) {
     kids.push(s('text',{x:4,y:top+names.indexOf(n)*row+17},n))
@@ -208,10 +234,18 @@ function drawWave() {
       last=next
     }
   }
+  const mark=x.get(here.time+':'+here.delta)
+  if (mark!==undefined) kids.unshift(s('path',{class:'cursor',d:`M${mark} ${top-4}V${top+names.length*row+4}`}))
+  $('wave').onclick=e=>{
+    const px=e.clientX-$('wave').firstChild.getBoundingClientRect().left
+    const near=points.reduce((a,b)=>Math.abs(x.get(b.time+':'+b.delta)-px)<Math.abs(x.get(a.time+':'+a.delta)-px) ? b : a)
+    moment=list.findIndex(p=>p.time===near.time && p.delta===near.delta)
+    render()
+  }
   $('wave').replaceChildren(s('svg',{width:end+14,height:top+names.length*row+6,role:'img','aria-label':'変わった線を、変わった順に並べた波形'},...kids))
   const unknown=p?.hops.filter(q=>q.source==='missing').length ?? 0
   $('path').replaceChildren(...p?.hops.length ? [f.status==='settled' ? 'いちばん遅い経路　' : '最後の変化までの経路　',h('b',{},(p.hops.length>8 ? '… → ' : '')+[p.from,...p.hops.map(q=>q.net)].filter(Boolean).slice(-9).join(' → ')),
-    '　'+p.ns+' ns'+(unknown ? '（遅延の出典がない '+unknown+' 段は 0 ns として数えています）' : '')] : [],
+    doc.delay==='zero' ? '　'+p.hops.length+' 段' : '　'+p.ns+' ns'+(unknown ? '（遅延の出典がない '+unknown+' 段は 0 ns として数えています）' : '')] : [],
     f.changes.length>LIMIT ? '　最初の '+LIMIT+' 回の変化だけを描いています（全 '+f.changes.length+' 回）。' : '')
 }
 
@@ -221,9 +255,28 @@ function drawInputs() {
     const now=inputNow(n)
     return h('div',{},h('b',{},n),
       h('span',{class:'seg',role:'group','aria-label':n},[0,1,'Z'].map(v=>h('button',{'aria-pressed':String(now===v),'data-key':n+v,onclick:()=>input({[n]:v})},String(v)))),
-      h('button',{class:'pulse','data-key':n+'p',title:'反転して戻す',disabled:now!==0 && now!==1,onclick:()=>input({[n]:1-now},{[n]:now})},'1 回打つ'))
-  }) : [h('p',{class:'empty'},'スイッチを置くと、ここで 0・1・Z を切り替えられます。')])
+      h('button',{'data-key':n+'p',title:'反転して戻す',disabled:now!==0 && now!==1,onclick:()=>input({[n]:1-now},{[n]:now})},'1 回打つ'))
+  }) : [h('p',{class:'dim'},'スイッチを置くと、ここで 0・1・Z を切り替えられます。')])
 }
+
+// 宣言した線のまとまりを数として読む。途中の値と整定した値を同じ所に、別の名前で並べる。
+function drawReadouts() {
+  const digits=r=>r ? r.bits.join('')+'　'+(r.number ?? (r.bits.includes('X') ? '不定' : '浮き')) : 'まだありません'
+  $('readouts').replaceChildren(...(doc.groups ?? []).map(g=>{
+    const r=readout(frames,at,moment,g.nets)
+    return h('div',{class:'readout '+r.state},h('b',{},g.name),
+      h('button',{'aria-label':g.name+' の表示をやめる',onclick:()=>commit({...doc,groups:doc.groups.filter(q=>q!==g)})},'外す'),
+      h('div',{class:'bits'},g.nets.map((n,i)=>h('span',{class:'v'+r.raw.bits[i]+(r.changed[i] ? ' changed' : ''),title:n+(r.changed[i] ? '（この時点で変化）' : '')},String(r.raw.bits[i]),h('i',{},r.changed[i] ? '▲' : ''))),
+        h('strong',{},r.raw.number===null ? '数にならない' : String(r.raw.number))),
+      h('p',{class:'state'},{settled:'整定した値です',moving:'途中の値です',unsettled:'未整定で止めた時点の値です'}[r.state]),
+      h('dl',{},h('dt',{},'直近の整定値'),h('dd',{},digits(r.settled)),h('dt',{},'この入力の最終結果（計算済みの参考値）'),h('dd',{},r.final ? digits(r.final) : '整定していません')))
+  }))
+}
+$('group').addEventListener('submit',e=>{
+  e.preventDefault()
+  const nets=$('groupNets').value.trim().split(/\s+/).filter(Boolean)
+  if (attempt(()=>edit.group(doc,nets.join(' '),nets))) $('groupNets').value=''
+})
 
 const link=(url,text)=>/^https:\/\//.test(url ?? '') ? h('a',{href:url,target:'_blank',rel:'noreferrer'},text) : text
 function drawSelected() {
@@ -286,7 +339,7 @@ function drawDiagnostics() {
   for (const d of f?.diagnostics ?? []) if (d.kind==='open')
     add(d.ref+' の未接続の入力 '+d.pins.length+' 本（'+d.pins.join('・')+' 番）は '+(d.reads==='X' ? '不定' : d.reads===1 ? 'H' : 'L')+' と読みます。',d.ref,'note')
   $('alerts').textContent=strong ? strong+' 件' : 'なし'
-  $('diagnostics').replaceChildren(...items)
+  $('diagnostics').replaceChildren(...items.length ? items : [h('li',{class:'dim'},'いまの回路に気になる点はありません。')])
 }
 
 function render() {
@@ -294,12 +347,16 @@ function render() {
   const key=document.activeElement?.dataset?.key
   $('supply').value=String(doc.supply)
   for (const b of $('delay').children) b.setAttribute('aria-pressed',String(b.dataset.v===doc.delay))
+  $('title').textContent=doc.title ?? ''
   $('undo').disabled=!past.length; $('redo').disabled=!future.length
   if (selected?.startsWith('net:') ? !edit.terminals(doc).some(t=>'net:'+t.net===selected) : !ids().includes(selected)) selected=null
-  drawInputs(); drawSelected(); drawDiagnostics(); drawBoard(); drawWave()
+  const p=steps()[moment], from=(a,b)=>a.time-b.time || a.delta-b.delta
+  shown=p.values
+  clash=new Set(frames[at].diagnostics.filter(d=>d.kind==='conflict' && from(d.from,p)<=0 && (!d.to || from(p,d.to)<0)).map(d=>d.net))
+  drawInputs(); drawReadouts(); drawSelected(); drawDiagnostics(); drawBoard(); drawWave(); mode()
   if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus()
 }
-function select(id) { selected=id; drawSelected(); drawBoard() }
+function select(id) { selected=id; drawSelected(); drawBoard(); mode() }
 function drop() {
   if (!selected || selected.startsWith('net:')) return
   const id=selected
@@ -421,7 +478,9 @@ $('fit').addEventListener('click',fit)
 $('addSwitch').addEventListener('click',()=>put('switch'))
 $('addLed').addEventListener('click',()=>put('led'))
 $('more').addEventListener('click',()=>input({}))
-const go=i=>{ at=i; render() }
+const go=(i,m=Infinity)=>{ at=i; moment=m; render() }
+$('back').addEventListener('click',()=>moment ? go(at,moment-1) : go(at-1))
+$('forth').addEventListener('click',()=>moment<moments(frames,at).length-1 ? go(at,moment+1) : go(at+1,0))
 $('prev').addEventListener('click',()=>go(at-1))
 $('next').addEventListener('click',()=>go(at+1))
 function load(raw) {
@@ -445,10 +504,12 @@ $('open').addEventListener('change',async e=>{
   if (file.size>2e6) return say('2 MB を超えるファイルは開けません。',true)
   try { load(JSON.parse(await file.text())) } catch { say('JSON として読めないファイルです。',true) }
 })
-const EXAMPLES={half_adder:'半加算器',counter:'4 ビットカウンタ',jk_latch:'JK ラッチ',mixed_family:'LS から HC へつなぐ'}
+const EXAMPLES={half_adder:'半加算器',ripple:'リップルカウンタ（途中の値）',counter:'4 ビットカウンタ',jk_latch:'JK ラッチ',mixed_family:'LS から HC へつなぐ'}
 $('example').append(...Object.entries(EXAMPLES).map(([v,t])=>h('option',{value:v},t)))
 const example=async id=>load(await (await fetch('/sandbox/'+id+'.json')).json())
 $('example').addEventListener('change',e=>{ const id=e.target.value; e.target.value=''; if (id) example(id) })
+$('legend').append(...[['v1','H'],['v0','L'],['vX','不定'],['vZ','浮き'],['vC','競合']].map(([v,name])=>h('span',{},
+  s('svg',{width:46,height:14,'aria-hidden':'true'},s('path',{class:'wire '+v,d:'M2 7H30'}),v==='vC' && s('path',{class:'wire gap',d:'M2 7H30'}),s('g',{class:v},...pad(v,38,7))),name)))
 new ResizeObserver(()=>drawWave()).observe($('wave'))
 
 try {

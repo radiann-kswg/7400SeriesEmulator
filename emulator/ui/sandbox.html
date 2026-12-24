@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>サンドボックス　7400 Series Emulator</title>
+  <link rel="stylesheet" href="/terminal.css">
   <link rel="stylesheet" href="/sandbox.css">
 </head>
 <body>
   <header>
     <h1>7400 Series Emulator</h1>
     <nav aria-label="画面"><a href="/" aria-current="page">サンドボックス</a><a href="/examples">検証例と CPU</a></nav>
+    <span id="title"></span>
     <div id="file">
       <select id="example" aria-label="例を開く"><option value="">例を開く</option></select>
       <button id="new">新しい回路</button>
@@ -17,33 +19,40 @@
     </div>
   </header>
   <aside id="palette" aria-label="部品">
-    <div class="basic"><button id="addSwitch">スイッチ</button><button id="addLed">LED</button></div>
-    <label class="search">IC を探す<input id="query" type="search" placeholder="7400、カウンタ、NAND" autocomplete="off"></label>
-    <div id="systems" role="group" aria-label="系統"></div>
-    <ul id="parts"></ul>
-    <p id="count"></p>
+    <div class="pane"><h2>部品</h2>
+      <div class="basic"><button id="addSwitch">スイッチ</button><button id="addLed">LED</button></div>
+      <label class="prompt"><input id="query" type="search" aria-label="IC を探す" placeholder="7400、カウンタ、NAND" autocomplete="off"></label>
+      <div id="systems" class="seg" role="group" aria-label="系統"></div>
+      <ul id="parts" class="list"></ul>
+      <p id="count" class="dim"></p>
+    </div>
   </aside>
   <main>
-    <div id="bar">
-      <label>電源 <select id="supply"></select></label>
-      <div id="delay" role="group" aria-label="遅延の値"><button data-v="typ">代表値</button><button data-v="max">最大値</button></div>
-      <button id="undo" title="Ctrl+Z">元に戻す</button><button id="redo" title="Ctrl+Y">やり直す</button>
-      <button id="fit">全体を表示</button>
-      <output id="message" role="status"></output>
-    </div>
-    <svg id="board" role="application" aria-label="基板。端子を 2 つ続けて選ぶとつながります"></svg>
-    <section id="scope" aria-label="動いた順">
-      <div class="head"><h2 id="scopeTitle"></h2><span id="verdict"></span>
-        <button id="more" hidden>もう 1 区間進める</button><button id="prev">前の入力</button><button id="next">次の入力</button></div>
-      <div id="wave"></div>
-      <p id="path"></p>
+    <section id="desk" class="pane"><h2>基板</h2>
+      <div id="bar">
+        <label>電源 <select id="supply"></select></label>
+        <span>遅延 <span id="delay" class="seg" role="group" aria-label="遅延の値"><button data-v="typ">代表値</button><button data-v="max">最大値</button><button data-v="zero" title="遅延を数えず、論理段 Δ の順だけを見る">論理段だけ</button></span></span>
+        <button id="undo" title="Ctrl+Z">元に戻す</button><button id="redo" title="Ctrl+Y">やり直す</button>
+        <button id="fit">全体を表示</button>
+      </div>
+      <svg id="board" role="application" aria-label="基板。端子を 2 つ続けて選ぶとつながります"></svg>
+      <div class="legend" id="legend" aria-label="線の見分け方"></div>
+    </section>
+    <section id="scope" class="pane"><h2>動いた順</h2>
+      <div class="head"><span id="scopeTitle"></span><span id="verdict"></span>
+        <span class="steps"><button id="more" hidden>もう 1 区間進める</button><button id="prev">前の入力</button><button id="back">前の変化</button><button id="forth">次の変化</button><button id="next">次の入力</button></span></div>
+      <div id="wave" class="wave"></div>
+      <p id="path" class="dim"></p>
     </section>
   </main>
   <aside id="side" aria-label="操作と注意">
-    <section><h2>スイッチ</h2><div id="inputs"></div></section>
-    <section id="selected" hidden></section>
-    <section><h2>注意 <span id="alerts"></span></h2><ul id="diagnostics"></ul></section>
+    <section class="pane"><h2>スイッチ</h2><div id="inputs"></div></section>
+    <section class="pane" id="selected" hidden></section>
+    <section class="pane"><h2>数として読む</h2><div id="readouts"></div>
+      <form id="group" class="prompt"><input id="groupNets" aria-label="線の名前" placeholder="上の桁から Q2 Q1 Q0" autocomplete="off"><button>並べる</button></form></section>
+    <section class="pane"><h2>注意 <span id="alerts"></span></h2><ul id="diagnostics" class="notes"></ul></section>
   </aside>
+  <footer class="status"><span id="mode"></span><output id="message" role="status"></output><span class="keys">Enter 端子を選ぶ　Esc やめる　Del 消す　矢印 動かす　Ctrl+Z 元に戻す</span></footer>
   <script type="module" src="/sandbox-ui.mjs"></script>
 </body>
 </html>
