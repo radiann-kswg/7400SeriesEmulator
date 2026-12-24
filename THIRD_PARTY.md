@@ -1,6 +1,6 @@
 # 参照元とライセンスの扱い
 
-2026-12-16 時点のローカル試作用の技術記録。正式な法務承認や再配布の許諾を示す文書ではない。
+2026-12-24 改訂（初版 2026-12-16）。ローカル試作用の技術記録。正式な法務承認や再配布の許諾を示す文書ではない。
 
 ## 本体と読み取り専用の参照
 
@@ -11,11 +11,11 @@ npm の private 設定は GitHub リポジトリの可視性に影響しない�
 
 | 参照先 | 取得元 | 使用対象 | ルートのライセンス |
 |---|---|---|---|
-| collection | [7400SeriesCollection](https://github.com/radiann-kswg/7400SeriesCollection) | 対象の端子表 | MIT |
-| collection/seriesK1 | [K155SeriesCollection](https://github.com/radiann-kswg/K155SeriesCollection)（内部構造は `structures/` の [K155SeriesStructure](https://github.com/radiann-kswg/K155SeriesStructure)） | 資料の参照だけ。試験では使わない | MIT |
-| collection/seriesVariousDIP | [VariousDIPSeriesCollection](https://github.com/radiann-kswg/VariousDIPSeriesCollection)（内部構造は `structures/` の [VariousDIPSeriesStructure](https://github.com/radiann-kswg/VariousDIPSeriesStructure)） | 資料の参照だけ。試験では使わない | MIT |
-| structures | [7400SeriesStructure](https://github.com/radiann-kswg/7400SeriesStructure) | JS 動作モデル、NAND による XOR の回路と検証器 | MIT |
-| series4000 | [4000SeriesCollection](https://github.com/radiann-kswg/4000SeriesCollection) | 4030 の端子表 | MIT |
+| collection | [7400SeriesCollection](https://github.com/radiann-kswg/7400SeriesCollection) | 検証例の端子表、サンドボックスの試験に使う 74x10 の端子表 | MIT |
+| collection/seriesK1 | [K155SeriesCollection](https://github.com/radiann-kswg/K155SeriesCollection)（内部構造は `structures/` の [K155SeriesStructure](https://github.com/radiann-kswg/K155SeriesStructure)） | サンドボックスの一覧の名称と、対応する 74 系の番号。内部構造は資料の参照だけ | MIT |
+| collection/seriesVariousDIP | [VariousDIPSeriesCollection](https://github.com/radiann-kswg/VariousDIPSeriesCollection)（内部構造は `structures/` の [VariousDIPSeriesStructure](https://github.com/radiann-kswg/VariousDIPSeriesStructure)） | サンドボックスの一覧の名称。内部構造は資料の参照だけ | MIT |
+| structures | [7400SeriesStructure](https://github.com/radiann-kswg/7400SeriesStructure) | JS 動作モデル（サンドボックスの 74 系・4000 系の中身）、NAND による XOR の回路と検証器 | MIT |
+| series4000 | [4000SeriesCollection](https://github.com/radiann-kswg/4000SeriesCollection) | 4030 の端子表、サンドボックスの 4000 系の端子表 | MIT |
 | structure4000 | [4000SeriesStructure](https://github.com/radiann-kswg/4000SeriesStructure) | 伝送ゲート回路と検証器 | MIT |
 | processor | [7400SeriesProcessor](https://github.com/radiann-kswg/7400SeriesProcessor) | reg8_574、アセンブラ、乗算例、命令・構造モデル | MIT |
 | decimalist | [7400SeriesDecimalistProcessor](https://github.com/radiann-kswg/7400SeriesDecimalistProcessor) | out、端子表、命令・カードモデル | MIT |
@@ -26,11 +26,22 @@ npm の private 設定は GitHub リポジトリの可視性に影響しない�
 各上流の LICENSE と個別の条件を維持する。MIT 対象のコードを複製・再配布する場合は著作権表示と許諾文を添える。
 非公開の台帳、購入情報、PDF、素材、公式回路の複製を出力に含めない。
 
+## 遅延と電圧の値
+
+サンドボックスの遅延と電圧は、部品のデータシートに載っている数値をページで読み、必要な行だけを写したモデル値。実機の測定値ではない。
+
+- 遅延は [timing.json](emulator/timing.json) に、メーカー、文書番号と版、頁、取得元を型番と族ごとに記録する。族の電圧の条件は [parts.json](emulator/parts.json) の `families` に文書番号と頁を記録する。画面では部品欄に出典を出す。
+- 74 系と 4000 系は Texas Instruments の公開データシート、ULN2003A は同社 SLRS027T による。К155ЛР1 と К131ЛР3 の資料は、発行者と版が分からないため、そのように記録する。
+- 出典を照合していない値は入れない。データシートの PDF、図、文章は収録しない。
+- [Chip Hippo](work-in-progress/2026-12-19_chiphippo.md) は正本にしない補助とし、端子・論理・遅延の根拠に使わない。
+
 ## 既存 CPU の資料
 
 TD4 は [OUCC の命令表](https://oucc.org/blog/articles/2023-12-18-td4/)と[命令後のフラグの解説](https://qiita.com/mikecat_mixc/items/c1f6086d6e85682f783b)、TTM8 は[ビット・トレード・ワンの取扱説明書 v1.2](https://bit-trade-one.co.jp/forPress/TTM8_manual_1_2.pdf#page=24)を参照した。命令の動作を基に試験プログラムと論理回路を作成した。書籍、PDF、図版、既存の回路ファイルやプログラム例は収録していない。
 
 ## Digital の境界
+
+下に挙げる独立性の検討は未了。サンドボックスは Digital のコード、ライブラリ、ファイル形式を使わず、起動もしない。
 
 - [Git の submodule](https://git-scm.com/docs/gitsubmodules) として URL とコミットを記録する。標準の Git 取得だけで Digital のソースや実行ファイルを本体へ複製する構成は取らない。
 - [公式リリース](https://github.com/hneemann/Digital/releases/tag/v0.31) は利用者が別途展開する。JAR と使用する DIL 定義の SHA-256 を [fixture.mjs](emulator/fixture.mjs) で照合する。値は手元で測った再現用の値で、発行者の署名を保証しない。
