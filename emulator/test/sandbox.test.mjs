@@ -154,7 +154,17 @@ icTest('delay follows family, supply, direction and typ or max',()=>{
   assert.deepEqual(at('HC',6,'typ'),[8,8])
   assert.deepEqual(at('TTL',5,'typ'),[7,11])
   assert.deepEqual(at('LS',5,'max'),[15,15])
-  assert.deepEqual(at('HC',3.3,'typ'),at('HC',2,'typ'))   // 間は補わず、低い側の列を使う
+  // 間は補わず、低い側の列で代用する。代用した値は足すが、合計とは言い切らない。
+  const lent=(ic,supply)=>{
+    const sim=open({inputs:['A','B'],supply,parts:[{ref:'U1',ic,pins:{1:'A',2:'B',3:'Y'}}]},library)
+    sim.advance({A:0,B:1})
+    const {path,unknown}=sim.advance({A:1})
+    return [path.ns,path.known,unknown,Boolean(path.hops[0].borrowed),library.conditions(ic,ic==='4011' ? '4000B' : 'HC',supply).borrowed]
+  }
+  assert.deepEqual(lent('74x00',3.3),[null,45,true,true,true])
+  assert.deepEqual(lent('4011',12),[null,60,true,true,true])
+  assert.deepEqual(lent('4011',10),[60,60,false,false,false])
+  assert.deepEqual(lent('74x00',5),[9,9,false,false,false])   // 4.5 V の列は 5 V±10 % で使える値として読む
   for (const [family,supply] of [['HC',1.8],['HC',12],['LS',4.5],['TTL',3.3]]) {   // 資料の範囲外は値を作らず、0 とも数えない
     assert.deepEqual(at(family,supply,'typ'),[null,null],family+supply)
     assert.equal(library.conditions('74x00',family,supply).delay,undefined)
@@ -242,11 +252,17 @@ icTest('family mixing is flagged only where the levels do not meet',()=>{
   assert.deepEqual(mixed('LS','HC'),['levelH'])
   assert.deepEqual(mixed('LS','HCT'),[])
   assert.deepEqual(mixed('HC','LS'),[])
-  assert.deepEqual(mixed('LS','HC',{pulls:{M:1}}),[])
+  assert.deepEqual(mixed('LS','HC',{pulls:{M:1}}),['pull'])
+  assert.deepEqual(mixed('LS','HC',{pulls:{M:0}}),['levelH'])
   assert.deepEqual(mixed('LS','LS',{supply:3.3}),['supply','supply'])
   // 電源の範囲内でも、その電圧の値が資料になければ黙って通さない。
   for (const supply of [3.3,4.5]) assert.deepEqual(mixed('HC','4000B',{supply}),['unknown-level'])
   assert.deepEqual(mixed('HC','4000B',{supply:2}),['supply'])
+  // 別の電圧の列での代用は、保証の判定に使わない。
+  for (const [family,supply] of [['HC',3.3],['4000B',6],['4000B',12]]) assert.deepEqual(mixed(family,family,{supply}),['unknown-level'],family+supply)
+  for (const [family,supply] of [['HC',2],['HC',4.5],['HC',5],['HC',6],['4000B',10],['LS',5],['HCT',5]]) assert.deepEqual(mixed(family,family,{supply}),[],family+supply)
+  assert.equal(library.conditions('74x04','HC',5).levels,4.5)
+  assert.equal(library.conditions('74x04','HC',3.3).levels,undefined)
   assert.deepEqual(mixed('H','H'),['unknown-level'])   // 照合していない族は、同じ族どうしでも電圧は不明
 })
 
@@ -267,6 +283,33 @@ icTest('a level that is not guaranteed reads as X at the receiver only, while th
   // 保証できる H を出す HC の出力が加われば、X とは読まない。
   const helped=go('LS','HC',{},[{ref:'U4',ic:'74x125',family:'HC',pins:{1:'G',2:'EN',3:'M'}},{ref:'U5',ic:'74x04',family:'HC',pins:{1:'EN',2:'G'}}])
   assert.deepEqual(see(helped[2]),[1,0,0])
+})
+
+// К155ЛР1 は遅延の値があり、電圧は未照合。値は通すが、その接続を通った先の時刻だけを「不明」にする。
+icTest('a connection with unchecked levels keeps the value but loses the time beyond it',()=>{
+  const parts=[{ref:'U1',ic:'К155ЛР1',pins:{1:'A',13:'B',9:'A',10:'B',8:'M'}},{ref:'U2',ic:'74x00',pins:{1:'M',2:'B',3:'Y',4:'A',5:'B',6:'W'}}]
+  const go=extra=>{ const sim=open({inputs:['A','B'],...extra,parts},library); sim.advance({A:0,B:1}); return sim.advance({A:1}) }
+  const f=go({}), known=Object.fromEntries(f.changes.map(c=>[c.net,!c.unknown]))
+  assert.deepEqual([f.values.M,f.values.Y,known],[0,1,{A:true,M:true,W:true,Y:false}])
+  assert.deepEqual([f.path.to,f.path.ns,f.path.known>0,f.missing.length],['Y',null,true,0])
+  assert.equal(go({delay:'zero'}).unknown,false)
+})
+
+// 抵抗で H に上がる時間は計算していない。下がる向きと、自分で H を保証できる出力が上げる向きは、時刻が分かる。
+icTest('a level raised by a pull-up passes as H, with an unknown time and a note',()=>{
+  const go=(family,pulls)=>{
+    const sim=open({inputs:['A','B'],pulls,parts:[{ref:'U1',ic:'74x00',family,pins:{1:'A',2:'B',3:'M'}},{ref:'U2',ic:'74x04',pins:{1:'M',2:'Y'}}]},library)
+    sim.advance({A:0,B:1})
+    return [sim.issues.map(i=>i.kind),...[{A:1},{A:0}].map(e=>{ const f=sim.advance(e); return [f.values.M,f.values.Y,f.unknown,f.path.ns===null] })]
+  }
+  assert.deepEqual(go('LS',{M:1}),[['pull'],[0,1,false,false],[1,0,true,true]])
+  assert.deepEqual(go('HC',{M:1}),[['pull'],[0,1,false,false],[1,0,false,false]])
+  assert.deepEqual(go('HC',{}),[[],[0,1,false,false],[1,0,false,false]])
+  assert.deepEqual(open({inputs:['A'],pulls:{VCC:1},parts:[{ref:'U1',ic:'74x00',pins:{1:'A',2:'VCC',3:'Y'}}]},library).issues,[])   // 電源への直結は抵抗ではない
+  const bus=open({inputs:['A'],pulls:{Y:1},parts:[{ref:'U1',ic:'ULN2003A',pins:{1:'A',16:'Y'}}]},library)
+  bus.advance({A:1})
+  const up=bus.advance({A:0})
+  assert.deepEqual([up.values.Y,up.unknown,bus.issues.map(i=>i.kind)],[1,true,['pull']])   // 開放形の出力が離れた
 })
 
 // 74 系の族を 2 つ混ぜた線で、読みが X のまま、または線の値が同じままの変化を調べる。

@@ -72,11 +72,22 @@ function column(row,family,supply) {
   return supply<range[0] || supply>range[1] ? undefined : keys.filter(v=>v<=supply).sort((a,b)=>b-a)[0]
 }
 
-// 画面で値の出どころを示すための条件。列がなければ undefined。
+// 資料の 1 つの列を、その値のまま使ってよい電源電圧の範囲。74HC の 4.5 V の条件は、5 V±10 % で使うときの下限の値として読む。
+// この表を空にすると、5 V の 74HC も「低い側の列での代用」とみなし、未照合として扱う。
+const COVER={HC:[4.5,5.5],HCU:[4.5,5.5]}
+// その列の値を、電源電圧での保証値とみなせるか。みなせない列は代用で、値は使うが未照合として扱う。
+// 条件の列が 1 つだけの族（TTL 系・HCT・ACT）は、その 1 つが動作範囲の下限での保証なので、範囲の中ならどこでも使える。
+function covers(v,family,supply) {
+  const {levels}=families[family], [low,high]=COVER[family] ?? []
+  return v===supply || v===0 || Boolean(levels) && Object.keys(levels).length===1 || v>=low && supply<=high
+}
+
+// 画面で値の出どころを示すための条件。列がなければ undefined。borrowed は、遅延に別の電圧の列を代用していること。
 export function conditions(id,family,supply) {
   const rows=timing[id]?.[family]?.rows ?? [], rule=families[family]
   const used=rows.map(r=>column(r.ns,family,supply))
-  return {delay:used.find(v=>v!==undefined),levels:rule.levels && column(rule.levels,family,supply),
+  const delay=used.find(v=>v!==undefined), levels=rule.levels && column(rule.levels,family,supply)
+  return {delay,borrowed:delay!==undefined && !covers(delay,family,supply),levels:levels!==undefined && covers(levels,family,supply) ? levels : undefined,
     maxOnly:rows.some((r,i)=>used[i]!==undefined && r.ns[used[i]][0]===null)}
 }
 
@@ -183,11 +194,11 @@ export function open(part,{supply,delay}) {
   function delayOf(changed,pin,before,after) {
     const kinds=[...after==='Z' ? ['dis','lh'] : after===1 ? ['lh'] : after===0 ? ['hl'] : ['lh','hl','en','dis'],
       ...before==='Z' ? ['en'] : []]
-    const hits=changed.flatMap(from=>rows.filter(r=>r.test.test(name.get(from)+'>'+name.get(pin))).map(r=>({from,when:r.when,ns:r.ns[column(r.ns,family,supply)]})))
+    const hits=changed.flatMap(from=>rows.filter(r=>r.test.test(name.get(from)+'>'+name.get(pin))).map(r=>{ const v=column(r.ns,family,supply); return {from,when:r.when,ns:r.ns[v],borrowed:v!==undefined && !covers(v,family,supply)} }))
       .filter(h=>h.ns)
     const fit=hits.filter(h=>!h.when || kinds.includes(h.when))
     // 同時に変わった入力が複数あれば、いちばん遅い行を採る。
-    const best=(fit.length ? fit : hits).map(h=>({from:h.from,ns:h.ns[delay==='max' ? 1 : 0] ?? h.ns[1],
+    const best=(fit.length ? fit : hits).map(h=>({from:h.from,borrowed:h.borrowed,ns:h.ns[delay==='max' ? 1 : 0] ?? h.ns[1],
       source:delay==='typ' && h.ns[0]===null ? 'maxOnly' : 'sheet'})).sort((a,b)=>b.ns-a.ns)[0]
     return best ?? {ns:null,from:changed[0],source:'missing'}
   }
@@ -201,6 +212,8 @@ export function open(part,{supply,delay}) {
 // 出す側の保証値（VOH 最小・VOL 最大）と受ける側の保証値（VIH 最小・VIL 最大）を比べる。
 // level は保証できない組。timed.mjs は、その組だけで駆動された受け側の端子を X と読む。
 // 族か、その電源電圧での値を照合していない部品が関わる組は unknown-level とし（refs はその部品）、読み方は変えない。
+// 別の電圧の列での代用も、保証の判定には使わず、照合していないものとして扱う。
+// pull はプルアップの付いた線。値は H で通すが、抵抗値・電流・立ち上がりの時間は確かめていない（weak は、自分では H を保証できない出力）。
 export function check(sim,{supply,pulls={}}) {
   const found=[], ics=sim.devices.filter(d=>d.family)
   const outside=d=>{ const range=families[d.family].supply; return range && (supply<range[0] || supply>range[1]) }
@@ -208,7 +221,8 @@ export function check(sim,{supply,pulls={}}) {
     const range=families[d.family].supply
     if (outside(d)) found.push({kind:'supply',ref:d.ref,family:d.family,supply,range})
   }
-  const level=({family})=>{ const row=families[family].levels; return row?.[column(row,family,supply)] }
+  const level=({family})=>{ const row=families[family].levels, v=row && column(row,family,supply); return v!==undefined && covers(v,family,supply) ? row[v] : undefined }
+  const pulled=new Map(Object.keys(pulls).filter(n=>pulls[n]===1 && n!=='VCC' && ics.some(d=>Object.values(d.nets).includes(n))).map(n=>[n,new Set()]))   // 線 VCC は抵抗ではなく電源への直結
   for (const a of ics) for (const b of ics) {
     if (outside(a) || outside(b)) continue   // supply で知らせている
     const sender=level(a), receiver=level(b), refs=[...new Set([a,b])].filter(d=>!level(d)).map(d=>d.ref)
@@ -218,10 +232,14 @@ export function check(sim,{supply,pulls={}}) {
       if (refs.length) found.push({kind:'unknown-level',refs,net,from:a.ref+'.'+out,to:b.ref+'.'+pin})
       else {
         // 開放形の出力は H を出さない。
-        if (sender[2]<receiver[0] && pulls[net]!==1 && a.pins.find(p=>p.pin===out).direction!=='open_collector') found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'H',out:sender[2],need:receiver[0]})
+        if (sender[2]<receiver[0] && a.pins.find(p=>p.pin===out).direction!=='open_collector') {
+          if (pulls[net]===1) pulled.get(net)?.add(a.ref+'.'+out)
+          else found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'H',out:sender[2],need:receiver[0]})
+        }
         if (sender[3]>receiver[1]) found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'L',out:sender[3],need:receiver[1]})
       }
     }
   }
+  for (const [net,weak] of pulled) found.push({kind:'pull',net,weak:[...weak]})
   return found
 }

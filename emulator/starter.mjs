@@ -125,15 +125,16 @@ const CPUS={
   td4:{name:'TD4',model:'td4',cards:[]},
   ttm8:{name:'TTM8',model:'ttm8',cards:[]},
   x5y2dp:{name:'X5Y2DP',model:'x5y2dp',cards:['decimalist/hw/cards/out','decimalist/structure/hw/cards/show']},
-  '7400sccp8':{name:'7400sCCP8',model:'7400sccp8',suite:'sccp8_ops',cards:['processor/hw/cards/reg8_574']}
+  '7400sccp8':{name:'7400sCCP8',model:'7400sccp8',suite:'sccp8_ops',without:'乗算の組',cards:['processor/hw/cards/reg8_574']}
 }
 // CPU の結線と、その検証の表を返す。表は試験でも使う。
 export async function machine(id) {
-  const {name,model,suite:wanted,cards}=CPUS[id], {suite,parts:wiring}=(await models[model]()).find(b=>!wanted || b.suite.id===wanted)
+  const {name,model,suite:wanted,without,cards}=CPUS[id], {suite,parts:wiring}=(await models[model]()).find(b=>!wanted || b.suite.id===wanted)
   const family=new Map(cards.flatMap(path=>JSON.parse(readFileSync(source(path))).components).filter(c=>c.part).map(c=>[c.part,familyOf(c.device)]))
   const ics=wiring.filter(p=>p.part).length
   const doc={...empty(),delay:'zero',title:name+' の全回路',
-    note:'理想の論理素子 '+(wiring.length-ics)+' 個'+(ics ? ' と、カード設計のある IC '+ics+' 個' : '')+'に展開しています。素子の遅延は 0 なので、時間は論理段（Δ）で見ます。'}
+    note:(ics ? '実際の IC は、カード（'+cards.map(path=>palette.cards[path].name).join('・')+'）の '+ics+' 個だけです。ほかは' : '実際の IC は使わず、すべて')+'理想の論理素子 '+(wiring.length-ics)+' 個（部品番号が G で始まる）で代えています。'+
+      (without ? without+'は載せていません。' : '')+'素子の遅延は 0 なので、時間は論理段（Δ）で見ます。'}
   doc.inputs=[...suite.inputs]
   doc.parts=wiring.map((p,i)=>{
     if (p.gate) return {ref:'G'+(i+1),model:GATE[p.gate],in:p.b===undefined ? [p.a] : [p.a,p.b],out:p.y,...p.gate==='D_FF' ? {initial:0} : {}}

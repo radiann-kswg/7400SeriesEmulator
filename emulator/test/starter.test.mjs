@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import * as edit from '../sandbox.mjs'
 import {open as simulate,run} from '../timed.mjs'
+import {models} from '../cpu.mjs'
 import palette from '../palette.json' with {type:'json'}
 
 const file=p=>new URL('../../'+p,import.meta.url)
@@ -50,7 +51,12 @@ icTest('the accumulator and register cards latch a byte on the rising edge',asyn
 // CPU: 検証の表の全行・全出力と比べる。実物の IC のレジスタは初期値を持たないので、書き込むまでの X だけは表と違ってよい。
 const BREAK={td4:'carry',ttm8:'sp0',x5y2dp:'OutU6','7400sccp8':'acc1'}
 for (const [id,rows] of [['td4',32],['ttm8',38],['x5y2dp',178],['7400sccp8',174]]) icTest('the whole '+id+' runs its verified table in the sandbox',async()=>{
-  const {doc,suite,levels,net}=await starter.machine(id)
+  const {doc,suite,levels,net}=await starter.machine(id), name=doc.title.replace(' の全回路','')
+  // 理想の素子で代えた所と、載せていない組を、開いた画面の説明で明かす。
+  const ics=doc.parts.filter(p=>p.ic).length
+  assert.ok(doc.parts.every(p=>Boolean(p.ic)!==/^G\d+$/.test(p.ref)))
+  assert.match(doc.note,RegExp((ics ? '（'+name+' .*）の '+ics+' 個だけ' : '実際の IC は使わず')+'.*理想の論理素子 '+(doc.parts.length-ics)+' 個'))
+  assert.equal(doc.note.includes('乗算の組は載せていません'),(await models[id]()).length>1)
   const compare=doc=>{
     const sim=simulate(doc,library), count={same:0,unknown:new Set(),wrong:0}
     suite.rows.forEach((row,i)=>{

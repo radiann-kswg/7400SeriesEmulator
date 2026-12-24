@@ -271,7 +271,7 @@ function fit() {
 }
 
 // ---- 動いた順 ----
-// 出典のない遅延を通った変化は、分かっている分の時刻に「不明」を添える。
+// 時刻が決まらない変化は、数えられた分の時刻に「不明」を添える。
 const when=(p,f)=>doc.delay==='zero' ? 'Δ'+p.delta : p.time-f.time+' ns'+(p.unknown ? '＋不明' : '')+(p.delta ? ' Δ'+p.delta : '')
 function drawWave() {
   const f=frames[at], head=$('scopeTitle')
@@ -332,10 +332,10 @@ function drawWave() {
     render()
   }
   $('wave').replaceChildren(s('svg',{width:end+14,height:top+names.length*row+6,role:'img','aria-label':'変わった線を、変わった順に並べた波形'},...kids.filter(Boolean)))
-  const count=source=>p?.hops.filter(q=>q.source===source).length ?? 0, unknown=count('missing'), slow=count('maxOnly'), bare=count('ideal')
+  const count=source=>p?.hops.filter(q=>q.source===source).length ?? 0, unknown=count('missing'), slow=count('maxOnly'), bare=count('ideal'), lent=p?.hops.filter(q=>q.borrowed).length
   const basis=[p && p.hops.length>bare && (doc.delay==='max' ? '最大値' : '代表値'),slow && '代表値がない '+slow+' 段は最大値',bare && '理想の素子 '+bare+' 段は 0 ns と数えています'].filter(Boolean).join('、')
-  $('path').replaceChildren(...p?.hops.length ? [f.status!=='settled' ? '最後の変化までの経路　' : f.unknown ? '遅延の値がない段があるため、いちばん遅い経路は決められません。最後に数えた経路　' : 'いちばん遅い経路　',h('b',{},(p.hops.length>8 ? '… → ' : '')+[p.from,...p.hops.map(q=>q.net)].filter(Boolean).slice(-9).join(' → ')),
-    doc.delay==='zero' ? '　'+p.hops.length+' 段' : (p.ns===null ? '　合計は不明（分かっている分 '+p.known+' ns'+(unknown ? '、値のない段 '+unknown : '')+'）' : '　'+p.ns+' ns（'+basis+'）')] : [],
+  $('path').replaceChildren(...p?.hops.length ? [f.status!=='settled' ? '最後の変化までの経路　' : f.unknown ? '時刻の分からない段があるため、いちばん遅い経路は決められません。最後に数えた経路　' : 'いちばん遅い経路　',h('b',{},(p.hops.length>8 ? '… → ' : '')+[p.from,...p.hops.map(q=>q.net)].filter(Boolean).slice(-9).join(' → ')),
+    doc.delay==='zero' ? '　'+p.hops.length+' 段' : (p.ns===null ? '　合計は不明（数えられた分 '+p.known+' ns'+(unknown ? '、値のない段 '+unknown : '')+(lent ? '、別の電圧の値で代用した段 '+lent : '')+'）' : '　'+p.ns+' ns（'+basis+'）')] : [],
     f.changes.length>LIMIT ? '　最初の '+LIMIT+' 回の変化だけを描いています（全 '+f.changes.length+' 回）。' : '')
 }
 
@@ -409,10 +409,10 @@ function drawSelected() {
       row('論理の試験',info.system==='74' ? '7400SeriesStructures の試験に、この型番の動作例があります。' : '資料の式か機能表と、このリポジトリの試験で照合しています。')
       row('遅延の出典',...sheet ? [link(sheet.url,[sheet.maker,sheet.device,sheet.doc,'p.'+sheet.page].filter(Boolean).join(' ')),
         sheet.cond ? '　'+sheet.cond : '　代表値は 25 ℃・CL 50 pF、最大値は −40〜85 ℃',
-        used.delay===undefined ? '。'+doc.supply+' V に使える列がないため、この部品の遅延は不明として伝えます。' : near(used.delay,'を使います。'),
+        used.delay===undefined ? '。'+doc.supply+' V に使える列がないため、この部品の遅延は不明として伝えます。' : near(used.delay,used.borrowed ? 'で代用します。その電圧の値ではないので、時刻は不明として伝えます。' : 'を使います。'),
         used.maxOnly ? '代表値の記載がない経路は最大値を使います。' : '',info.system==='74' ? '論理の出典の品とは別の場合があります。' : ''] :
         ['未検証。この族の値を資料で照合していないため、値を入れず、不明として伝えます。'])
-      row('電圧の条件',rule.doc ? rule.doc+(rule.supply ? '　電源 '+rule.supply.join('〜')+' V' : '')+(used.levels===undefined ? '。'+doc.supply+' V に使える値がないため、つないだ相手が読めるかは不明です。' : near(used.levels,'で比べます。')+'保証できない値は、受け側が X と読みます。') : '未検証。この族の電源範囲と入出力電圧は照合していないため、つないだ相手が読めるかは不明です。')
+      row('電圧の条件',rule.doc ? rule.doc+(rule.supply ? '　電源 '+rule.supply.join('〜')+' V' : '')+(used.levels===undefined ? '。'+doc.supply+' V に使える値がないため、つないだ相手が読めるかは不明です。' : near(used.levels,'で比べます。')+(rule.levels[doc.supply] || Object.keys(rule.levels).length===1 ? '' : '資料に '+doc.supply+' V の列はなく、'+used.levels+' V の条件を 5 V±10 % で使うときの下限の値として読んでいます。')+'保証できない値は、受け側が X と読みます。') : '未検証。この族の電源範囲と入出力電圧は照合していないため、つないだ相手が読めるかは不明です。')
       if (info.note) row('扱い',info.note)
     }
   }
@@ -446,8 +446,10 @@ function drawDiagnostics() {
   const vague=sim.issues.filter(d=>d.kind==='unknown-level'), lines=[...new Set(vague.map(d=>d.net))]
   if (lines.length) {
     const used=[...new Set(vague.flatMap(d=>d.refs))], names=used.map(ref=>sim.devices.find(d=>d.ref===ref).family)
-    add(doc.supply+' V の入出力電圧を照合していない族（'+list([...new Set(names)])+'）が関わる線 '+lines.length+' 本（'+list(lines)+'）は、読めるかどうか不明です。値はそのまま伝えます。',used[0],'note')
+    add(doc.supply+' V の入出力電圧を照合していない族（'+list([...new Set(names)])+'）が関わる線 '+lines.length+' 本（'+list(lines)+'）は、読めるかどうか不明です。値はそのまま伝えます'+(doc.delay==='zero' ? '。' : 'が、通った先の時刻も不明です。'),used[0],'note')
   }
+  const pulled=sim.issues.filter(d=>d.kind==='pull').map(d=>d.net)
+  if (pulled.length) add('プルアップの抵抗値は未確認です（線 '+list(pulled)+'）。H として伝えますが、電流と立ち上がりの時間を計算していないので、保証はしません。','net:'+pulled[0],'note')
   const late=Map.groupBy(f?.missing ?? [],q=>q.ref)
   if (late.size) add('遅延の値がない部品 '+late.size+' 個（'+list([...late].map(([ref,q])=>ref+' の '+q[0].from+'→'+q[0].to+' 番'),4)+'）を通りました。そこから先の時刻は不明です。途中の短い変化（ハザード）を見落とすことがあります。',[...late.keys()][0],'note')
   for (const d of f?.diagnostics ?? []) if (d.kind==='open')

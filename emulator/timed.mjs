@@ -2,9 +2,10 @@ import {behavior,bit} from './behavior.mjs'
 
 // ns と Δ 段で進むイベント駆動の模擬。IC の論理と遅延は library.open が返す部品に任せる。
 // 部品: {pins:[{pin,name,direction}], float, evaluate(Map pin→値, 変化した pin) → Map pin→値,
-//        delay(変化した pin[], 出力 pin, 前, 後) → {ns, from, source}（出典のない遅延は ns:null）,
+//        delay(変化した pin[], 出力 pin, 前, 後) → {ns, from, source, borrowed}（出典のない遅延は ns:null、別の電圧の値での代用は borrowed）,
 //        reach(出力 pin) → その出力に届く入力 pin の集合（省くと全部）}
 // 出典のない遅延は 0 と数えない。時刻は分かっている分だけ進め、その変化と、そこから先の変化に unknown を付ける。
+// 電圧を照合していない接続を通った先と、プルアップだけで H に上がる変化も、時刻は分からないものとして unknown を付ける。
 const LIMIT={delta:512, changes:20000}
 const levels=v=>v===0||v===1
 // 反転の印を外した端子名。
@@ -85,6 +86,12 @@ export function open(doc, library) {
   const issues=library ? library.check({devices:[...devices.values()]},{supply,pulls}) : []
   const weak=new Map()
   for (const {kind,from,to,level} of issues) if (kind==='level') weak.set(to,new Set(weak.get(to)).add(from+(level==='H' ? 1 : 0)))
+  // 電圧を照合していない組（受け側の端子 → 駆動端子）と、プルアップの付いた線（線 → H を保証できない駆動端子）。
+  const unread=new Map(), pulled=new Map()
+  if (delay!=='zero') for (const i of issues) {
+    if (i.kind==='unknown-level') unread.set(i.to,new Set(unread.get(i.to)).add(i.from))
+    if (i.kind==='pull') pulled.set(i.net,new Set(i.weak))
+  }
   const doubtful=(id,n,v)=>{
     const pairs=weak.get(id)
     if (!pairs || !levels(v)) return false
@@ -104,7 +111,7 @@ export function open(doc, library) {
   const latest=new Map()         // ネット → 直近の変化（値は同じで、駆動する端子だけが替わった場合も含む）
   const conflicts=new Map()      // 続いている競合
   const misreads=new Map()       // 電圧を保証できず X と読んでいる端子
-  const vague=new Set()          // 整定するまでの間に、いつ変わったか分からない変化があった線
+  const vague=new Set()          // 整定するまでの間に、いつ変わったか分からない変化があった線（電圧を照合していない接続では、受け側の端子）
   let now=0, started=false, halted=false
 
   function react(d,changed,time,delta) {
@@ -116,9 +123,9 @@ export function open(doc, library) {
         const reach=d.reach?.(pin), near=reach ? changed.filter(p=>reach.has(p)) : changed
         const hop=d.delay(near.length ? near : changed,pin,before,value)
         // 届く入力のどれかの時刻が分からなければ、この出力がいつ変わるかも分からない。
-        const unknown=hop.ns===null || d.ins.some(p=>vague.has(d.nets[p]) && (!reach || reach.has(p)))
+        const unknown=hop.ns===null || Boolean(hop.borrowed) || d.ins.some(p=>(vague.has(d.nets[p]) || vague.has(d.ref+'.'+p)) && (!reach || reach.has(p)))
         const item={unknown, time:time+hop.ns, delta:hop.ns ? 0 : delta+1, id, device:d, pin, value,
-          hop:{ref:d.ref,from:hop.from,to:pin,ns:hop.ns,source:hop.source}, previous:latest.get(d.nets[hop.from])}
+          hop:{ref:d.ref,from:hop.from,to:pin,ns:hop.ns,source:hop.source,...hop.borrowed ? {borrowed:true} : {}}, previous:latest.get(d.nets[hop.from])}
         // 伝搬遅延（transport）: 後から決まった早い変化が、それ以後の予約を取り消す。
         for (const t of queue) if (after(t,item)>=0) t.dropped=true
         const rest=queue.filter(t=>!t.dropped)
@@ -154,6 +161,7 @@ export function open(doc, library) {
         touched.add(n); why.set(n,t)
         // 線の値が変わらなくても、駆動する端子が替われば受け側の読みは変わりうる。
         if (t.unknown) { unsure.add(n); vague.add(n) }
+        for (const {device,pin} of nets.get(n).sinks) if (unread.get(device.ref+'.'+pin)?.has(t.id)) vague.add(device.ref+'.'+pin)
         if (t.hop?.source==='missing') missing.set(t.hop.ref+'.'+t.hop.from+'>'+t.hop.to,t.hop)
       }
       // どこからも駆動されない線も、プルの値で始める。
@@ -161,6 +169,7 @@ export function open(doc, library) {
       for (const n of [...touched].sort()) {
         const x=nets.get(n), before=x.value
         x.value=resolve(n)
+        if (why.get(n).device && x.value===1 && before!==1 && pulled.has(n) && [...x.drivers].every(([id,v])=>v!==1 || pulled.get(n).has(id))) { unsure.add(n); vague.add(n) }
         const active=[...x.drivers].filter(([,v])=>levels(v))
         const drivers=new Set(active.map(([,v])=>v)).size>1 ? active.map(([id])=>id).sort() : null
         const ongoing=conflicts.get(n)
