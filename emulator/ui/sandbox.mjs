@@ -70,7 +70,7 @@ function input(...events) {
 const inputNow=n=>doc.events.slice(0,at+1).findLast(e=>Object.hasOwn(e,n))?.[n] ?? 'Z'
 
 // ---- 図形 ----
-const PITCH=24, WIDTH=108
+const {PITCH}=edit, WIDTH=108
 function shape(id,p=doc.parts.find(p=>p.ref===id)) {
   const [x,y]=doc.layout[id]
   if (doc.inputs.includes(id)) return {kind:'switch',id,x,y,w:84,h:36,pins:[{id,x:96,y:18,side:1}]}
@@ -86,13 +86,13 @@ function outline(id,ic) {
   const info=catalog.get(ic), pin=(q,x,y,side,more)=>({id:id+'.'+q.pin,num:q.pin,name:q.name,x,y,side,...more})
   if (!info || doc.look!=='symbol') {
     const n=info?.pins.length ?? 14, half=n/2
-    return {w:WIDTH,h:half*PITCH+12,pins:(info?.pins ?? []).map((q,i)=>pin(q,i<half ? -10 : WIDTH+10,18+(i<half ? i : n-1-i)*PITCH,i<half ? -1 : 1,{fixed:!wirable(q.direction)}))}
+    return {w:WIDTH,h:edit.dipHeight(n),pins:(info?.pins ?? []).map((q,i)=>pin(q,i<half ? -10 : WIDTH+10,18+(i<half ? i : n-1-i)*PITCH,i<half ? -1 : 1,{fixed:!wirable(q.direction)}))}
   }
   if (!symbols.has(ic)) symbols.set(ic,library.symbol(ic))
   const units=symbols.get(ic), pins=[], cells=[]
   let y=0
   for (const u of units) {
-    const sides=[-1,1].map(side=>u.pins.filter(q=>q.side===side)), rows=Math.max(...sides.map(a=>a.length)), h=Math.max(rows*PITCH,u.shape ? 40 : 0)+8
+    const sides=[-1,1].map(side=>u.pins.filter(q=>q.side===side)), rows=Math.max(...sides.map(a=>a.length)), h=edit.unitHeight(u)
     for (const list of sides) list.forEach((q,i)=>pins.push(pin(q,q.side<0 ? -10 : WIDTH+10,y+h/2+(u.shape ? i-(list.length-1)/2 : i-(rows-1)/2)*PITCH,q.side,
       {clock:q.clock,lift:Boolean(u.shape),low:!u.shape && /^~\{/.test(q.name)})))
     cells.push({...u,y,h})
@@ -332,9 +332,10 @@ function drawWave() {
     render()
   }
   $('wave').replaceChildren(s('svg',{width:end+14,height:top+names.length*row+6,role:'img','aria-label':'変わった線を、変わった順に並べた波形'},...kids.filter(Boolean)))
-  const count=source=>p?.hops.filter(q=>q.source===source).length ?? 0, unknown=count('missing'), slow=count('maxOnly')
+  const count=source=>p?.hops.filter(q=>q.source===source).length ?? 0, unknown=count('missing'), slow=count('maxOnly'), bare=count('ideal')
+  const basis=[p && p.hops.length>bare && (doc.delay==='max' ? '最大値' : '代表値'),slow && '代表値がない '+slow+' 段は最大値',bare && '理想の素子 '+bare+' 段は 0 ns と数えています'].filter(Boolean).join('、')
   $('path').replaceChildren(...p?.hops.length ? [f.status!=='settled' ? '最後の変化までの経路　' : f.unknown ? '遅延の値がない段があるため、いちばん遅い経路は決められません。最後に数えた経路　' : 'いちばん遅い経路　',h('b',{},(p.hops.length>8 ? '… → ' : '')+[p.from,...p.hops.map(q=>q.net)].filter(Boolean).slice(-9).join(' → ')),
-    doc.delay==='zero' ? '　'+p.hops.length+' 段' : (p.ns===null ? '　合計は不明（分かっている分 '+p.known+' ns'+(unknown ? '、値のない段 '+unknown : '')+'）' : '　'+p.ns+' ns')+(slow ? '（代表値がない '+slow+' 段は最大値で数えています）' : '')] : [],
+    doc.delay==='zero' ? '　'+p.hops.length+' 段' : (p.ns===null ? '　合計は不明（分かっている分 '+p.known+' ns'+(unknown ? '、値のない段 '+unknown : '')+'）' : '　'+p.ns+' ns（'+basis+'）')] : [],
     f.changes.length>LIMIT ? '　最初の '+LIMIT+' 回の変化だけを描いています（全 '+f.changes.length+' 回）。' : '')
 }
 
@@ -411,7 +412,7 @@ function drawSelected() {
         used.delay===undefined ? '。'+doc.supply+' V に使える列がないため、この部品の遅延は不明として伝えます。' : near(used.delay,'を使います。'),
         used.maxOnly ? '代表値の記載がない経路は最大値を使います。' : '',info.system==='74' ? '論理の出典の品とは別の場合があります。' : ''] :
         ['未検証。この族の値を資料で照合していないため、値を入れず、不明として伝えます。'])
-      row('電圧の条件',rule.doc ? rule.doc+(rule.supply ? '　電源 '+rule.supply.join('〜')+' V' : '')+near(used.levels,'で比べます。')+'保証できない値は、受け側が X と読みます。' : '未検証。この族の電源範囲と入出力電圧は照合していないため、つないだ相手が読めるかは不明です。')
+      row('電圧の条件',rule.doc ? rule.doc+(rule.supply ? '　電源 '+rule.supply.join('〜')+' V' : '')+(used.levels===undefined ? '。'+doc.supply+' V に使える値がないため、つないだ相手が読めるかは不明です。' : near(used.levels,'で比べます。')+'保証できない値は、受け側が X と読みます。') : '未検証。この族の電源範囲と入出力電圧は照合していないため、つないだ相手が読めるかは不明です。')
       if (info.note) row('扱い',info.note)
     }
   }
@@ -444,11 +445,11 @@ function drawDiagnostics() {
   const list=(a,n=6)=>a.slice(0,n).join('・')+(a.length>n ? ' ほか '+(a.length-n) : '')
   const vague=sim.issues.filter(d=>d.kind==='unknown-level'), lines=[...new Set(vague.map(d=>d.net))]
   if (lines.length) {
-    const used=sim.devices.filter(d=>d.family && !library.families[d.family].levels && vague.some(q=>[q.from,q.to].some(id=>id.split('.')[0]===d.ref)))
-    add('電圧を照合していない族（'+list([...new Set(used.map(d=>d.family))])+'）が関わる線 '+lines.length+' 本（'+list(lines)+'）は、読めるかどうか不明です。値はそのまま伝えます。',used[0].ref,'note')
+    const used=[...new Set(vague.flatMap(d=>d.refs))], names=used.map(ref=>sim.devices.find(d=>d.ref===ref).family)
+    add(doc.supply+' V の入出力電圧を照合していない族（'+list([...new Set(names)])+'）が関わる線 '+lines.length+' 本（'+list(lines)+'）は、読めるかどうか不明です。値はそのまま伝えます。',used[0],'note')
   }
   const late=Map.groupBy(f?.missing ?? [],q=>q.ref)
-  if (late.size) add('遅延の値がない部品 '+late.size+' 個（'+list([...late].map(([ref,q])=>ref+' の '+q[0].from+'→'+q[0].to+' 番'),4)+'）を通りました。そこから先の時刻は不明です。',[...late.keys()][0],'note')
+  if (late.size) add('遅延の値がない部品 '+late.size+' 個（'+list([...late].map(([ref,q])=>ref+' の '+q[0].from+'→'+q[0].to+' 番'),4)+'）を通りました。そこから先の時刻は不明です。途中の短い変化（ハザード）を見落とすことがあります。',[...late.keys()][0],'note')
   for (const d of f?.diagnostics ?? []) if (d.kind==='open')
     add(d.ref+' の未接続の入力 '+d.pins.length+' 本（'+d.pins.join('・')+' 番）は '+(d.reads==='X' ? '不定' : d.reads===1 ? 'H' : 'L')+' と読みます。',d.ref,'note')
   $('alerts').textContent=bad.length ? bad.length+' 件' : 'なし'
@@ -503,11 +504,10 @@ $('board').addEventListener('pointerdown',e=>{
   const net=e.target.closest('[data-net]')?.dataset.net
   // 省いて描いている間は、座標から部品を探す。
   const spot=toBoard(e), hit=drawn.far && layout().shapes.find(g=>spot.x>=g.x && spot.x<=g.x+g.w && spot.y>=g.y && spot.y<=g.y+g.h)
-  if (hit) return select(hit.id)
   if (net) { from=null; return select('net:'+net) }
   if (from) { from=null; say(''); return drawBoard() }
   const part=e.target.closest('[data-part]')?.dataset.part
-  drag={part,start:[e.clientX,e.clientY],origin:part ? doc.layout[part] : [view.x,view.y],moved:false,before:doc}
+  drag={part,hit,start:[e.clientX,e.clientY],origin:part ? doc.layout[part] : [view.x,view.y],moved:false,before:doc}
   $('board').setPointerCapture(e.pointerId)
   if (!part) $('board').classList.add('pan')
 })
@@ -530,7 +530,7 @@ $('board').addEventListener('pointerup',()=>{
   $('board').classList.remove('pan')
   if (!d.moved) {
     if (d.part && d.part===selected && doc.inputs.includes(d.part)) return input({[d.part]:inputNow(d.part)===1 ? 0 : 1})
-    return select(d.part ?? null)
+    return select(d.part ?? (d.hit ? d.hit.id : null))
   }
   if (d.part) { const after=doc; doc=d.before; commit(after); select(d.part) }
 })
@@ -571,15 +571,17 @@ let system='', all=[]
 // 自作 CPU のカードでの使われ方。tag を渡すと、その役割で使うカードだけ。
 const used=(p,tag)=>(p.roles ?? []).filter(r=>!tag || r.tags.includes(tag)).map(r=>r.card)
 const latin=t=>t.toUpperCase().replace(/[АВЕКМНОРСТХЛИДГ]/g,c=>({А:'A',В:'B',Е:'E',К:'K',М:'M',Н:'N',О:'O',Р:'R',С:'S',Т:'T',Х:'H',Л:'L',И:'I',Д:'D',Г:'G'})[c])
+const sourced=p=>library.families[p.family].levels ? p.timing[p.family] ? '遅延の出典あり' : Object.keys(p.timing).length ? '遅延は別の族だけ' : '遅延は未検証' :
+  p.timing[p.family] ? '電圧は未検証' : '遅延・電圧は未検証'
 function drawParts() {
   const words=latin($('query').value.trim()).split(/\s+/).filter(Boolean)
   const match=p=>words.every(w=>{
     const id=latin(p.id), number=w.replace(/^74(HCU|HCT|HC|ALS|AS|LS|S|F|H)?(?=\d)/,'74X')
-    return id.includes(w) || id.includes(number) || latin(p.title).includes(w)
+    return id.includes(w) || id.includes(number) || latin(p.title).includes(w) || (p.equivalent ?? []).some(n=>[w,number].includes(latin(n)))
   })
   const category=$('category').value, tag=$('role').value
   const hits=all.filter(p=>(!system || p.system===system) && (!category || p.category===category) && (!tag || used(p,tag).length) && match(p)), use=hits.filter(p=>p.use), off=hits.filter(p=>p.excluded)
-  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},h('b',{},p.id),h('i',{},p.timing[p.family] ? '遅延の出典あり' : Object.keys(p.timing).length ? '遅延は別の族だけ' : '遅延は未検証'),h('span',{},p.title),tag && h('span',{},used(p,tag).join('、'))))),
+  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},h('b',{},p.id),h('i',{},sourced(p)),h('span',{},p.title),tag && h('span',{},used(p,tag).join('、'))))),
     ...words.length ? off.slice(0,40).map(p=>h('li',{},h('div',{class:'off'},h('b',{},p.id),h('i',{},'置けません'),h('span',{},p.title+'　'+p.excluded)))) : []]
   $('parts').replaceChildren(...rows)
   $('count').textContent=use.length+' 型番を置けます。'+(off.length ? words.length ? '置けない型番 '+off.length+' 件は理由を添えています。' : '置けない型番は検索すると理由が出ます。' : '')
@@ -643,6 +645,7 @@ $('example').addEventListener('change',e=>{ const id=e.target.value; e.target.va
 $('legend').append(...[['v1','H'],['v0','L'],['vX','不定'],['vZ','浮き'],['vC','競合']].map(([v,name])=>h('span',{},
   s('svg',{width:46,height:14,'aria-hidden':'true'},s('path',{class:'wire '+v,d:'M2 7H30'}),v==='vC' && s('path',{class:'wire gap',d:'M2 7H30'}),s('g',{class:v},...pad(v,38,7))),name)))
 new ResizeObserver(()=>drawWave()).observe($('wave'))
+new ResizeObserver(()=>{ if (drawn) slide() }).observe($('board'))   // 広げたときに、描いていない所を残さない
 
 try {
   library=await import('/catalog.mjs')

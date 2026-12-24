@@ -5,6 +5,11 @@ export const FORMAT='7400-sandbox'
 const NAME=/^[A-Za-z][A-Za-z0-9_]*$/
 const copy=doc=>structuredClone(doc)
 
+// 図形の寸法。画面と、カードを並べる starter.mjs が同じ式を使う。
+export const PITCH=24
+export const dipHeight=pins=>pins/2*PITCH+12
+export const unitHeight=({shape,pins})=>Math.max(PITCH*Math.max(...[-1,1].map(side=>pins.filter(q=>q.side===side).length)),shape ? 40 : 0)+8
+
 export const empty=()=>({format:FORMAT,version:1,supply:5,delay:'typ',look:'dip',step:1000,inputs:[],parts:[],leds:{},pulls:{},groups:[],events:[{}],layout:{}})
 
 // すべての結線を {id, net, set} で並べる。set(null) で外す。
@@ -156,7 +161,7 @@ export function normalize(raw) {
   }
   const place=(ids,x,y,dx,dy,rows)=>ids.forEach((id,i)=>{ doc.layout[id] ??= [x+dx*Math.floor(i/rows),y+dy*(i%rows)] })
   place(doc.inputs,40,60,0,60,Infinity)
-  place(doc.parts.map(p=>p.ref),220,60,230,250,2)
+  place(doc.parts.map(p=>p.ref),220,60,230,320,2)
   const right=Math.max(220,...doc.parts.map(p=>doc.layout[p.ref][0]))
   place(Object.keys(doc.leds),right+240,60,0,60,Infinity)
   return doc

@@ -4,7 +4,7 @@ import {existsSync,readFileSync} from 'node:fs'
 import {models} from './cpu.mjs'
 import * as library from './catalog.mjs'
 import palette from './palette.json' with {type:'json'}
-import {empty} from './sandbox.mjs'
+import {dipHeight,empty,unitHeight} from './sandbox.mjs'
 import {wirable} from './timed.mjs'
 
 const parts=new Map(library.list().map(p=>[p.id,p]))
@@ -45,7 +45,13 @@ function arrange(doc,sizes) {
   doc.inputs.forEach((n,i)=>{ doc.layout[n]=[260-200*(left-Math.floor(i/rows)),60+60*(i%rows)] })
   Object.keys(doc.leds).forEach((id,i)=>{ doc.layout[id]=[x+30+150*Math.floor(i/rows),60+60*(i%rows)] })
 }
-const height=p=>p.ic ? parts.get(p.ic).pins.length*12+12 : 60
+// DIP と論理シンボルの高い方を空けておき、どちらの表示でも重ならないようにする。
+const heights=new Map()
+function height(p) {
+  if (!p.ic) return 60
+  if (!heights.has(p.ic)) heights.set(p.ic,Math.max(dipHeight(parts.get(p.ic).pins.length),library.symbol(p.ic).reduce((h,u)=>h+unitHeight(u),0)))
+  return heights.get(p.ic)
+}
 
 // 名前の末尾の番号が 0 からそろう線を、上の桁から並べたまとまりにする。
 function groups(names) {
@@ -56,11 +62,16 @@ function groups(names) {
 
 // ---- カード ----
 const source=path=>new URL('../'+path+'/card.json',import.meta.url)
-const familyOf=device=>device?.match(/74([A-Z]*)\d/)?.[1] || 'TTL'   // 実型番の族。SN74ALS240AN → ALS、SN7489N → 標準 TTL
+// 実型番の族。SN74ALS240AN → ALS、SN7489N → 標準 TTL。読み取れなければ undefined とし、標準 TTL とはみなさない。
+export const familyOf=device=>{ const found=device?.match(/74([A-Z]*)\d/); return found ? found[1] || 'TTL' : undefined }
 const NOTE='IC だけを載せています。入力はスイッチ、出力は LED です。抵抗はプルだけを残し、コンデンサ・表示器・コネクタは省いています。'
+// 読めないカードがあっても、ほかのカードと CPU は開けるように、理由を付けて返す。
 function card(path) {
-  const {name}=palette.cards[path], file=source(path)
-  const base={id:'card-'+name.replace(' ','-'),name}
+  const {name}=palette.cards[path], base={id:'card-'+name.replace(' ','-'),name}
+  try { return expand(path,base) } catch (e) { return {...base,title:name,reason:e.message} }
+}
+function expand(path,base) {
+  const {name}=base, file=source(path)
   if (!existsSync(file)) return {...base,title:name,reason:'サブモジュールが未取得'}
   const {title,connector,components}=JSON.parse(readFileSync(file)), ics=components.filter(c=>c.part), reasons=new Set()
   const doc={...empty(),title:name+'　'+title,note:NOTE}
@@ -68,7 +79,7 @@ function card(path) {
     const part=parts.get(c.part)
     if (!part?.use) { reasons.add(c.part+' を模擬できない'); continue }
     const family=familyOf(c.device)
-    if (part.system==='74' && !part.families.includes(family)) { reasons.add(c.device+' の族がない'); continue }
+    if (part.system==='74' && !part.families.includes(family)) { reasons.add((c.device ?? c.part)+' の族を決められない'); continue }
     const pins={}
     for (const {pin,direction} of part.pins) {
       const net=c.pins[pin]
@@ -126,6 +137,7 @@ export async function machine(id) {
   doc.inputs=[...suite.inputs]
   doc.parts=wiring.map((p,i)=>{
     if (p.gate) return {ref:'G'+(i+1),model:GATE[p.gate],in:p.b===undefined ? [p.a] : [p.a,p.b],out:p.y,...p.gate==='D_FF' ? {initial:0} : {}}
+    if (parts.get(p.part).system==='74' && !family.get(p.part)) throw Error('族を決められません: '+p.part)
     return {ref:p.ref,ic:p.part,family:family.get(p.part),pins:Object.fromEntries(parts.get(p.part).pins.filter(q=>wirable(q.direction) && p.pins[q.pin]!=='NC').map(q=>[q.pin,p.pins[q.pin]]))}
   })
   const used=new Set(doc.parts.flatMap(p=>p.ic ? Object.values(p.pins) : p.in))
