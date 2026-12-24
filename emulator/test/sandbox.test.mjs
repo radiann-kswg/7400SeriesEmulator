@@ -315,6 +315,28 @@ icTest('logic symbols show every wirable pin once, and only single gates become 
   assert.equal(edit.normalize({inputs:[],parts:[]}).look,'dip')
 })
 
+icTest('the palette sorts every part, and every CPU role names a chip that is on that card',()=>{
+  const list=library.list(), by=new Map(list.map(p=>[p.id,p]))
+  for (const p of list) assert.ok(Object.hasOwn(library.categories,p.category),p.id+' '+p.category)
+  assert.equal(by.get('К155ЛА2').category,by.get('74x30').category)
+  const {cards}=JSON.parse(readFileSync(new URL('../palette.json',import.meta.url)))
+  let seen=0
+  for (const [path,{name,parts}] of Object.entries(cards)) {
+    const url=new URL('../../'+path+'/card.json',import.meta.url)
+    if (!existsSync(url)) continue
+    seen++
+    const real=new Set(JSON.parse(readFileSync(url)).components.map(p=>p.part).filter(Boolean))
+    for (const [id,tags] of Object.entries(parts)) {
+      assert.ok(real.has(id),name+' '+id)
+      assert.ok(tags.length && tags.every(t=>Object.hasOwn(library.tags,t)),name+' '+id)
+    }
+    // 置ける型番に、役割の付け忘れがない。
+    for (const id of real) if (by.get(id)?.use) assert.ok(Object.hasOwn(parts,id),name+' '+id)
+  }
+  if (existsSync(new URL('../../processor/hw/cards',import.meta.url))) assert.ok(seen>=13)
+  assert.deepEqual(by.get('74x181').roles,[{card:'7400sCCP8 alu8',tags:['alu']}])
+})
+
 icTest('a miswired expectation is caught, and unknown parts are refused with a reason',()=>{
   const swapped={inputs:['A','B'],parts:[{ref:'U1',ic:'74x02',pins:{1:'A',2:'B',3:'Y'}}],events:[{A:1,B:0}]}
   const f=run(swapped,library).frames[0]           // 74x02 は 1 番が出力。74x00 のつもりで結ぶと競合か X になる

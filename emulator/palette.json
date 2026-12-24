@@ -1,0 +1,25 @@
+{
+ "categories": {"01_buffers_inverters":"バッファ・インバータ","02_nand_and_gates":"NAND・AND","03_nor_or_gates":"NOR・OR","04_xor_xnor_gates":"XOR・XNOR","05_flipflops_latches":"フリップフロップ・ラッチ","06_encoders_decoders":"エンコーダ・デコーダ","07_data_selectors_mux_demux":"データセレクタ","08_counters":"カウンタ","09_registers":"レジスタ","10_arithmetic":"算術演算","11_error_detection_correction":"誤り検出・訂正","12_memory_storage":"メモリ","13_programmable_logic":"プログラマブル論理","14_system_controllers_timing":"制御・タイミング","15_interfaces_links":"インターフェース","16_analog_mixed_signal":"アナログ・混在","17_expanders":"拡張ゲート","18_carry_generators":"桁上げ生成","99_other":"その他"},
+ "tags": {"alu":"演算・桁上げ","reg":"レジスタ・フラグ","pc":"プログラムカウンタ","dec":"デコーダ","mux":"マルチプレクサ","bus":"バスバッファ","mem":"メモリ","clk":"クロック・位相・リセット","gate":"制御のゲート","check":"比較・検査","disp":"表示の駆動"},
+ "cards": {
+  "processor/hw/cards/acc": {"name":"7400sCCP8 acc", "parts":{"74x374":["reg"],"74x240":["disp"]}},
+  "processor/hw/cards/alu8": {"name":"7400sCCP8 alu8", "parts":{"74x181":["alu"],"74x182":["alu"]}},
+  "processor/hw/cards/bsel": {"name":"7400sCCP8 bsel", "parts":{"74x157":["mux"],"74x244":["disp"]}},
+  "processor/hw/cards/clk": {"name":"7400sCCP8 clk", "parts":{"74x393":["clk"],"74x132":["clk"],"74x109":["clk"],"74x74":["clk"],"74x157":["clk","mux"],"74x139":["clk","dec"],"74x05":["disp"]}},
+  "processor/hw/cards/ctrl": {"name":"7400sCCP8 ctrl", "parts":{"74x154":["dec"],"74x151":["mux"],"74x74":["reg"],"74x00":["gate"],"74x11":["gate"],"74x30":["gate"],"74x32":["gate"],"74x241":["disp"],"74x05":["disp"]}},
+  "processor/hw/cards/io": {"name":"7400sCCP8 io", "parts":{"74x138":["dec"],"74x244":["bus"]}},
+  "processor/hw/cards/mul": {"name":"7400sCCP8 mul", "parts":{"74x284":["alu"],"74x285":["alu"]}},
+  "processor/hw/cards/nixie_141": {"name":"7400sCCP8 nixie_141", "parts":{"74x141":["disp"]}},
+  "processor/hw/cards/pc": {"name":"7400sCCP8 pc", "parts":{"74x161":["pc"],"74x573":["bus"]}},
+  "processor/hw/cards/pmem": {"name":"7400sCCP8 pmem", "parts":{"74x157":["mux"],"74x244":["bus"],"74x541":["disp"],"74x240":["disp"],"74x132":["gate"],"74x32":["gate"],"74x74":["gate"],"74x11":["gate"]}},
+  "processor/hw/cards/ram": {"name":"7400sCCP8 ram", "parts":{"74x89":["mem"],"74x189":["mem"],"74x240":["bus"]}},
+  "processor/hw/cards/reg8_574": {"name":"7400sCCP8 reg8_574", "parts":{"74x574":["reg"]}},
+  "processor/hw/cards/rsel": {"name":"7400sCCP8 rsel", "parts":{"74x257":["mux","bus"],"74x521":["check"],"74x760":["disp"]}},
+  "decimalist/hw/cards/digit": {"name":"X5Y2DP digit", "parts":{"74x283":["alu"],"74x86":["alu"],"74x08":["alu"],"74x32":["alu"],"74x02":["alu"]}},
+  "decimalist/hw/cards/out": {"name":"X5Y2DP out", "parts":{"74x173":["reg"],"74x02":["disp"],"74x32":["disp"]}},
+  "decimalist/structure/hw/cards/cell": {"name":"X5Y2DP cell", "parts":{"74x173":["reg"],"74x138":["dec"],"74x139":["dec"],"74x02":["check"]}},
+  "decimalist/structure/hw/cards/check": {"name":"X5Y2DP check", "parts":{"74x148":["check"],"74x138":["check"],"74x688":["check"],"74x86":["check"]}},
+  "decimalist/structure/hw/cards/common": {"name":"X5Y2DP common", "parts":{"74x14":["clk"],"74x175":["clk"],"74x08":["gate"]}},
+  "decimalist/structure/hw/cards/show": {"name":"X5Y2DP show", "parts":{"74x138":["disp","dec"],"74x139":["disp","dec"],"74x02":["check"],"74x541":["disp"]}}
+ }
+}

@@ -5,6 +5,7 @@ import {definitions} from '../structures/js/catalog.generated.mjs'
 import {plain,wirable} from './timed.mjs'
 import table from './parts.json' with {type:'json'}
 import timing from './timing.json' with {type:'json'}
+import palette from './palette.json' with {type:'json'}
 import pins4000 from '../series4000/docs/design/pinouts.json' with {type:'json'}
 import names74 from '../collection/overview/7400_series_ic_overview.json' with {type:'json'}
 import names4000 from '../series4000/overview/4000_series_ic_overview.json' with {type:'json'}
@@ -13,6 +14,7 @@ import namesDIP from '../collection/seriesVariousDIP/overview/various_dip_series
 
 export const families=table.families
 export {timing}
+export const {categories,tags}=palette   // 一覧の分類の見出しと、CPU の構成要素
 const virtual=new Map(models.map(m=>[m.id,m]))
 const LEVEL=[0,1,'X','Z'], code=v=>LEVEL.indexOf(v)
 // 単安定・発振は外付け部品で時間が決まるので扱わない。
@@ -42,13 +44,19 @@ const fits=(d,f)=>Object.hasOwn(families,f) && (d.system==='74' ? families[f].sy
 
 // 一覧。模擬できない型番も、理由をつけて返す。
 export function list() {
-  const title=new Map([...names74,...names4000].map(x=>[x.PartNumber,x.Description_JP || x.Description]))
-  const known=[...described.values()].map(d=>({...d,title:d.title ?? title.get(d.id) ?? '',
-    families:Object.keys(families).filter(f=>fits(d,f)),timing:timing[d.id] ?? {},
-    equivalent:namesK155.find(x=>[x.PartNumber,...x.Aliases ?? []].includes(d.id))?.CompatiblePartNumbers ?? []}))
+  const names=new Map([...names74,...names4000,...namesDIP].map(x=>[x.PartNumber,x]))
+  const title=id=>names.get(id)?.Description_JP || names.get(id)?.Description
+  // 汎用の分類は図鑑のもの。К155 には分類の欄がないので、対応する 74 系の分類を使う。
+  const category=(id,equivalent=[])=>[id,...equivalent].map(n=>names.get(n)?.Category).find(Boolean) ?? '99_other'
+  const known=[...described.values()].map(d=>{
+    const equivalent=namesK155.find(x=>[x.PartNumber,...x.Aliases ?? []].includes(d.id))?.CompatiblePartNumbers ?? []
+    return {...d,title:d.title ?? title(d.id) ?? '',families:Object.keys(families).filter(f=>fits(d,f)),timing:timing[d.id] ?? {},equivalent,
+      category:category(d.id,equivalent),
+      roles:Object.values(palette.cards).filter(c=>c.parts[d.id]).map(c=>({card:c.name,tags:c.parts[d.id]}))}
+  })
   const aliases=new Set(namesK155.filter(x=>[x.PartNumber,...x.Aliases ?? []].some(n=>described.has(n))).map(x=>x.PartNumber))
   const rest=(rows,system,reason)=>rows.filter(x=>!described.has(x.PartNumber) && !aliases.has(x.PartNumber))
-    .map(x=>({id:x.PartNumber,system,title:x.Description_JP || x.ReferenceFunction || x.Description || '',excluded:reason(x)}))
+    .map(x=>({id:x.PartNumber,system,title:x.Description_JP || x.ReferenceFunction || x.Description || '',category:category(x.PartNumber,x.CompatiblePartNumbers),excluded:reason(x)}))
   return [...known,
     ...rest(names74,'74',x=>ANALOG.includes(x.PartNumber) ? '外付け部品で時間が決まるため対象外です。' : virtual.has(x.PartNumber) ? '出典から族を読み取れません。' : '7400SeriesStructures に仮想 IC がありません。'),
     ...rest(names4000,'4000',()=>'論理の組み立てをまだ用意していません。'),

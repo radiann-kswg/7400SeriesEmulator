@@ -358,6 +358,8 @@ function drawSelected() {
       if (info.families.length>1) row('族',h('select',{'aria-label':'族',onchange:e=>attempt(()=>{
         const next=structuredClone(doc), q=next.parts.find(q=>q.ref===selected); q.family=e.target.value; return next })},
         info.families.map(f=>h('option',{value:f,selected:f===family},library.families[f].title+(info.timing[f] ? '' : '（遅延は未検証）')))))
+      row('分類',library.categories[info.category])
+      if (info.roles.length) row('CPU での役割',info.roles.map(r=>r.tags.map(t=>library.tags[t]).join('・')+'（'+r.card+'）').join('、'))
       if (info.equivalent.length) row('対応する 74 系',info.equivalent.join('・'))
       const url=info.reference.match(/https:\/\/\S+/)?.[0]
       row('論理と端子の出典',link(url,info.reference.replace(/;?\s*https:\/\/\S+/,'') || '資料を開く'))
@@ -519,6 +521,8 @@ function put(kind) {
 // ---- 部品の一覧 ----
 const SYSTEMS=[['','すべて'],['74','74 系'],['4000','4000 系'],['К155','К155'],['DIP','汎用']]
 let system='', all=[]
+// 自作 CPU のカードでの使われ方。tag を渡すと、その役割で使うカードだけ。
+const used=(p,tag)=>(p.roles ?? []).filter(r=>!tag || r.tags.includes(tag)).map(r=>r.card)
 const latin=t=>t.toUpperCase().replace(/[АВЕКМНОРСТХЛИДГ]/g,c=>({А:'A',В:'B',Е:'E',К:'K',М:'M',Н:'N',О:'O',Р:'R',С:'S',Т:'T',Х:'H',Л:'L',И:'I',Д:'D',Г:'G'})[c])
 function drawParts() {
   const words=latin($('query').value.trim()).split(/\s+/).filter(Boolean)
@@ -526,13 +530,14 @@ function drawParts() {
     const id=latin(p.id), number=w.replace(/^74(HCU|HCT|HC|ALS|AS|LS|S|F|H)?(?=\d)/,'74X')
     return id.includes(w) || id.includes(number) || latin(p.title).includes(w)
   })
-  const hits=all.filter(p=>(!system || p.system===system) && match(p)), use=hits.filter(p=>p.use), off=hits.filter(p=>p.excluded)
-  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},h('b',{},p.id),h('i',{},Object.keys(p.timing).length ? '遅延の出典あり' : '遅延は未検証'),h('span',{},p.title)))),
+  const category=$('category').value, tag=$('role').value
+  const hits=all.filter(p=>(!system || p.system===system) && (!category || p.category===category) && (!tag || used(p,tag).length) && match(p)), use=hits.filter(p=>p.use), off=hits.filter(p=>p.excluded)
+  const rows=[...use.map(p=>h('li',{},h('button',{onclick:()=>put({ic:p.id})},h('b',{},p.id),h('i',{},p.timing[p.family] ? '遅延の出典あり' : Object.keys(p.timing).length ? '遅延は別の族だけ' : '遅延は未検証'),h('span',{},p.title),tag && h('span',{},used(p,tag).join('、'))))),
     ...words.length ? off.slice(0,40).map(p=>h('li',{},h('div',{class:'off'},h('b',{},p.id),h('i',{},'置けません'),h('span',{},p.title+'　'+p.excluded)))) : []]
   $('parts').replaceChildren(...rows)
   $('count').textContent=use.length+' 型番を置けます。'+(off.length ? words.length ? '置けない型番 '+off.length+' 件は理由を添えています。' : '置けない型番は検索すると理由が出ます。' : '')
 }
-$('query').addEventListener('input',drawParts)
+for (const id of ['query','category','role']) $(id).addEventListener('input',drawParts)
 $('systems').append(...SYSTEMS.map(([v,t])=>h('button',{'aria-pressed':String(v===system),onclick:e=>{
   system=v
   for (const b of $('systems').children) b.setAttribute('aria-pressed',String(b===e.currentTarget))
@@ -588,6 +593,10 @@ try {
   library=await import('/catalog.mjs')
   all=library.list()
   catalog=new Map(all.filter(p=>p.use).map(p=>[p.id,p]))
+  // 選択肢には、置ける型番の数を添える。
+  const count=new Map([...Map.groupBy(catalog.values(),p=>p.category)].map(([name,list])=>[name,list.length]))
+  $('category').append(...Object.entries(library.categories).map(([id,name])=>h('option',{value:id},name+'（'+(count.get(id) ?? 0)+'）')))
+  $('role').append(...Object.entries(library.tags).map(([tag,name])=>h('option',{value:tag},name+'（'+all.filter(p=>used(p,tag).length).length+'）')))
 } catch (e) {
   console.error(e)
 }
