@@ -10,7 +10,7 @@ const cards=new Map()
 
 const routes = new Map([
   ['/', 'ui/sandbox.html'], ['/sandbox.css','ui/sandbox.css'],['/terminal.css','ui/terminal.css'], ['/sandbox-ui.mjs','ui/sandbox.mjs'], ['/sandbox.mjs','sandbox.mjs'],
-  ...['timed.mjs','observe.mjs','catalog.mjs','parts.json','timing.json'].map(f=>['/'+f,f]),
+  ...['timed.mjs','observe.mjs','elapsed.mjs','catalog.mjs','parts.json','timing.json'].map(f=>['/'+f,f]),
   // 仮想 IC・端子表・名称はサブモジュールの正本をそのまま渡す。
   ...['structures/js/index.mjs','structures/js/catalog.generated.mjs','series4000/docs/design/pinouts.json',
     'collection/overview/7400_series_ic_overview.json','series4000/overview/4000_series_ic_overview.json',

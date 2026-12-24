@@ -1,4 +1,5 @@
-import {runCPU,compareCPU,editCPU,extendCPU,verifyAdd4Fault} from '../phase.mjs'
+import {runCPU,compareCPU,editCPU,extendCPU,verifyAdd4Fault,listing} from '../phase.mjs'
+import {elapsed,label,place} from '../elapsed.mjs'
 import {runBench,hex as address,decimal} from '../bench.mjs'
 
 const $=id=>document.getElementById(id)
@@ -22,12 +23,13 @@ export function programWave(cpu,previous,action) {
   wave.origin=cpu.manifest.blocks.PC
   wave.revision=cpu.manifest.revision
   wave.taps=cpu.taps
+  wave.listing=listing(cpu)
   return wave
 }
 
 export function configureProgram(wave,select) {
   const enabled=wave.granularity==='phase'
-  for (const id of ['processor','program','advance']) $(id).hidden=!enabled
+  for (const id of ['processor','program','advance','elapsed']) $(id).hidden=!enabled
   $('inputs').hidden=$('inspect').hidden=enabled
   $('panelTitle').textContent=enabled?'実行前後':'入力スイッチ'
   const model=enabled && wave.origin==='命令モデル'
@@ -49,6 +51,7 @@ export function configureProgram(wave,select) {
   $('inputWord').replaceChildren(...Array.from({length:16},(_,v)=>new Option(v,v)))
   $('cycle').replaceChildren()
   $('branches').replaceChildren()
+  listPlaces(wave,select)
   for (let i=0;i<wave.frames.length;i=wave.frames[i].instruction.last) {
     const op=wave.frames[i].instruction
     const pc=op.word===null?'':'PC '+(wave.isa?address(op.before.PC):op.before.PC)+' · '
@@ -72,7 +75,53 @@ export function configureProgram(wave,select) {
   $('fault').textContent=f?'負例検出　行 '+f.row+' '+f.signal+'　期待 '+f.expected+' → 実際 '+f.actual:''
 }
 
+// 番地の一覧。固定試験の機種は、その試験で通る番地だけを並べる。
+function listPlaces(wave,select) {
+  const rows=new Map((wave.listing??[]).map(op=>[place(op),{...op,columns:[]}]))
+  for (let i=0;i<wave.frames.length;i=wave.frames[i].instruction.last) {
+    const op=wave.frames[i].instruction
+    if (op.word===null || op.execute===false) continue
+    const key=place(op.before)
+    if (!rows.has(key)) rows.set(key,{PC:op.before.PC,BANK:op.before.BANK,text:op.text,columns:[]})
+    rows.get(key).columns.push(i)
+  }
+  const sorted=[...rows].sort(([,a],[,b])=>(a.BANK??0)-(b.BANK??0) || a.PC-b.PC)
+  $('ago').replaceChildren(...sorted.map(([key,{PC,BANK,text,columns}])=>{
+    const row=document.createElement('button')
+    row.dataset.place=key
+    for (const value of [name(wave,PC,BANK),text,'']) {
+      const span=document.createElement('span')
+      span.textContent=value
+      row.append(span)
+    }
+    // 見ている列までに実行していれば直近の列へ、まだなら最初に実行する列へ移る。
+    row.disabled=!columns.length
+    row.onclick=()=>select(Number(row.dataset.column ?? columns[0]))
+    return row
+  }))
+}
+const name=(wave,PC,BANK)=>(BANK===undefined?'':BANK+':')+(wave.isa?address(PC):PC)
+
+function showElapsed(wave,index) {
+  const {n,latest,next,ago}=elapsed(wave.frames,index), {data}=wave.frames[index]
+  const show=key=>{
+    if (key===null) return 'なし'
+    const parts=key.split(':').map(Number)
+    return name(wave,parts.at(-1),parts.length>1?parts[0]:undefined)
+  }
+  $('agoNow').textContent='完了 '+n+' 命令　次の PC '+show(next)+(data.HLT||data.HALT?'（停止中）':'')+'　最後に実行した PC '+show(latest)
+  for (const row of $('ago').children) {
+    const run=ago.get(row.dataset.place)
+    row.lastChild.textContent=label(run)+(run ? ' 命令前' : '')
+    row.classList.toggle('ran',!!run)
+    row.classList.toggle('next',row.dataset.place===next)
+    if (run) row.dataset.column=run.column
+    else delete row.dataset.column
+  }
+}
+
 export function showPhase(wave,index,limit) {
+  showElapsed(wave,index)
   const {instruction:op,values:v,data:d}=wave.frames[index]
   const {before,after}=op
   const low=op.first-1

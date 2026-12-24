@@ -57,6 +57,10 @@
         <div id="inspect" aria-live="polite"></div>
       </section>
     </div>
+    <section id="elapsed" hidden>
+      <div class="row"><h3>最後に実行してからの命令数</h3><span id="agoNow" aria-live="polite"></span></div>
+      <div id="ago" role="group" aria-label="番地ごとの経過命令数"></div>
+    </section>
     <section class="scope">
       <div class="row"><h3>波形</h3><small id="unit">論理ステップ</small>
         <select id="signals" aria-label="波形の観測点" hidden></select>

@@ -166,6 +166,12 @@ function instruction(decoder,low,high,verify) {
   return {...span,word,text:entry.text.replace('{imm}',imm),taken,when:entry.when??null,from:entry.from,to:entry.to}
 }
 
+// ROM の全番地の命令文。実行しなかった番地も一覧に出すため。
+export function listing(cpu) {
+  const decoder=validateCPU(cpu)
+  return cpu.program.rom.map((word,PC)=>({PC,text:decoder.get(word>>4).text.replace('{imm}',word&15)}))
+}
+
 function modelFrames(cpu,events,decoder) {
   let state=reset
   function observe(row) {
