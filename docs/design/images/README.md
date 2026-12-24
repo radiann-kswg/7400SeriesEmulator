@@ -31,7 +31,7 @@ README の画面1〜7 は、動いている画面をそのまま撮ったもの�
 | [sandbox_cpu.png](sandbox_cpu.png) | 画面6。例「TD4 の全回路」を開いたところ |
 | [cpu_elapsed.png](cpu_elapsed.png) | 画面7。検証例の TD4 で `JNC 14` を選んだところ |
 
-`npm run gui` を起動したまま、[shoot.mjs](shoot.mjs) で撮る。幅 1,440 px の 2 倍で、`.temp/shots/` に出る。64 色（画面5・6 は凡例の色が崩れるので 256 色）に減色してからここに置く。サンドボックスの書体は端末の BIZ UDGothic を使うので、入っていない端末では字の形が変わる。
+`npm run gui` を起動したまま、[shoot.mjs](shoot.mjs) で撮る。幅 1,440 px の 2 倍で、`.temp/shots/` に出る。サンドボックスの画面は 256 色（64 色では凡例と線の色が崩れる）、画面7 は 64 色に減色してからここに置く。サンドボックスの書体は端末の BIZ UDGothic を使うので、入っていない端末では字の形が変わる。
 
 ```powershell
 node docs/design/images/shoot.mjs .temp/shots
