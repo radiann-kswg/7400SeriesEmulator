@@ -87,6 +87,26 @@ icTest('composed parts follow the datasheet formulas on every pin',()=>{
   assert.deepEqual(library.list().filter(p=>p.use && p.system!=='74' && !covered.has(p.id)).map(p=>p.id),[])
 })
 
+// 2026-12-24 の不具合: 1 番が出力の 14 型番で、1 番が L のとき X になっていた（内部の定数 1 と名前がぶつかっていた）。
+icTest('every 74 part gives the same outputs as the bare virtual IC',async()=>{
+  const {Circuit}=await import('../../structures/js/index.mjs')
+  // 入出力端子を持つ型番は、浮いた側の読み方が族で変わるので別の試験で見る。
+  for (const {id,pins} of library.list().filter(p=>p.use && p.system==='74' && p.pins.every(q=>q.direction!=='inout'))) {
+    const {ins,doc}=wire(id), sim=open(doc,library), bare=new Circuit(), chip=bare.add('U',id)
+    const outs=pins.filter(p=>['output','tri_state','open_collector'].includes(p.direction))
+    for (let row=0;row<64;row++) {
+      const bits=ins.map((_,i)=>row===0 ? 0 : row===1 ? 1 : (Math.imul(row*97+i*31+1,2654435761)>>>17)&1)
+      const {values}=sim.advance(Object.fromEntries(ins.map((p,i)=>['P'+p.pin,bits[i]])))
+      ins.forEach((p,i)=>bare.drive(chip.net(p.pin),bits[i])); bare.step()
+      for (const p of outs) assert.equal(values['P'+p.pin],[0,1,'X','Z'][chip.read(p.pin)],id+' pin '+p.pin+' row '+row)
+    }
+  }
+})
+icTest('a 74x02 output on pin 1 reaches both levels',()=>{
+  const f=run({inputs:['A','B'],parts:[{ref:'U1',ic:'74x02',pins:{1:'Y',2:'A',3:'B'}}],events:[{A:0,B:0},{A:1},{A:0,B:1},{A:1}]},library).frames
+  assert.deepEqual(f.map(x=>x.values.Y),[1,0,0,0])
+})
+
 icTest('4013 and 4027 follow their function tables',()=>{
   const drive=(id,steps)=>{
     const {ins,doc}=wire(id), sim=open(doc,library), pin=n=>'P'+pinsOf(id).find(p=>p.name===n).pin

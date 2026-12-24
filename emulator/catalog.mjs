@@ -24,7 +24,7 @@ function describe(id) {
     const variant=model.reference.match(/\b\w*74(HCU|HCT|HC|ALS|AS|LS|S|F|H)?\d/)
     if (!variant) return null   // 族を読み取れない品は、標準 TTL とみなさずに止める
     return {id,system:'74',family:variant[1] ?? 'TTL',pins:model.ports,reference:model.reference,
-      use:[id+' '+model.ports.filter(p=>wirable(p.direction)).map(p=>p.pin+'='+p.pin).join(' ')]}
+      use:[id+' '+model.ports.filter(p=>wirable(p.direction)).map(p=>p.pin+'=p'+p.pin).join(' ')]}
   }
   if (!extra) return null
   const sheet=pins4000.find(p=>p.part===id)
@@ -96,8 +96,8 @@ export function open(part,{supply,delay}) {
   const family=part.family ?? d.family, rule=families[family]
   if (!fits(d,family)) throw Error('族が合いません: '+part.ic+' '+family)
   const {circuit,constants}=build(d.use)
-  // 74 系は端子番号、合成した部品は端子名でネットを引く。
-  const net=new Map(d.pins.map(p=>[p.pin,'n'+(d.system==='74' ? p.pin : p.name)]))
+  // 74 系は p と端子番号（定数の 0・1 と分ける）、合成した部品は端子名でネットを引く。
+  const net=new Map(d.pins.map(p=>[p.pin,'n'+(d.system==='74' ? 'p'+p.pin : p.name)]))
   for (const c of constants) circuit.drive('n'+c,Number(c))
   const name=new Map(d.pins.map(p=>[p.pin,plain(p.name)]))
   const ins=d.pins.filter(p=>['input','inout'].includes(p.direction))
