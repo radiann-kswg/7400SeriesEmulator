@@ -104,17 +104,13 @@ const name=(wave,PC,BANK)=>(BANK===undefined?'':BANK+':')+(wave.isa?address(PC):
 
 function showElapsed(wave,index) {
   const {n,latest,next,ago}=elapsed(wave.frames,index), {data}=wave.frames[index]
-  const show=key=>{
-    if (key===null) return 'なし'
-    const parts=key.split(':').map(Number)
-    return name(wave,parts.at(-1),parts.length>1?parts[0]:undefined)
-  }
+  const show=at=>at ? name(wave,at.PC,at.BANK) : 'なし'
   $('agoNow').textContent='完了 '+n+' 命令　次の PC '+show(next)+(data.HLT||data.HALT?'（停止中）':'')+'　最後に実行した PC '+show(latest)
   for (const row of $('ago').children) {
     const run=ago.get(row.dataset.place)
     row.lastChild.textContent=label(run)+(run ? ' 命令前' : '')
     row.classList.toggle('ran',!!run)
-    row.classList.toggle('next',row.dataset.place===next)
+    row.classList.toggle('next',row.dataset.place===place(next))
     if (run) row.dataset.column=run.column
     else delete row.dataset.column
   }

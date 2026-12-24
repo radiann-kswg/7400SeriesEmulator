@@ -15,14 +15,14 @@ export function elapsed(frames,index) {
     if (op.last-1>index) break
     if (op.text==='RESET') { n=0; latest=null; last.clear() }
     else if (op.word!==null && op.execute!==false && !op.after.FAULT) {
-      latest=place(op.before)
-      last.set(latest,{n:++n,column:i})
+      latest=op.before
+      last.set(place(latest),{n:++n,column:i})
     }
     i=op.last
   }
   const op=frames[index].instruction
   // 命令の途中では、いま実行している命令がまだ「次」のまま。
-  return {n,latest,next:place(op.last-1===index ? op.after : op.before),
+  return {n,latest,next:op.last-1===index ? op.after : op.before,
     ago:new Map([...last].map(([key,run])=>[key,{steps:n-run.n,column:run.column}]))}
 }
 

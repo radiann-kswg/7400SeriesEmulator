@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {elapsed,label,LIMIT} from '../elapsed.mjs'
+import {elapsed,label,place,LIMIT} from '../elapsed.mjs'
 import {cpuRegistry} from '../cpu/registry.mjs'
 import {editCPU,extendCPU,runCPU,inputCycle,listing} from '../phase.mjs'
 import {programWave} from '../ui/processor.mjs'
@@ -16,12 +16,12 @@ test('the documented PC sequence counts completed instructions, not clock rows',
   const frames=history([0,1,2,1,2],1)
   assert.deepEqual(steps(frames,9),{0:4,1:1,2:0})
   const now=elapsed(frames,9)
-  assert.deepEqual([now.n,now.latest,now.next],[5,'2','1'],'the next PC does not touch its own distance')
+  assert.deepEqual([now.n,place(now.latest),place(now.next)],[5,'2','1'],'the next PC does not touch its own distance')
   assert.equal(label(now.ago.get('3')),'未実行')
   assert.deepEqual(steps(frames,5),{0:2,1:1,2:0},'going back ignores the later rows')
   // CLK が上がる前の列では、その命令はまだ完了していない。
   assert.deepEqual(steps(frames,8),{0:3,1:0,2:1})
-  assert.equal(elapsed(frames,8).next,'2')
+  assert.equal(place(elapsed(frames,8).next),'2')
   assert.deepEqual([...elapsed(frames,0).ago],[])
 })
 
@@ -64,7 +64,7 @@ test('changing an input rebuilds the history after that row only',async()=>{
   assert.deepEqual(steps(reset.frames,at-1),steps(wave.frames,at-1))
   assert.equal(elapsed(reset.frames,at+1).n,0)
   assert.equal(elapsed(reset.frames,at+3).n,1)
-  assert.equal(elapsed(reset.frames,at+3).latest,'0')
+  assert.equal(place(elapsed(reset.frames,at+3).latest),'0')
   const longer=extendCPU(cpu,wave), end=wave.frames.length-1
   assert.deepEqual(steps(longer.frames,end),steps(wave.frames,end))
   assert.equal(elapsed(longer.frames,end+2).n,elapsed(wave.frames,end).n+1)
@@ -74,9 +74,10 @@ test('changing an input rebuilds the history after that row only',async()=>{
 test('the fixed machines share the same counting, with byte addresses, phases and banks',async()=>{
   const registry=cpuRegistry()
   const wave=programWave(await registry.open('ttm8')), {ago,n}=elapsed(wave.frames,wave.frames.length-1)
-  const ran=wave.frames.filter((f,i)=>i%2 && f.instruction.word!==null && f.instruction.execute).map(f=>f.instruction.before.PC)
+  // 期待値は trainers.mjs の手書きの検査点（表2 のプログラムを読んだ順）から。CALL は 48、RET で 51 へ戻る。
+  const ran=[0,3,6,9,15,21,24,30,33,39,42,45,48,60,63,51,54,69]
   assert.equal(n,ran.length)
-  assert.equal(ago.get('48').steps,ran.length-1-ran.lastIndexOf(48),'the CALL at 30h')
+  assert.deepEqual(Object.fromEntries([...ago].map(([k,v])=>[k,v.steps])),Object.fromEntries(ran.map((pc,i)=>[pc,ran.length-1-i])))
   // 4 位相の機種は 8 列で 1 命令。番地はバンクごとに別。
   const op={first:1,last:8,word:0,text:'LDI',before:{PC:0,BANK:1},after:{PC:1,BANK:1},execute:true}
   const four=Array(8).fill({instruction:op})
