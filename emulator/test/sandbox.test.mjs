@@ -1,0 +1,204 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {existsSync,readFileSync} from 'node:fs'
+import {simulate} from '../engine.mjs'
+import {open,run} from '../timed.mjs'
+
+const example=id=>JSON.parse(readFileSync(new URL('../examples/'+id+'.json',import.meta.url)))
+// IC を使う試験はサブモジュールが要る。無い環境では素の部品の試験だけを動かす。
+const ready=['structures/js/index.mjs','series4000/docs/design/pinouts.json','collection/seriesK1/overview','collection/seriesVariousDIP/overview']
+  .every(p=>existsSync(new URL('../../'+p,import.meta.url)))
+const library=ready ? await import('../catalog.mjs') : null
+const icTest=(name,f)=>test(name,{skip:ready ? false : 'サブモジュールが未取得'},f)
+
+test('zero-delay parts reproduce the delta engine step by step',()=>{
+  const brief=f=>f.changes.map(c=>[c.delta,c.net,c.before,c.after])
+  for (const id of ['nand','bus','ripple','feedback']) {
+    const doc=example(id), a=simulate(doc), b=run(doc)
+    assert.equal(b.status,a.status,id)
+    a.frames.forEach((f,i)=>{
+      assert.deepEqual(brief(b.frames[i]),brief(f),id)
+      assert.deepEqual(b.frames[i].values,f.values,id)
+    })
+    if (a.status==='unsettled') assert.deepEqual(brief(b.frames.at(-1)),brief(a),id)
+  }
+})
+
+test('invalid circuits are rejected',()=>{
+  const nand={ref:'U1',model:'NAND',in:['A','B'],out:'Y'}, doc={inputs:['A','B'],parts:[nand],events:[{A:0}]}
+  assert.throws(()=>run({...doc,parts:[nand,nand]}),/Duplicate part/)
+  assert.throws(()=>run({...doc,parts:[{...nand,in:['A','C']}]}),/Unknown net/)
+  assert.throws(()=>run({...doc,parts:[{ref:'U1',ic:'74x00',pins:{}}]}),/IC の一覧/)
+  assert.throws(()=>run({...doc,delay:'min'}),/Invalid delay/)
+  assert.throws(()=>run({...doc,events:[{Y:1}]}),/Not an input/)
+})
+
+const pinsOf=id=>library.list().find(p=>p.id===id).pins
+// 端子名 → ネットで結線する。ネット名は端子番号から作る。
+const wire=(id,extra={})=>{
+  const pins=pinsOf(id).filter(p=>!['power','ground','nc','expander'].includes(p.direction))
+  const ins=pins.filter(p=>p.direction==='input'), outs=pins.filter(p=>p.direction!=='input')
+  return {ins,outs,doc:{inputs:ins.map(p=>'P'+p.pin),step:100000,
+    parts:[{ref:'U1',ic:id,pins:Object.fromEntries(pins.map(p=>[p.pin,'P'+p.pin]))}],...extra}}
+}
+
+// 期待値は資料の式から端子名で書く。仮想 IC の結線は参照しない。
+const and=(...a)=>a.every(Boolean), or=(...a)=>a.some(Boolean), xor=(a,b)=>a!==b
+const quad=f=>v=>({J:f(v.A,v.B),K:f(v.C,v.D),L:f(v.E,v.F),M:f(v.G,v.H)})
+const tri=f=>v=>({J:f(v.A,v.B,v.C),K:f(v.D,v.E,v.F),L:f(v.G,v.H,v.I)})
+const dual=f=>v=>({J:f(v.A,v.B,v.C,v.D),K:f(v.E,v.F,v.G,v.H)})
+const hex=f=>v=>({G:f(v.A),H:f(v.B),I:f(v.C),J:f(v.D),K:f(v.E),L:f(v.F)})
+const all=v=>['A','B','C','D','E','F','G','H'].map(n=>v[n])
+const no=f=>(...a)=>!f(...a)
+const formulas={
+  '4001':quad(no(or)),'4011':quad(no(and)),'4030':quad(xor),'4070':quad(xor),'4071':quad(or),'4077':quad(no(xor)),'4081':quad(and),'4093':quad(no(and)),
+  '4002':dual(no(or)),'4012':dual(no(and)),'4072':dual(or),'4082':dual(and),
+  '4023':tri(no(and)),'4025':tri(no(or)),'4073':tri(and),'4075':tri(or),
+  '4049':hex(a=>!a),'4069':hex(a=>!a),'40106':hex(a=>!a),'4050':hex(a=>a),
+  '4068':v=>({J:!and(...all(v)),K:and(...all(v))}),'4078':v=>({J:!or(...all(v)),K:or(...all(v))}),
+  '40107':v=>({C:and(v.A,v.B) ? false : 'Z',F:and(v.D,v.E) ? false : 'Z'}),
+  'К155ЛА2':v=>({Y:!and(...all(v))}),
+  'К155ЛР1':v=>({'1Y':!or(and(v['1A'],v['1B']),and(v['1C'],v['1D'])),'2Y':!or(and(v['2A'],v['2B']),and(v['2C'],v['2D']))}),
+  'К131ЛР3':v=>({Y:!or(and(v.A,v.B),and(v.C,v.D),and(v.E,v.F),and(v.G,v.H,v.I))}),
+  'ULN2003A':v=>Object.fromEntries([1,2,3,4,5,6,7].map(i=>[i+'C',v[i+'B'] ? false : 'Z'])),
+  'К155ИД1':v=>{ const n=v.A+2*v.B+4*v.C+8*v.D; return Object.fromEntries([...Array(10).keys()].map(i=>['Y'+i,n===i ? false : 'Z'])) },
+}
+
+icTest('composed parts follow the datasheet formulas on every pin',()=>{
+  for (const [id,formula] of Object.entries(formulas)) {
+    const {ins,outs,doc}=wire(id), sim=open(doc,library), n=ins.length
+    // 8 入力までは全組合せ、それより多い型番は 1 本ずつと擬似乱数の組。
+    const rows=n<=8 ? [...Array(2**n).keys()] : [0,2**n-1,...ins.map((_,i)=>1<<i),...ins.map((_,i)=>(2**n-1)^(1<<i)),...Array.from({length:200},(_,i)=>(i*2654435761>>>0)%2**n)]
+    for (const row of rows) {
+      const bits=ins.map((_,i)=>row>>i&1)
+      const {values,status}=sim.advance(Object.fromEntries(ins.map((p,i)=>['P'+p.pin,bits[i]])))
+      assert.equal(status,'settled')
+      const expected=formula(Object.fromEntries(ins.map((p,i)=>[p.name,bits[i]])))
+      for (const p of outs) {
+        const want=expected[p.name]
+        assert.notEqual(want,undefined,id+' '+p.name)
+        assert.equal(values['P'+p.pin],want==='Z' ? 'Z' : Number(want),id+' '+p.name+' row '+row)
+      }
+    }
+  }
+  const covered=new Set([...Object.keys(formulas),'4013','4027'])
+  assert.deepEqual(library.list().filter(p=>p.use && p.system!=='74' && !covered.has(p.id)).map(p=>p.id),[])
+})
+
+icTest('4013 and 4027 follow their function tables',()=>{
+  const drive=(id,steps)=>{
+    const {ins,doc}=wire(id), sim=open(doc,library), pin=n=>'P'+pinsOf(id).find(p=>p.name===n).pin
+    let last
+    return steps.map(s=>{ last=sim.advance(Object.fromEntries(Object.entries(s).map(([n,v])=>[pin(n),v]))).values
+      return ''+last[pin('Q1')]+last[pin('/Q1')] })
+  }
+  assert.deepEqual(drive('4013',[{SET1:0,RESET1:0,CLK1:0,D1:1},{CLK1:1},{D1:0},{CLK1:0},{CLK1:1},{SET1:1},{RESET1:1},{SET1:0}]),
+    ['XX','10','10','10','01','10','11','01'])
+  assert.deepEqual(drive('4027',[{SET1:0,RESET1:1,CLK1:0,J1:1,K1:1},{RESET1:0},{CLK1:1},{CLK1:0},{CLK1:1},{CLK1:0,J1:1,K1:0},{CLK1:1},{CLK1:0,J1:0},{CLK1:1},{CLK1:0,K1:1},{CLK1:1},{SET1:1,RESET1:1}]),
+    ['01','01','10','10','01','01','10','10','10','10','01','11'])
+})
+
+icTest('every timing row names real pins and reaches every output of the part',()=>{
+  const parts=new Map(library.list().filter(p=>p.use).map(p=>[p.id,p]))
+  for (const [id,byFamily] of Object.entries(library.timing)) {
+    const part=parts.get(id)
+    assert.ok(part,id)
+    const plain=p=>p.name.replace(/~\{(.*?)\}/g,'$1')
+    const ins=part.pins.filter(p=>['input','inout'].includes(p.direction)).map(plain)
+    const outs=part.pins.filter(p=>!['input','power','ground','nc','expander'].includes(p.direction)).map(plain)
+    for (const [family,sheet] of Object.entries(byFamily)) {
+      assert.ok(sheet.device && sheet.doc && sheet.page && sheet.url.startsWith('https://'),id)
+      assert.ok(part.families.includes(family),id+' '+family)
+      const hit=new Set()
+      for (const row of sheet.rows) {
+        const test=RegExp('^(?:'+row.path+')$'), pairs=ins.flatMap(a=>outs.filter(b=>test.test(a+'>'+b)))
+        assert.ok(pairs.length,id+' '+row.path)
+        pairs.forEach(b=>hit.add(b))
+        for (const [typ,max] of Object.values(row.ns)) assert.ok(max>0 && (typ===null || typ>0 && typ<=max),id+' '+row.path)
+      }
+      assert.deepEqual(outs.filter(b=>!hit.has(b)),[],id+' '+family)
+    }
+  }
+})
+
+icTest('delay follows family, supply, direction and typ or max',()=>{
+  const at=(family,supply,delay)=>{
+    const sim=open({inputs:['A','B'],supply,delay,parts:[{ref:'U1',ic:'74x00',family,pins:{1:'A',2:'B',3:'Y'}}]},library)
+    sim.advance({A:0,B:1})
+    return [{A:1},{A:0}].map(e=>sim.advance(e).path.ns)   // Y↓, Y↑
+  }
+  assert.deepEqual(at('HC',5,'typ'),[9,9])
+  assert.deepEqual(at('HC',5,'max'),[23,23])
+  assert.deepEqual(at('HC',2,'max'),[115,115])
+  assert.deepEqual(at('HC',6,'typ'),[8,8])
+  assert.deepEqual(at('TTL',5,'typ'),[7,11])
+  assert.deepEqual(at('LS',5,'max'),[15,15])
+  assert.deepEqual(at('HC',1.8,'typ'),[0,0])       // 資料の範囲外は値を作らない
+})
+
+icTest('the slowest path adds up, and unsourced delays are named',()=>{
+  const parts=[{ref:'U1',ic:'74x00',pins:{1:'A',2:'H',3:'M'}},{ref:'U2',ic:'74x04',pins:{1:'M',2:'Y'}},{ref:'U3',ic:'74x34',pins:{1:'Y',2:'Z1'}}]
+  const sim=open({inputs:['A','H'],delay:'max',parts},library)
+  sim.advance({A:0,H:1})
+  const f=sim.advance({A:1})
+  assert.deepEqual(f.path.hops.map(h=>[h.ref,h.from,h.to,h.ns,h.source]),
+    [['U1','1','3',23,'sheet'],['U2','1','2',24,'sheet'],['U3','1','2',0,'missing']])
+  assert.deepEqual([f.path.ns,f.path.from,f.path.to,f.missing.length],[47,'A','Z1',1])
+})
+
+icTest('floating pins read high on TTL and unknown on CMOS, and both are reported',()=>{
+  for (const [family,y] of [['LS',0],['HC','X']]) {
+    const f=run({inputs:['A','B'],parts:[{ref:'U1',ic:'74x00',family,pins:{1:'A',2:'B',3:'Y'}}],events:[{A:1,B:'Z'}]},library).frames[0]
+    assert.equal(f.values.Y,y,family)
+    assert.ok(f.diagnostics.some(d=>d.kind==='floating' && d.net==='B' && d.pin==='2'))
+    assert.deepEqual(f.diagnostics.find(d=>d.kind==='open').pins,['4','5','9','10','12','13'])
+  }
+})
+
+icTest('a transceiver drives one side only, and a fight on the bus is reported',()=>{
+  const doc={inputs:['DIR','OE','A','B'],parts:[{ref:'U1',ic:'74x245',pins:{1:'DIR',19:'OE',2:'A',18:'B'}}]}
+  const sim=open(doc,library)
+  assert.equal(sim.advance({DIR:1,OE:0,A:1,B:'Z'}).values.B,1)
+  assert.equal(sim.advance({DIR:0,A:'Z',B:0}).values.A,0)
+  assert.equal(sim.advance({OE:1}).values.A,'Z')
+  const f=sim.advance({OE:0,A:1})
+  assert.equal(f.values.A,'X')
+  assert.deepEqual(f.diagnostics.find(d=>d.kind==='conflict').drivers,['U1.2','input.A'])
+})
+
+icTest('an input during propagation is moving, a ring never settles into one value',()=>{
+  const chain={inputs:['A'],step:20,parts:[{ref:'U1',ic:'74x04',pins:{1:'A',2:'B',3:'B',4:'C',5:'C',6:'D'}}]}
+  const sim=open({...chain,delay:'max'},library)
+  assert.equal(sim.advance({A:0}).status,'moving')
+  assert.equal(sim.advance({},1000).status,'settled')
+  const ring=open({inputs:['EN'],step:1000,parts:[{ref:'U1',ic:'74x00',pins:{1:'EN',2:'Y',3:'Y'}}]},library)
+  assert.equal(ring.advance({EN:0}).status,'settled')
+  const f=ring.advance({EN:1})
+  assert.equal(f.status,'moving')
+  assert.deepEqual(f.changes.slice(1,4).map(c=>c.time-1000),[9,18,27])
+})
+
+icTest('family mixing is flagged only where the levels do not meet',()=>{
+  const mixed=(a,b,extra={})=>{
+    const doc={inputs:['A'],supply:5,...extra,parts:[{ref:'U1',ic:'74x04',family:a,pins:{1:'A',2:'M'}},{ref:'U2',ic:'74x04',family:b,pins:{1:'M',2:'Y'}}]}
+    return library.check(open(doc,library),doc).map(d=>d.kind+(d.level ?? ''))
+  }
+  assert.deepEqual(mixed('LS','HC'),['levelH'])
+  assert.deepEqual(mixed('LS','HCT'),[])
+  assert.deepEqual(mixed('HC','LS'),[])
+  assert.deepEqual(mixed('LS','HC',{pulls:{M:1}}),[])
+  assert.deepEqual(mixed('LS','LS',{supply:3.3}),['supply','supply'])
+})
+
+icTest('a miswired expectation is caught, and unknown parts are refused with a reason',()=>{
+  const swapped={inputs:['A','B'],parts:[{ref:'U1',ic:'74x02',pins:{1:'A',2:'B',3:'Y'}}],events:[{A:1,B:0}]}
+  const f=run(swapped,library).frames[0]           // 74x02 は 1 番が出力。74x00 のつもりで結ぶと競合か X になる
+  assert.notEqual(f.values.Y,1)
+  assert.throws(()=>run({...swapped,parts:[{ref:'U1',ic:'74x00',pins:{7:'A'}}]},library),/結線できない端子/)
+  assert.throws(()=>run({...swapped,parts:[{ref:'U1',ic:'74x123',pins:{}}]},library),/模擬できない/)
+  assert.throws(()=>run({...swapped,parts:[{ref:'U1',ic:'4011',family:'HC',pins:{}}]},library),/族が合いません/)
+  const all=library.list()
+  assert.equal(new Set(all.map(p=>p.id)).size,all.length)
+  assert.ok(all.every(p=>p.use ? p.reference && p.families.includes(p.family) : p.excluded))
+  assert.match(all.find(p=>p.id==='LM358').excluded,/対象外/)
+})
