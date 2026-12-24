@@ -6,13 +6,7 @@
  "delay": "typ",
  "step": 1000,
  "pulls": {},
- "inputs": [
-  "EN",
-  "J",
-  "K",
-  "PRE_n",
-  "CLR_n"
- ],
+ "inputs": ["EN", "J", "K", "PRE_n", "CLR_n"],
  "parts": [
   {
    "ref": "U1",
@@ -72,5 +66,11 @@
   "U2": [456, 72],
   "L1": [696, 96],
   "L2": [696, 216]
- }
+ },
+ "groups": [
+  {
+   "name": "Q と NQ",
+   "nets": ["Q", "NQ"]
+  }
+ ]
 }

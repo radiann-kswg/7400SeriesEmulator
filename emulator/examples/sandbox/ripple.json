@@ -1,0 +1,62 @@
+{
+ "format": "7400-sandbox",
+ "version": 1,
+ "title": "3 ビットのリップルカウンタ（3 から 4 へ）",
+ "supply": 5,
+ "delay": "typ",
+ "step": 1000,
+ "pulls": {},
+ "inputs": ["CLK"],
+ "parts": [
+  {
+   "ref": "U1",
+   "model": "TFF_FALL",
+   "in": ["CLK"],
+   "out": "Q0",
+   "initial": 1
+  },
+  {
+   "ref": "U2",
+   "model": "TFF_FALL",
+   "in": ["Q0"],
+   "out": "Q1",
+   "initial": 1
+  },
+  {
+   "ref": "U3",
+   "model": "TFF_FALL",
+   "in": ["Q1"],
+   "out": "Q2",
+   "initial": 0
+  }
+ ],
+ "events": [
+  {
+   "CLK": 1
+  },
+  {
+   "CLK": 0
+  },
+  {}
+ ],
+ "leds": {
+  "L1": "Q2",
+  "L2": "Q1",
+  "L3": "Q0"
+ },
+ "groups": [
+  {
+   "name": "カウント",
+   "nets": ["Q2", "Q1", "Q0"]
+  }
+ ],
+ "layout": {
+  "CLK": [40, 84],
+  "U1": [204, 78],
+  "U2": [408, 78],
+  "U3": [612, 78],
+  "L3": [384, 192],
+  "L2": [588, 192],
+  "L1": [792, 192]
+ }
+}

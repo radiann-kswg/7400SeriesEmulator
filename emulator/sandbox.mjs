@@ -5,7 +5,7 @@ export const FORMAT='7400-sandbox'
 const NAME=/^[A-Za-z][A-Za-z0-9_]*$/
 const copy=doc=>structuredClone(doc)
 
-export const empty=()=>({format:FORMAT,version:1,supply:5,delay:'typ',step:1000,inputs:[],parts:[],leds:{},pulls:{},events:[{}],layout:{}})
+export const empty=()=>({format:FORMAT,version:1,supply:5,delay:'typ',step:1000,inputs:[],parts:[],leds:{},pulls:{},groups:[],events:[{}],layout:{}})
 
 // すべての結線を {id, net, set} で並べる。set(null) で外す。
 function links(doc) {
@@ -30,6 +30,7 @@ function fresh(doc,prefix='N') {
 
 function rename(doc,from,to) {
   for (const l of links(doc)) if (l.net===from && l.set) l.set(to)
+  for (const g of doc.groups ?? []) g.nets=g.nets.map(n=>n===from ? to : n)
   if (from in doc.pulls) { doc.pulls[to]=doc.pulls[from]; delete doc.pulls[from] }
 }
 
@@ -39,6 +40,8 @@ function tidy(doc) {
   for (const l of links(doc)) if (l.net!==null) count.set(l.net,(count.get(l.net) ?? 0)+1)
   for (const l of links(doc)) if (l.set && l.net!==null && count.get(l.net)===1 && !(l.net in doc.pulls) && !l.id.endsWith('.out')) l.set(null)
   for (const n of Object.keys(doc.pulls)) if (!count.has(n)) delete doc.pulls[n]
+  const left=new Set(links(doc).map(l=>l.net))
+  if (doc.groups) doc.groups=doc.groups.filter(g=>g.nets.every(n=>left.has(n)))
   return doc
 }
 
@@ -127,11 +130,22 @@ export function renameNet(source,from,to) {
   return doc
 }
 
+// 線のまとまりを、上の桁から並べた数として読む。
+export function group(source,name,nets) {
+  const doc=copy(source), known=new Set(links(doc).map(l=>l.net))
+  const missing=nets.find(n=>!known.has(n))
+  if (!nets.length || nets.length>32) throw Error('線の名前を 1〜32 本、空白で区切って入れてください。')
+  if (missing) throw Error('その名前の線はありません: '+missing)
+  doc.groups=[...(doc.groups ?? []).filter(g=>g.name!==name),{name,nets}]
+  return doc
+}
+
 // 拡張前の JSON（inputs・parts・events だけ）も読む。置き場所が無ければ左から並べる。
 export function normalize(raw) {
   if (!raw || typeof raw!=='object' || !Array.isArray(raw.inputs) || !Array.isArray(raw.parts)) throw Error('回路の JSON ではありません（inputs と parts が必要です）。')
   if (raw.format!==undefined && (raw.format!==FORMAT || raw.version!==1)) throw Error('この版では読めない形式です: '+raw.format+' '+raw.version)
   const doc={...empty(),...copy(raw),format:FORMAT,version:1}
+  if (!Array.isArray(doc.groups) || doc.groups.some(g=>typeof g?.name!=='string' || !Array.isArray(g.nets))) throw Error('groups は {name, nets} の並びで書いてください。')
   if (!Array.isArray(doc.events) || !doc.events.length) doc.events=[{}]
   for (const p of doc.parts) if (p.ic) p.pins ??= {}
   if (!raw.leds) {

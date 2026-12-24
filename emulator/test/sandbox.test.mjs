@@ -4,6 +4,7 @@ import {existsSync,readFileSync} from 'node:fs'
 import {simulate} from '../engine.mjs'
 import {open,run} from '../timed.mjs'
 import * as edit from '../sandbox.mjs'
+import {moments,readout} from '../observe.mjs'
 
 const example=id=>JSON.parse(readFileSync(new URL('../examples/'+id+'.json',import.meta.url)))
 // IC を使う試験はサブモジュールが要る。無い環境では素の部品の試験だけを動かす。
@@ -265,4 +266,61 @@ icTest('every bundled example opens, runs and matches its expected result',()=>{
   assert.equal(jk.status,'moving')
   assert.deepEqual([jk.frames[1].values.Q,jk.frames[1].values.NQ],[0,1])
   assert.equal(go('mixed_family').alerts[0].level,'H')
+})
+
+const word=r=>r && r.bits.join('')
+test('the ripple example separates passing values from settled ones',()=>{
+  const doc=example('sandbox/ripple')
+  for (const k of ['inputs','parts','events']) assert.deepEqual(doc[k],example('ripple')[k])   // 検証例と同じ回路
+  const {frames}=run(edit.normalize(doc)), [{nets}]=doc.groups
+  const seen=moments(frames,1).map((_,i)=>readout(frames,1,i,nets))
+  assert.deepEqual(seen.map(r=>[r.raw.number,r.settled.number,r.final.number,r.state]),
+    [[3,3,4,'moving'],[2,3,4,'moving'],[0,3,4,'moving'],[4,4,4,'settled']])
+  assert.deepEqual(seen.map(r=>r.changed.map(Number).join('')),['000','001','010','100'])
+  // 初めの整定より前には「直近の整定値」が無い。
+  assert.equal(readout(frames,0,0,nets).settled,null)
+})
+
+test('readouts keep X and Z apart from a settled zero, and branches do not share history',()=>{
+  const doc={inputs:['A','B'],parts:[{ref:'U1',model:'NAND',in:['A','B'],out:'Y'}],delay:'zero',events:[{A:1,B:1},{B:'Z'}]}
+  const {frames}=run(doc), last=f=>readout(f,1,moments(f,1).length-1,['A','B','Y'])
+  assert.deepEqual([word(last(frames).raw),last(frames).raw.number],['1ZX',null])
+  assert.equal(readout(frames,0,1,['Y']).raw.number,0)
+  const other=run({...doc,events:[doc.events[0],{A:0}]}).frames
+  assert.deepEqual([word(last(other).raw),last(other).settled.number],['011',3])
+  assert.equal(word(readout(frames,1,0,['A','B','Y']).settled),'110')
+})
+
+test('a feedback NAND keeps the last settled value after it stops unsettled',()=>{
+  const {status,frames}=run(example('feedback')), list=moments(frames,1)
+  assert.equal(status,'unsettled')
+  const r=readout(frames,1,list.length-1,['Y'])
+  assert.deepEqual([r.state,r.settled.number,r.final,list.at(-1).delta],['unsettled',1,null,512])
+})
+
+// #4: XBLW SN74HC10N の 3 入力 NAND 3 回路。期待値は模擬と別に、端子表と NAND の定義から書く。
+icTest('74x10 matches the NAND definition for all 512 inputs',()=>{
+  const gates=[[[1,2,13],12],[[3,4,5],6],[[9,10,11],8]], ins=gates.flatMap(g=>g[0])
+  const inputs=ins.map(p=>'P'+p), pins=Object.fromEntries([...ins.map(p=>[p,'P'+p]),...gates.map(g=>[g[1],'Y'+g[1]])])
+  const events=Array.from({length:512},(_,n)=>Object.fromEntries(inputs.map((name,i)=>[name,n>>i&1])))
+  const {frames}=run({inputs,parts:[{ref:'U1',ic:'74x10',pins}],delay:'zero',events},library)
+  assert.equal(frames.length,512)
+  for (const [n,f] of frames.entries()) for (const [from,to] of gates)
+    assert.equal(f.values['Y'+to],from.every(p=>events[n]['P'+p]) ? 0 : 1,n+' pin '+to)
+})
+
+icTest('the JK latch built from two 74x10 toggles through the documented steps and never settles',()=>{
+  const base=edit.normalize(example('sandbox/jk_latch')), show=(f,i)=>f[i].values.Q+''+f[i].values.NQ
+  for (const parts of [base.parts,base.parts.toReversed()]) {
+    const {status,frames}=run({...base,parts,delay:'zero'},library)
+    assert.equal(show(frames,1),'01')
+    assert.deepEqual([status,frames.length],['unsettled',3])
+    const list=moments(frames,2)
+    assert.deepEqual(list.slice(0,7).map(p=>p.delta+':'+p.values.Q+p.values.NQ),['0:01','1:01','2:11','3:10','4:11','5:01','6:11'])
+    assert.equal(list.at(-1).delta,512)
+  }
+  // 未初期化・リセット・保持・セット・（反転しない）リセットは整定する。
+  const calm=run({...base,delay:'zero',events:[{EN:0,J:0,K:0,PRE_n:1,CLR_n:1},{CLR_n:0},{CLR_n:1},{J:1,EN:1},{EN:0},{J:0,K:1,EN:1},{EN:0}]},library)
+  assert.equal(calm.status,'settled')
+  assert.deepEqual(calm.frames.map((_,i)=>show(calm.frames,i)),['XX','01','01','10','10','01','01'])
 })

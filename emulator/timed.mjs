@@ -29,7 +29,7 @@ function ideal(p) {
 export function open(doc, library) {
   const {inputs,parts,pulls={},supply=5,delay='typ',step=1000}=doc
   if (!Array.isArray(inputs) || !Array.isArray(parts)) throw Error('inputs と parts が必要です')
-  if (!['typ','max'].includes(delay)) throw Error('Invalid delay: '+delay)
+  if (!['typ','max','zero'].includes(delay)) throw Error('Invalid delay: '+delay)
   if (!(supply>0 && supply<=20) || !(step>0)) throw Error('Invalid supply or step')
   if (new Set(inputs.map(named)).size!==inputs.length) throw Error('Duplicate input')
 
@@ -41,6 +41,7 @@ export function open(doc, library) {
     if (devices.has(named(p.ref))) throw Error('Duplicate part '+p.ref)
     if (p.ic && !library) throw Error('IC の一覧がありません: '+p.ic)
     const d=p.ic ? library.open(p,{supply,delay}) : ideal(p)
+    if (delay==='zero') d.delay=changed=>({ns:0,from:changed[0],source:'zero'})   // 論理段（Δ）だけを数える
     d.ref=p.ref
     d.nets ??= p.pins ?? {}
     const by=new Map(d.pins.map(x=>[x.pin,x]))
