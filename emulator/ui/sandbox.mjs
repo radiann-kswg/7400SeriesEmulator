@@ -1,4 +1,4 @@
-import {open as simulate} from '/timed.mjs'
+import {open as simulate,plain,wirable} from '/timed.mjs'
 import * as edit from '/sandbox.mjs'
 import {moments,readout} from '/observe.mjs'
 
@@ -38,7 +38,7 @@ function rerun() {
   at=Math.min(at,frames.length-1)
   moment=Infinity
 }
-const steps=()=>{ const list=moments(frames,at); moment=Math.max(0,Math.min(moment,list.length-1)); return list }
+const clampMoment=()=>{ const list=moments(frames,at); moment=Math.max(0,Math.min(moment,list.length-1)); return list }
 
 function commit(next,{replace=false,last=false}={}) {
   const before=doc
@@ -57,28 +57,32 @@ function input(...events) {
   if (at<frames.length-1) { doc={...doc,events:doc.events.slice(0,at+1)}; rerun() }
   if (frames.at(-1)?.status==='unsettled') return say('未整定で止まっています。配線を直すか、前の入力へ戻ってください。',true)
   if (doc.events.length+events.length>MAX_EVENTS) return say('入力の履歴が '+MAX_EVENTS+' 回に達しました。新しく始めてください。',true)
-  for (const e of events) frames.push(sim.advance(e))
-  doc={...doc,events:[...doc.events,...events]}
+  // 途中で未整定になったら、そこまでの入力だけを残す。
+  const ran=[]
+  for (const e of events) {
+    ran.push(e); frames.push(sim.advance(e))
+    if (frames.at(-1).status==='unsettled') break
+  }
+  doc={...doc,events:[...doc.events,...ran]}
   at=frames.length-1; moment=Infinity
   try { localStorage.setItem(STORE,JSON.stringify(doc)) } catch { /* 同上 */ }
   render()
 }
-const inputNow=n=>doc.events.slice(0,at+1).findLast(e=>n in e)?.[n] ?? 'Z'
+const inputNow=n=>doc.events.slice(0,at+1).findLast(e=>Object.hasOwn(e,n))?.[n] ?? 'Z'
 
 // ---- 図形 ----
 const PITCH=24, WIDTH=108
-const plain=name=>name.replace(/^~\{(.*)\}$/,'$1')
 function shape(id) {
   const [x,y]=doc.layout[id]
   if (doc.inputs.includes(id)) return {kind:'switch',id,x,y,w:84,h:36,pins:[{id,x:96,y:18,side:1}]}
-  if (id in doc.leds) return {kind:'led',id,x,y,w:36,h:36,pins:[{id,x:-10,y:18,side:-1}]}
+  if (Object.hasOwn(doc.leds,id)) return {kind:'led',id,x,y,w:36,h:36,pins:[{id,x:-10,y:18,side:-1}]}
   const p=doc.parts.find(p=>p.ref===id)
   if (!p.ic) return {kind:'gate',id,x,y,w:WIDTH,h:Math.max(p.in.length*PITCH+24,60),part:p,
     pins:[...p.in.map((_,i)=>({id:id+'.in'+i,x:-10,y:24+i*PITCH,side:-1,num:'',name:'入力 '+(i+1)})),{id:id+'.out',x:WIDTH+10,y:24,side:1,num:'',name:'出力'}]}
   const info=catalog.get(p.ic), n=info?.pins.length ?? 14, half=n/2
   return {kind:'ic',id,x,y,w:WIDTH,h:half*PITCH+12,part:p,info,
     pins:(info?.pins ?? []).map((q,i)=>({id:id+'.'+q.pin,num:q.pin,name:q.name,
-      fixed:['power','ground','nc','analog','expander'].includes(q.direction) ? q.direction : null,
+      fixed:!wirable(q.direction),
       x:i<half ? -10 : WIDTH+10,y:18+(i<half ? i : n-1-i)*PITCH,side:i<half ? -1 : 1}))}
 }
 const ids=()=>[...doc.inputs,...doc.parts.map(p=>p.ref),...Object.keys(doc.leds)]
@@ -141,7 +145,7 @@ function drawBoard() {
     // 近い端子から順に継ぎ足す。配線の長さが短くなり、たどりやすい。
     const left=ends.map(t=>places.get(t.id)).filter(Boolean), joined=left.splice(0,1)
     // プルの付いた線は、最初の端子の外側に電源か GND の印を出す。
-    if (net in doc.pulls && joined[0]) {
+    if (Object.hasOwn(doc.pulls,net) && joined[0]) {
       const {x,y,side}=joined[0], up=doc.pulls[net]===1, px=x+side*34
       wires.push(s('g',{class:'pull '+valueOf(net)},s('path',{d:`M${x} ${y}H${px}`}),s('path',{d:up ? `M${px} ${y}V${y-7}M${px-7} ${y-7}h14` : `M${px} ${y}V${y+6}M${px-7} ${y+6}h14M${px-4} ${y+9}h8`}),
         s('text',{x:px+side*11,y:y+4,'text-anchor':side<0 ? 'end' : 'start'},up ? 'H' : 'L')))
@@ -184,12 +188,13 @@ function fit() {
 }
 
 // ---- 動いた順 ----
+const when=(p,f)=>doc.delay==='zero' ? 'Δ'+p.delta : p.time-f.time+' ns'+(p.delta ? ' Δ'+p.delta : '')
 function drawWave() {
   const f=frames[at], head=$('scopeTitle')
   if (!f) return
   const event=doc.events[at], what=Object.entries(event).map(([n,v])=>n+'='+v).join('、')
-  const list=steps(), here=list[moment], ns=here.time-f.time
-  head.textContent=(at+1)+' / '+frames.length+' 回目の入力'+(what ? '　'+what : '')+'　'+(doc.delay==='zero' ? 'Δ'+here.delta : ns+' ns'+(here.delta ? ' Δ'+here.delta : ''))
+  const list=clampMoment(), here=list[moment]
+  head.textContent=(at+1)+' / '+frames.length+' 回目の入力'+(what ? '　'+what : '')+'　'+when(here,f)
   const words={settled:'整定しました',moving:'まだ動いています（区間の終わりで予約が残っています）',unsettled:'未整定のため止めました'}
   $('verdict').textContent=here.end || f.status!=='settled' ? words[f.status] : '伝わる途中です'; $('verdict').className=here.end ? '' : 'bad'
   $('more').hidden=f.status!=='moving' || at<frames.length-1
@@ -243,9 +248,9 @@ function drawWave() {
     render()
   }
   $('wave').replaceChildren(s('svg',{width:end+14,height:top+names.length*row+6,role:'img','aria-label':'変わった線を、変わった順に並べた波形'},...kids))
-  const unknown=p?.hops.filter(q=>q.source==='missing').length ?? 0
+  const count=source=>p?.hops.filter(q=>q.source===source).length ?? 0, unknown=count('missing'), slow=count('maxOnly')
   $('path').replaceChildren(...p?.hops.length ? [f.status==='settled' ? 'いちばん遅い経路　' : '最後の変化までの経路　',h('b',{},(p.hops.length>8 ? '… → ' : '')+[p.from,...p.hops.map(q=>q.net)].filter(Boolean).slice(-9).join(' → ')),
-    doc.delay==='zero' ? '　'+p.hops.length+' 段' : '　'+p.ns+' ns'+(unknown ? '（遅延の出典がない '+unknown+' 段は 0 ns として数えています）' : '')] : [],
+    doc.delay==='zero' ? '　'+p.hops.length+' 段' : '　'+p.ns+' ns'+(unknown ? '（遅延の値がない '+unknown+' 段は 0 ns として数えています）' : '')+(slow ? '（代表値がない '+slow+' 段は最大値で数えています）' : '')] : [],
     f.changes.length>LIMIT ? '　最初の '+LIMIT+' 回の変化だけを描いています（全 '+f.changes.length+' 回）。' : '')
 }
 
@@ -262,13 +267,14 @@ function drawInputs() {
 // 宣言した線のまとまりを数として読む。途中の値と整定した値を同じ所に、別の名前で並べる。
 function drawReadouts() {
   const digits=r=>r ? r.bits.join('')+'　'+(r.number ?? (r.bits.includes('X') ? '不定' : '浮き')) : 'まだありません'
+  const here=clampMoment()[moment], stamp=(at+1)+' 回目の入力　'+when(here,frames[at])+'　'
   $('readouts').replaceChildren(...(doc.groups ?? []).map(g=>{
     const r=readout(frames,at,moment,g.nets)
     return h('div',{class:'readout '+r.state},h('b',{},g.name),
       h('button',{'aria-label':g.name+' の表示をやめる',onclick:()=>commit({...doc,groups:doc.groups.filter(q=>q!==g)})},'外す'),
       h('div',{class:'bits'},g.nets.map((n,i)=>h('span',{class:'v'+r.raw.bits[i]+(r.changed[i] ? ' changed' : ''),title:n+(r.changed[i] ? '（この時点で変化）' : '')},String(r.raw.bits[i]),h('i',{},r.changed[i] ? '▲' : ''))),
         h('strong',{},r.raw.number===null ? '数にならない' : String(r.raw.number))),
-      h('p',{class:'state'},{settled:'整定した値です',moving:'途中の値です',unsettled:'未整定で止めた時点の値です'}[r.state]),
+      h('p',{class:'state'},stamp+{settled:'整定した値です',moving:'途中の値です',unsettled:'未整定で止めた時点の値です'}[r.state]),
       h('dl',{},h('dt',{},'直近の整定値'),h('dd',{},digits(r.settled)),h('dt',{},'この入力の最終結果（計算済みの参考値）'),h('dd',{},r.final ? digits(r.final) : '整定していません')))
   }))
 }
@@ -298,22 +304,28 @@ function drawSelected() {
   } else if (doc.inputs.includes(selected)) {
     heading='スイッチ '+selected
     row('名前',h('input',{value:selected,'aria-label':'スイッチの名前',onchange:e=>{ const to=e.target.value.trim(), old=selected; if (attempt(()=>edit.renameNet(doc,old,to))) select(to); else e.target.value=old }}))
-  } else if (selected in doc.leds) heading='LED '+selected
+  } else if (Object.hasOwn(doc.leds,selected)) heading='LED '+selected
   else {
     const p=doc.parts.find(p=>p.ref===selected), info=p.ic && catalog.get(p.ic)
     heading=p.ref+'　'+(p.ic ? title(p) : p.model)
     if (!p.ic) row('種類','真理値表の素の部品（遅延 0）')
     if (info) {
-      const family=p.family ?? info.family, sheet=info.timing[family]
+      const family=p.family ?? info.family, sheet=info.timing[family], rule=library.families[family], used=library.conditions(p.ic,family,doc.supply)
+      const near=(v,verb)=>v===undefined || v===0 || v===doc.supply ? '。' : '。'+doc.supply+' V に対して '+v+' V の列'+verb
       row('機能',info.title || '名称の記録なし')
       if (info.families.length>1) row('族',h('select',{'aria-label':'族',onchange:e=>attempt(()=>{
         const next=structuredClone(doc), q=next.parts.find(q=>q.ref===selected); q.family=e.target.value; return next })},
         info.families.map(f=>h('option',{value:f,selected:f===family},library.families[f].title+(info.timing[f] ? '' : '（遅延は未検証）')))))
+      if (info.equivalent.length) row('対応する 74 系',info.equivalent.join('・'))
       const url=info.reference.match(/https:\/\/\S+/)?.[0]
       row('論理と端子の出典',link(url,info.reference.replace(/;?\s*https:\/\/\S+/,'') || '資料を開く'))
+      row('論理の試験',info.system==='74' ? '7400SeriesStructures の試験に、この型番の動作例があります。' : '資料の式か機能表と、このリポジトリの試験で照合しています。')
       row('遅延の出典',...sheet ? [link(sheet.url,[sheet.maker,sheet.device,sheet.doc,'p.'+sheet.page].filter(Boolean).join(' ')),
-        sheet.cond ? '　'+sheet.cond : '　代表値は 25 ℃・CL 50 pF、最大値は −40〜85 ℃',info.system==='74' ? '。論理の出典の品とは別の場合があります。' : ''] :
+        sheet.cond ? '　'+sheet.cond : '　代表値は 25 ℃・CL 50 pF、最大値は −40〜85 ℃',
+        used.delay===undefined ? '。'+doc.supply+' V に使える列がないため、0 ns で動かします。' : near(used.delay,'を使います。'),
+        used.maxOnly ? '代表値の記載がない経路は最大値を使います。' : '',info.system==='74' ? '論理の出典の品とは別の場合があります。' : ''] :
         ['未検証。この族の値を資料で照合していないため、0 ns で動かします。'])
+      row('電圧の条件',rule.doc ? rule.doc+(rule.supply ? '　電源 '+rule.supply.join('〜')+' V' : '')+near(used.levels,'で比べます。') : '未検証。この族の電源範囲と入出力電圧は照合していません。')
       if (info.note) row('扱い',info.note)
     }
   }
@@ -350,9 +362,9 @@ function render() {
   $('title').textContent=doc.title ?? ''
   $('undo').disabled=!past.length; $('redo').disabled=!future.length
   if (selected?.startsWith('net:') ? !edit.terminals(doc).some(t=>'net:'+t.net===selected) : !ids().includes(selected)) selected=null
-  const p=steps()[moment], from=(a,b)=>a.time-b.time || a.delta-b.delta
+  const p=clampMoment()[moment], order=(a,b)=>a.time-b.time || a.delta-b.delta
   shown=p.values
-  clash=new Set(frames[at].diagnostics.filter(d=>d.kind==='conflict' && from(d.from,p)<=0 && (!d.to || from(p,d.to)<0)).map(d=>d.net))
+  clash=new Set(frames[at].diagnostics.filter(d=>d.kind==='conflict' && order(d.from,p)<=0 && (!d.to || order(p,d.to)<0)).map(d=>d.net))
   drawInputs(); drawReadouts(); drawSelected(); drawDiagnostics(); drawBoard(); drawWave(); mode()
   if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus()
 }
@@ -363,7 +375,7 @@ function drop() {
   selected=null
   attempt(()=>edit.remove(doc,id))
 }
-const step=(a,b)=>{ if (!a.length) return; b.push(doc); commit(a.pop(),{replace:true}) }
+const travel=(a,b)=>{ if (!a.length) return; b.push(doc); commit(a.pop(),{replace:true}) }
 
 // ---- 端子・部品・基板の操作 ----
 const toBoard=e=>{ const r=$('board').getBoundingClientRect(); return {x:(e.clientX-r.left-view.x)/view.k,y:(e.clientY-r.top-view.y)/view.k} }
@@ -430,8 +442,8 @@ addEventListener('keydown',e=>{
   if (e.target.closest?.('input,select')) return
   if (e.key==='Escape') { from=null; pointer=null; say(''); select(null) }
   else if (e.key==='Delete' || e.key==='Backspace') drop()
-  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); if (e.shiftKey) step(future,past); else step(past,future) }
-  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='y') { e.preventDefault(); step(future,past) }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); if (e.shiftKey) travel(future,past); else travel(past,future) }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='y') { e.preventDefault(); travel(future,past) }
 })
 
 // 見えている範囲の中央から、重ならない場所を探して置く。
@@ -452,7 +464,7 @@ const latin=t=>t.toUpperCase().replace(/[АВЕКМНОРСТХЛИДГ]/g,c=>({
 function drawParts() {
   const words=latin($('query').value.trim()).split(/\s+/).filter(Boolean)
   const match=p=>words.every(w=>{
-    const id=latin(p.id), number=w.replace(/^74(HCT|HC|ALS|AS|LS|S|F)?(?=\d)/,'74X')
+    const id=latin(p.id), number=w.replace(/^74(HCU|HCT|HC|ALS|AS|LS|S|F|H)?(?=\d)/,'74X')
     return id.includes(w) || id.includes(number) || latin(p.title).includes(w)
   })
   const hits=all.filter(p=>(!system || p.system===system) && match(p)), use=hits.filter(p=>p.use), off=hits.filter(p=>p.excluded)
@@ -472,8 +484,8 @@ $('systems').append(...SYSTEMS.map(([v,t])=>h('button',{'aria-pressed':String(v=
 $('supply').append(...[2,3.3,4.5,5,6,10,12,15].map(v=>h('option',{value:v},v+' V')))
 $('supply').addEventListener('change',e=>commit({...doc,supply:Number(e.target.value)}))
 $('delay').addEventListener('click',e=>{ const v=e.target.dataset.v; if (v && v!==doc.delay) commit({...doc,delay:v}) })
-$('undo').addEventListener('click',()=>step(past,future))
-$('redo').addEventListener('click',()=>step(future,past))
+$('undo').addEventListener('click',()=>travel(past,future))
+$('redo').addEventListener('click',()=>travel(future,past))
 $('fit').addEventListener('click',fit)
 $('addSwitch').addEventListener('click',()=>put('switch'))
 $('addLed').addEventListener('click',()=>put('led'))
@@ -522,6 +534,6 @@ try {
 drawParts()
 let saved=null
 try { saved=JSON.parse(localStorage.getItem(STORE)) } catch { /* 壊れた保存は使わない */ }
-if (!library) { load(saved ?? edit.empty()); say('IC の一覧を読めません。git submodule update --init --recursive を実行してから開き直してください。',true) }
+if (!library) { load(saved ?? edit.empty()); say('IC の一覧を読めません。README の「まず試す」の手順でサブモジュールを取得してから開き直してください。',true) }
 else if (!saved || !load(saved)) await example('half_adder')
 past=[]; future=[]; render()

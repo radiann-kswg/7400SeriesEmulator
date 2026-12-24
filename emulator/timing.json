@@ -182,6 +182,9 @@
   ]}
  },
  "74x04": {
+  "HCU": {"device":"SN74HCU04","maker":"TI","doc":"SCLS079E","revised":"2004-03","page":"3","url":"https://www.ti.com/lit/ds/symlink/sn74hcu04.pdf", "rows": [
+   {"path":"([1-6])A>\\1Y","ns":{"2":[40,100],"4.5":[8,20],"6":[7,17]}}
+  ]},
   "HC": {"device":"SN74HC04","maker":"TI","doc":"SCLS078H","revised":"2021-04","page":"6","url":"https://www.ti.com/lit/ds/symlink/sn74hc04.pdf", "rows": [
    {"path":"([1-6])A>\\1Y","ns":{"2":[45,120],"6":[8,20],"4.5":[9,24]}}
   ]}
@@ -554,13 +557,13 @@
   ]}
  },
  "К155ЛР1": {
-  "TTL": {"device":"К155ЛР1","maker":"","doc":"datasheet","page":"1","url":"https://doc.platan.ru/pdf/datasheets/russia/K155LR1.pdf","cond":"最大値だけ（typ の記載なし）", "rows": [
+  "К155": {"device":"К155ЛР1","maker":"","doc":"発行者・版は不明","page":"1","url":"https://doc.platan.ru/pdf/datasheets/russia/K155LR1.pdf","cond":"電源 5 V", "rows": [
    {"path":"([12])[A-D]>\\1Y","when":"lh","ns":{"5":[null,22]}},
    {"path":"([12])[A-D]>\\1Y","when":"hl","ns":{"5":[null,15]}}
   ]}
  },
  "К131ЛР3": {
-  "TTL": {"device":"К131ЛР3","maker":"","doc":"datasheet","page":"1","url":"https://ipelectron.ru/upload/iblock/a7b/a7b33cd3_1c60_11e3_a2b2_000423b8155e_a7b33cdc_1c60_11e3_a2b2_000423b8155e.pdf","cond":"最大値だけ（typ の記載なし）", "rows": [
+  "К131": {"device":"К131ЛР3","maker":"","doc":"発行者・版は不明","page":"1","url":"https://ipelectron.ru/upload/iblock/a7b/a7b33cd3_1c60_11e3_a2b2_000423b8155e_a7b33cdc_1c60_11e3_a2b2_000423b8155e.pdf","cond":"電源 5 V", "rows": [
    {"path":"[A-I]>Y","when":"lh","ns":{"5":[null,15]}},
    {"path":"[A-I]>Y","when":"hl","ns":{"5":[null,11]}}
   ]}

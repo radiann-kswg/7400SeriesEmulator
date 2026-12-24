@@ -5,6 +5,10 @@ import {behavior,bit} from './behavior.mjs'
 //        delay(変化した pin[], 出力 pin, 前, 後) → {ns, from, source}}
 const LIMIT={delta:512, changes:20000}
 const levels=v=>v===0||v===1
+// 反転の印を外した端子名。
+export const plain=name=>name.replace(/~\{(.*?)\}/g,'$1')
+// 線をつなげる端子か。電源・GND・空き・外付け部品・拡張端子はつなげない。
+export const wirable=direction=>!['power','ground','nc','analog','expander'].includes(direction)
 const named=id=>{
   if (typeof id!=='string' || !/^[A-Za-z][A-Za-z0-9_]*$/.test(id)) throw Error('Invalid identifier: '+id)
   return id
@@ -46,10 +50,10 @@ export function open(doc, library) {
     d.nets ??= p.pins ?? {}
     const by=new Map(d.pins.map(x=>[x.pin,x]))
     for (const pin of Object.keys(d.nets))
-      if (!by.has(pin) || ['power','ground','nc','analog','expander'].includes(by.get(pin).direction))
+      if (!by.has(pin) || !wirable(by.get(pin).direction))
         throw Error('結線できない端子: '+p.ref+'.'+pin)
     d.ins=d.pins.filter(x=>['input','inout'].includes(x.direction)).map(x=>x.pin)
-    d.outs=d.pins.filter(x=>!['input','power','ground','nc','analog','expander'].includes(x.direction)).map(x=>x.pin)
+    d.outs=d.pins.filter(x=>x.direction!=='input' && wirable(x.direction)).map(x=>x.pin)
     d.seen=new Map(d.ins.map(pin=>[pin,'Z']))
     d.pending=new Map(d.outs.map(pin=>[pin,[]]))
     d.out=new Map(d.outs.map(pin=>[pin,'Z']))

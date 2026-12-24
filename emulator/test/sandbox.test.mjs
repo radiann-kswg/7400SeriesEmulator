@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {simulate} from '../engine.mjs'
-import {open,run} from '../timed.mjs'
+import {open,plain,run} from '../timed.mjs'
 import * as edit from '../sandbox.mjs'
 import {moments,readout} from '../observe.mjs'
 
@@ -105,9 +105,8 @@ icTest('every timing row names real pins and reaches every output of the part',(
   for (const [id,byFamily] of Object.entries(library.timing)) {
     const part=parts.get(id)
     assert.ok(part,id)
-    const plain=p=>p.name.replace(/~\{(.*?)\}/g,'$1')
-    const ins=part.pins.filter(p=>['input','inout'].includes(p.direction)).map(plain)
-    const outs=part.pins.filter(p=>!['input','power','ground','nc','expander'].includes(p.direction)).map(plain)
+    const ins=part.pins.filter(p=>['input','inout'].includes(p.direction)).map(p=>plain(p.name))
+    const outs=part.pins.filter(p=>!['input','power','ground','nc','expander'].includes(p.direction)).map(p=>plain(p.name))
     for (const [family,sheet] of Object.entries(byFamily)) {
       assert.ok(sheet.device && sheet.doc && sheet.page && sheet.url.startsWith('https://'),id)
       assert.ok(part.families.includes(family),id+' '+family)
@@ -135,7 +134,12 @@ icTest('delay follows family, supply, direction and typ or max',()=>{
   assert.deepEqual(at('HC',6,'typ'),[8,8])
   assert.deepEqual(at('TTL',5,'typ'),[7,11])
   assert.deepEqual(at('LS',5,'max'),[15,15])
-  assert.deepEqual(at('HC',1.8,'typ'),[0,0])       // 資料の範囲外は値を作らない
+  assert.deepEqual(at('HC',3.3,'typ'),at('HC',2,'typ'))   // 間は補わず、低い側の列を使う
+  for (const [family,supply] of [['HC',1.8],['HC',12],['LS',4.5],['TTL',3.3]]) {   // 資料の範囲外は値を作らない
+    assert.deepEqual(at(family,supply,'typ'),[0,0],family+supply)
+    assert.equal(library.conditions('74x00',family,supply).delay,undefined)
+  }
+  assert.equal(library.conditions('74x00','HC',5).delay,4.5)
 })
 
 icTest('the slowest path adds up, and unsourced delays are named',()=>{
@@ -155,6 +159,17 @@ icTest('floating pins read high on TTL and unknown on CMOS, and both are reporte
     assert.ok(f.diagnostics.some(d=>d.kind==='floating' && d.net==='B' && d.pin==='2'))
     assert.deepEqual(f.diagnostics.find(d=>d.kind==='open').pins,['4','5','9','10','12','13'])
   }
+})
+
+icTest('a floating side of a TTL transceiver reads high, and turning it around releases the reading',()=>{
+  const bus=(family,data)=>open({inputs:['DIR','OE','A','B'],parts:[{ref:'U1',ic:'74x245',family,pins:{1:'DIR',19:'OE',2:'A',18:'B',...data}}]},library)
+  const ls=bus('LS'), idle={OE:0,A:'Z',B:'Z'}
+  assert.deepEqual([ls.advance({DIR:1,...idle}).values].map(v=>[v.A,v.B]),[['Z',1]])   // A が浮いて H、B へ出る
+  assert.deepEqual([ls.advance({DIR:0}).values].map(v=>[v.A,v.B]),[[1,'Z']])
+  assert.equal(ls.advance({B:0}).values.A,0)
+  assert.equal(ls.advance({DIR:1,B:'Z'}).values.B,1)
+  assert.equal(ls.advance({A:0}).values.B,0)
+  assert.equal(bus('HC').advance({DIR:1,...idle}).values.B,'X')
 })
 
 icTest('a transceiver drives one side only, and a fight on the bus is reported',()=>{
@@ -192,10 +207,43 @@ icTest('family mixing is flagged only where the levels do not meet',()=>{
   assert.deepEqual(mixed('LS','LS',{supply:3.3}),['supply','supply'])
 })
 
+icTest('К155 parts never borrow the 74 series conditions, and a max-only path says so',()=>{
+  const doc=(ic,extra={})=>({inputs:['A','B'],...extra,parts:[{ref:'U1',ic,pins:{1:'A',13:'B',9:'A',10:'B',8:'M'}},{ref:'U2',ic:'74x04',family:'LS',pins:{1:'M',2:'Y'}}]})
+  for (const [ic,family] of [['К155ЛР1','К155'],['К131ЛР3','К131']]) {
+    const d=doc(ic), sim=open(d,library)
+    assert.equal(sim.devices[0].family,family)
+    assert.deepEqual(library.check(sim,d).map(x=>x.kind),['unknown-level'])
+    assert.equal(library.conditions(ic,family,5).maxOnly,true)
+    assert.equal(library.conditions(ic,family,4.75).delay,undefined)
+    assert.throws(()=>open({...d,parts:[{...d.parts[0],family:'TTL'}]},library),/族が合いません/)
+  }
+  const sim=open(doc('К155ЛР1'),library)
+  sim.advance({A:0,B:1})
+  assert.deepEqual(sim.advance({A:1}).path.hops.map(h=>h.source),['maxOnly','missing'])
+  const by=Object.fromEntries(library.list().map(p=>[p.id,p]))
+  assert.deepEqual(['К155ЛА2','К155ЛР1','К131ЛР3','К155ИД1'].map(id=>by[id].equivalent[0]),['74x30','74x50','74x53','74x141'])
+  // HCU は 74x04 だけ、4000 系は 1 つの族だけ。
+  assert.deepEqual(library.list().filter(p=>p.families?.includes('HCU')).map(p=>p.id),['74x04'])
+  assert.deepEqual(by['4011'].families,['4000B'])
+})
+
+icTest('an open ULN2003A input reads low',()=>{
+  const f=run({inputs:['A'],pulls:{Y:1},parts:[{ref:'U1',ic:'ULN2003A',pins:{1:'A',16:'Y'}}],events:[{A:'Z'},{A:1}]},library).frames
+  assert.deepEqual(f.map(x=>x.values.Y),[1,0])
+})
+
+// 端子の期待値は、模擬とは別に目視で作った端子表（XBLW SN74HC10N、4 頁）から取る。
+const sheet10=new URL('../../collection/pcb-demo/_carrier/pinspec/74x10.json',import.meta.url)
+test('the 74x10 pins agree with the checked pin table',{skip:ready && existsSync(sheet10) ? false : 'サブモジュールが未取得'},()=>{
+  const {pins}=JSON.parse(readFileSync(sheet10))
+  assert.deepEqual(Object.fromEntries(pinsOf('74x10').map(p=>[p.pin,[p.name,p.direction]])),
+    Object.fromEntries(Object.entries(pins).map(([n,p])=>[n,[p.name,p.dir]])))
+})
+
 icTest('a miswired expectation is caught, and unknown parts are refused with a reason',()=>{
   const swapped={inputs:['A','B'],parts:[{ref:'U1',ic:'74x02',pins:{1:'A',2:'B',3:'Y'}}],events:[{A:1,B:0}]}
   const f=run(swapped,library).frames[0]           // 74x02 は 1 番が出力。74x00 のつもりで結ぶと競合か X になる
-  assert.notEqual(f.values.Y,1)
+  assert.deepEqual([f.values.A,f.values.Y],['X','Z'])
   assert.throws(()=>run({...swapped,parts:[{ref:'U1',ic:'74x00',pins:{7:'A'}}]},library),/結線できない端子/)
   assert.throws(()=>run({...swapped,parts:[{ref:'U1',ic:'74x123',pins:{}}]},library),/模擬できない/)
   assert.throws(()=>run({...swapped,parts:[{ref:'U1',ic:'4011',family:'HC',pins:{}}]},library),/族が合いません/)
@@ -228,6 +276,14 @@ test('editing keeps one net per switch, and undoing a wire leaves no stray net',
   assert.deepEqual([doc.inputs,doc.parts[0].pins],[['B'],{2:'B',4:'N1'}])
   doc=edit.remove(doc,'U1')
   assert.deepEqual([doc.pulls,edit.terminals(doc)],[{},[{id:'B',net:'B'}]])
+})
+
+test('unplugging a switch keeps its readout, and object member names are ordinary names',()=>{
+  const base={...edit.empty(),inputs:['A'],parts:[{ref:'U1',ic:'74x00',pins:{1:'A',2:'A',3:'Y',4:'Y'}}],layout:{A:[0,0],U1:[0,0]},groups:[{name:'AY',nets:['A','Y']}]}
+  const cut=edit.disconnect(base,'A')
+  assert.deepEqual([cut.groups,cut.parts[0].pins[1]],[[{name:'AY',nets:['A','Y']}],'N1'])
+  const odd=edit.renameNet(edit.renameNet(base,'A','constructor'),'constructor','B')
+  assert.deepEqual([odd.inputs,odd.pulls,edit.connect(odd,'U1.9','B').parts[0].pins[9]],[['B'],{},'B'])
 })
 
 test('merging two nets keeps the switch name, and opposite pulls are refused',()=>{

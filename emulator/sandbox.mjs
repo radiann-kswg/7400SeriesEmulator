@@ -28,17 +28,17 @@ function fresh(doc,prefix='N') {
   return prefix+i
 }
 
-function rename(doc,from,to) {
+function rename(doc,from,to,groups=doc.groups ?? []) {
   for (const l of links(doc)) if (l.net===from && l.set) l.set(to)
-  for (const g of doc.groups ?? []) g.nets=g.nets.map(n=>n===from ? to : n)
-  if (from in doc.pulls) { doc.pulls[to]=doc.pulls[from]; delete doc.pulls[from] }
+  for (const g of groups) g.nets=g.nets.map(n=>n===from ? to : n)
+  if (Object.hasOwn(doc.pulls,from)) { doc.pulls[to]=doc.pulls[from]; delete doc.pulls[from] }
 }
 
 // 相手のいなくなった線を片付ける。プルが付いた線は 1 本でも意味があるので残す。
 function tidy(doc) {
   const count=new Map()
   for (const l of links(doc)) if (l.net!==null) count.set(l.net,(count.get(l.net) ?? 0)+1)
-  for (const l of links(doc)) if (l.set && l.net!==null && count.get(l.net)===1 && !(l.net in doc.pulls) && !l.id.endsWith('.out')) l.set(null)
+  for (const l of links(doc)) if (l.set && l.net!==null && count.get(l.net)===1 && !Object.hasOwn(doc.pulls,l.net) && !l.id.endsWith('.out')) l.set(null)
   for (const n of Object.keys(doc.pulls)) if (!count.has(n)) delete doc.pulls[n]
   const left=new Set(links(doc).map(l=>l.net))
   if (doc.groups) doc.groups=doc.groups.filter(g=>g.nets.every(n=>left.has(n)))
@@ -59,7 +59,7 @@ export function connect(source,a,b) {
   if (doc.inputs.includes(x) && doc.inputs.includes(y))
     throw Error('スイッチどうしは直接つなげません。間にゲートか三状態の出力を入れてください。')
   if (x!==null && y!==null) {
-    if (x in doc.pulls && y in doc.pulls && doc.pulls[x]!==doc.pulls[y]) throw Error('プルアップの線とプルダウンの線はつなげません。先に片方を外してください。')
+    if (Object.hasOwn(doc.pulls,x) && Object.hasOwn(doc.pulls,y) && doc.pulls[x]!==doc.pulls[y]) throw Error('プルアップの線とプルダウンの線はつなげません。先に片方を外してください。')
     const keep=doc.inputs.includes(y) || (!doc.inputs.includes(x) && /^N\d+$/.test(x)) ? y : x
     rename(doc,keep===x ? y : x,keep)
   } else {
@@ -73,7 +73,7 @@ export function connect(source,a,b) {
 export function disconnect(source,id) {
   const doc=copy(source), link=links(doc).find(l=>l.id===id)
   if (!link) return doc
-  if (link.input) rename(doc,id,fresh(doc))
+  if (link.input) rename(doc,id,fresh(doc),[])   // スイッチの線は残るので、数として読む並びはそのまま
   else link.set(null)
   return tidy(doc)
 }
@@ -110,7 +110,7 @@ export function remove(source,id) {
     rename(doc,id,fresh(doc))
     doc.inputs=doc.inputs.filter(n=>n!==id)
     for (const e of doc.events) delete e[id]
-  } else if (id in doc.leds) delete doc.leds[id]
+  } else if (Object.hasOwn(doc.leds,id)) delete doc.leds[id]
   else doc.parts=doc.parts.filter(p=>p.ref!==id)
   delete doc.layout[id]
   return tidy(doc)
@@ -124,7 +124,7 @@ export function renameNet(source,from,to) {
   rename(doc,from,to)
   if (doc.inputs.includes(from)) {
     doc.inputs=doc.inputs.map(n=>n===from ? to : n)
-    for (const e of doc.events) if (from in e) { e[to]=e[from]; delete e[from] }
+    for (const e of doc.events) if (Object.hasOwn(e,from)) { e[to]=e[from]; delete e[from] }
     doc.layout[to]=doc.layout[from]; delete doc.layout[from]
   }
   return doc

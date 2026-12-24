@@ -1,6 +1,7 @@
 // 部品の一覧と IC の中身。論理は 7400SeriesStructures の仮想 IC をそのまま動かし、ここには写しを持たない。
 // 4000 系・К155・汎用 DIP は、その仮想 IC を parts.json の結線で組み合わせて表す。
 import {models,Circuit} from '../structures/js/index.mjs'
+import {plain,wirable} from './timed.mjs'
 import table from './parts.json' with {type:'json'}
 import timing from './timing.json' with {type:'json'}
 import pins4000 from '../series4000/docs/design/pinouts.json' with {type:'json'}
@@ -15,15 +16,14 @@ const virtual=new Map(models.map(m=>[m.id,m]))
 const LEVEL=[0,1,'X','Z'], code=v=>LEVEL.indexOf(v)
 // 単安定・発振は外付け部品で時間が決まるので扱わない。
 const ANALOG=['74x123','74x124','74x221','74x423']
-const wirable=d=>!['power','ground','nc','analog','expander'].includes(d)
-const plain=name=>name.replace(/~\{(.*?)\}/g,'$1')
 const parsePins=text=>text.split(' ').map(s=>{ const [pin,name,direction]=s.split(':'); return {pin,name,direction} })
 
 function describe(id) {
   const extra=table.parts[id], model=virtual.get(id)
   if (model && !id.startsWith('pattern/') && !ANALOG.includes(id)) {
-    const variant=model.reference.match(/\b\w*74(HCT|HC|ALS|AS|LS|S|F)?\d/)
-    return {id,system:'74',family:variant?.[1] ?? 'TTL',pins:model.ports,reference:model.reference,
+    const variant=model.reference.match(/\b\w*74(HCU|HCT|HC|ALS|AS|LS|S|F|H)?\d/)
+    if (!variant) return null   // 族を読み取れない品は、標準 TTL とみなさずに止める
+    return {id,system:'74',family:variant[1] ?? 'TTL',pins:model.ports,reference:model.reference,
       use:[id+' '+model.ports.filter(p=>wirable(p.direction)).map(p=>p.pin+'='+p.pin).join(' ')]}
   }
   if (!extra) return null
@@ -36,26 +36,39 @@ function describe(id) {
 
 const described=new Map([...virtual.keys(),...Object.keys(table.parts)].map(id=>[id,describe(id)]).filter(([,d])=>d))
 
+// 74 系は族を選べる。ほかの系統は、その型番の族だけ。
+const fits=(d,f)=>Object.hasOwn(families,f) && (d.system==='74' ? families[f].system==='74' && (families[f].only ?? d.id)===d.id : f===d.family)
+
 // 一覧。模擬できない型番も、理由をつけて返す。
 export function list() {
   const title=new Map([...names74,...names4000].map(x=>[x.PartNumber,x.Description_JP || x.Description]))
   const known=[...described.values()].map(d=>({...d,title:d.title ?? title.get(d.id) ?? '',
-    families:Object.keys(families).filter(f=>d.system==='74' ? !['4000B','DARL'].includes(f) : f===d.family),
-    timing:timing[d.id] ?? {}}))
+    families:Object.keys(families).filter(f=>fits(d,f)),timing:timing[d.id] ?? {},
+    equivalent:namesK155.find(x=>[x.PartNumber,...x.Aliases ?? []].includes(d.id))?.CompatiblePartNumbers ?? []}))
   const aliases=new Set(namesK155.filter(x=>[x.PartNumber,...x.Aliases ?? []].some(n=>described.has(n))).map(x=>x.PartNumber))
   const rest=(rows,system,reason)=>rows.filter(x=>!described.has(x.PartNumber) && !aliases.has(x.PartNumber))
     .map(x=>({id:x.PartNumber,system,title:x.Description_JP || x.ReferenceFunction || x.Description || '',excluded:reason(x)}))
   return [...known,
-    ...rest(names74,'74',x=>ANALOG.includes(x.PartNumber) ? '外付け部品で時間が決まるため対象外です。' : '7400SeriesStructures に仮想 IC がありません。'),
+    ...rest(names74,'74',x=>ANALOG.includes(x.PartNumber) ? '外付け部品で時間が決まるため対象外です。' : virtual.has(x.PartNumber) ? '出典から族を読み取れません。' : '7400SeriesStructures に仮想 IC がありません。'),
     ...rest(names4000,'4000',()=>'論理の組み立てをまだ用意していません。'),
     ...rest(namesK155,'К155',()=>'端子と論理の一次資料を目視で照合できていません。'),
     ...rest(namesDIP,'DIP',()=>'アナログ・メモリ・通信などの機能は対象外です。')]
 }
 
-// 電源電圧以下でいちばん近い条件の値を使う。補間はしない。
-const atSupply=(row,supply)=>{
-  const key=Object.keys(row).map(Number).filter(v=>v<=supply).sort((a,b)=>b-a)[0]
-  return key===undefined ? undefined : row[key]
+// 表のどの電圧の列を使うか。動作範囲の中で、電源電圧以下のいちばん近い列にする。補間はしない。
+// 範囲の外は値なし。範囲を照合していない族は、資料と同じ電圧のときだけ使う。0 は電圧の条件がない表。
+function column(row,family,supply) {
+  const keys=Object.keys(row).map(Number), range=families[family].supply
+  if (!range) return keys.find(v=>v===supply || v===0)
+  return supply<range[0] || supply>range[1] ? undefined : keys.filter(v=>v<=supply).sort((a,b)=>b-a)[0]
+}
+
+// 画面で値の出どころを示すための条件。列がなければ undefined。
+export function conditions(id,family,supply) {
+  const rows=timing[id]?.[family]?.rows ?? [], rule=families[family]
+  const used=rows.map(r=>column(r.ns,family,supply))
+  return {delay:used.find(v=>v!==undefined),levels:rule.levels && column(rule.levels,family,supply),
+    maxOnly:rows.some((r,i)=>used[i]!==undefined && r.ns[used[i]][0]===null)}
 }
 
 function build(use) {
@@ -81,7 +94,7 @@ export function open(part,{supply,delay}) {
   const d=described.get(part.ic)
   if (!d) throw Error('模擬できない型番です: '+part.ic)
   const family=part.family ?? d.family, rule=families[family]
-  if (!rule || (d.system==='74' ? ['4000B','DARL'].includes(family) : family!==d.family)) throw Error('族が合いません: '+part.ic+' '+family)
+  if (!fits(d,family)) throw Error('族が合いません: '+part.ic+' '+family)
   const {circuit,constants}=build(d.use)
   // 74 系は端子番号、合成した部品は端子名でネットを引く。
   const net=new Map(d.pins.map(p=>[p.pin,'n'+(d.system==='74' ? p.pin : p.name)]))
@@ -90,18 +103,30 @@ export function open(part,{supply,delay}) {
   const ins=d.pins.filter(p=>['input','inout'].includes(p.direction))
   const outs=d.pins.filter(p=>wirable(p.direction) && p.direction!=='input')
   const rows=(timing[d.id]?.[family]?.rows ?? []).map(r=>({...r,test:RegExp('^(?:'+r.path+')$')}))
-  const drive=(pin,v,direction)=>circuit.drive(net.get(pin),code(v==='Z' && rule.float===1 && direction==='input' ? 1 : v))
-
+  const idle=new Set()   // 自分では駆動していない入出力端子
   function evaluate(seen) {
-    for (const {pin,direction} of ins) drive(pin,seen.get(pin),direction)
+    // 浮いた端子は族の読み方に直す。入出力端子は、自分が離している間だけ浮いた入力になる。
+    const outside=({pin,direction})=>{
+      const v=seen.get(pin)
+      return v==='Z' && rule.float!=='X' && (direction==='input' || idle.has(pin)) ? rule.float : v
+    }
+    const drive=p=>circuit.drive(net.get(p.pin),code(outside(p)))
+    ins.forEach(drive)
     circuit.step()
     const result=new Map()
-    // 外から駆動された入出力端子は、その端子だけを離して自分の駆動を読む。
-    for (const {pin,direction} of outs) {
-      const held=direction==='inout' && seen.get(pin)!=='Z'
-      if (held) { circuit.drive(net.get(pin),3); circuit.step() }
-      result.set(pin,LEVEL[circuit.read(net.get(pin))])
-      if (held) { drive(pin,seen.get(pin)); circuit.step() }
+    // 向きが変わった端子があれば、読み方を直してもう一度だけ読む。
+    for (let pass=0, turned=true; turned && pass<2; pass++) {
+      turned=false
+      for (const p of outs) {
+        // 外から駆動された入出力端子は、その端子だけを離して自分の駆動を読む。
+        const both=p.direction==='inout'
+        if (both && outside(p)!=='Z') { circuit.drive(net.get(p.pin),3); circuit.step() }
+        const own=LEVEL[circuit.read(net.get(p.pin))]
+        result.set(p.pin,own)
+        if (!both) continue
+        if (idle.has(p.pin)!==(own==='Z')) { turned=true; own==='Z' ? idle.add(p.pin) : idle.delete(p.pin) }
+        if (outside(p)!=='Z') { drive(p); circuit.step() }
+      }
     }
     return result
   }
@@ -109,12 +134,13 @@ export function open(part,{supply,delay}) {
   function delayOf(changed,pin,before,after) {
     const kinds=[...after==='Z' ? ['dis','lh'] : after===1 ? ['lh'] : after===0 ? ['hl'] : ['lh','hl','en','dis'],
       ...before==='Z' ? ['en'] : []]
-    const hits=changed.flatMap(from=>rows.filter(r=>r.test.test(name.get(from)+'>'+name.get(pin))).map(r=>({from,when:r.when,ns:atSupply(r.ns,supply)})))
+    const hits=changed.flatMap(from=>rows.filter(r=>r.test.test(name.get(from)+'>'+name.get(pin))).map(r=>({from,when:r.when,ns:r.ns[column(r.ns,family,supply)]})))
       .filter(h=>h.ns)
     const fit=hits.filter(h=>!h.when || kinds.includes(h.when))
     // 同時に変わった入力が複数あれば、いちばん遅い行を採る。
-    const best=(fit.length ? fit : hits).map(h=>({...h,ns:h.ns[delay==='max' ? 1 : 0] ?? h.ns[1]})).sort((a,b)=>b.ns-a.ns)[0]
-    return best ? {ns:best.ns,from:best.from,source:'sheet'} : {ns:0,from:changed[0],source:'missing'}
+    const best=(fit.length ? fit : hits).map(h=>({from:h.from,ns:h.ns[delay==='max' ? 1 : 0] ?? h.ns[1],
+      source:delay==='typ' && h.ns[0]===null ? 'maxOnly' : 'sheet'})).sort((a,b)=>b.ns-a.ns)[0]
+    return best ?? {ns:0,from:changed[0],source:'missing'}
   }
 
   return {title:d.id,family,float:rule.float,pins:d.pins,evaluate,delay:delayOf}
@@ -127,16 +153,16 @@ export function check(sim,{supply,pulls={}}) {
     const range=families[d.family].supply
     if (range && (supply<range[0] || supply>range[1])) found.push({kind:'supply',ref:d.ref,family:d.family,supply,range})
   }
-  const level=d=>families[d.family].levels && atSupply(families[d.family].levels,supply)
+  const level=({family})=>{ const row=families[family].levels; return row?.[column(row,family,supply)] }
   for (const a of ics) for (const b of ics) if (a.family!==b.family) {
-    const low=level(a), high=level(b)
+    const sender=level(a), receiver=level(b)
     for (const out of a.outs) for (const pin of b.ins) {
       const net=a.nets[out]
       if (!net || net!==b.nets[pin]) continue
-      if (!low || !high) found.push({kind:'unknown-level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin})
+      if (!sender || !receiver) found.push({kind:'unknown-level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin})
       else {
-        if (low[2]<high[0] && pulls[net]!==1) found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'H',out:low[2],need:high[0]})
-        if (low[3]>high[1]) found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'L',out:low[3],need:high[1]})
+        if (sender[2]<receiver[0] && pulls[net]!==1) found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'H',out:sender[2],need:receiver[0]})
+        if (sender[3]>receiver[1]) found.push({kind:'level',net,from:a.ref+'.'+out,to:b.ref+'.'+pin,level:'L',out:sender[3],need:receiver[1]})
       }
     }
   }
