@@ -1,4 +1,4 @@
-# 概要の図
+# 概要の図と画面
 
 [7400SeriesCollection の図の約束](https://github.com/radiann-kswg/7400SeriesCollection/tree/3c64dec1a7849b90c4a387cf1fd92d432b0fc0c4/docs/design/images) に合わせ、基板の緑に白の文字、データに金、制御に水色を使っています。Claude Design のキャンバス「7400SeriesEmulator README 図解」で作図し、幅 1,128 px の 2 倍で書き出して 64 色に減色しています。
 
@@ -16,6 +16,24 @@
 | [sccp8_trace.png](sccp8_trace.png) | 画面の「7400sCCP8 · 命令と波形」で試験「全 16 OP」、観測点「RAM15」、命令 `ST 15` を選んだときの見え方です。[7400sCCP8 の登録](../../../emulator/cpu/7400sccp8/manifest.json)の試験表 25〜32 行目から CLK・Q0・Q1・WRn0 と RAM15・PC の値を写しています |
 | [cpu_register.png](cpu_register.png) | [CPU の登録](../../../emulator/cpu/registry.mjs)が読むファイルと、`verify-cpu` の確認、画面のタブの関係です。右の 5 枚は [TD4](../../../emulator/cpu/td4/manifest.json)・[TTM8](../../../emulator/cpu/ttm8/manifest.json)・[7400sCCP8](../../../emulator/cpu/7400sccp8/manifest.json)・[X5Y2DP](../../../emulator/cpu/x5y2dp/manifest.json)・[Mini4](../../../emulator/cpu/mini4/manifest.json) の照合結果です。7400sCCP8 の 732 行は乗算 558 行と全 16 OP 174 行の合計です |
 | [phases.png](phases.png) | [設計仕様](../EMULATOR.md) の Phase 1〜5 の順番と、各段階で最初に確認する操作です。進み具合は図に書かず、README の表に書きます |
+
+## 画面の画像
+
+README の画面1〜5 は、動いている画面をそのまま撮ったもの。図とは番号を分けている。画面の見た目や例を変えたら撮り直す。
+
+| 画像 | 撮る画面 |
+| --- | --- |
+| [sandbox_counter.png](sandbox_counter.png) | 画面1。例「4 ビットカウンタ」を開いたところ |
+| [sandbox_ripple.png](sandbox_ripple.png) | 画面2。例「3 ビットのリップルカウンタ」で Δ2 を選んだところ |
+| [sandbox_jk.png](sandbox_jk.png) | 画面3。例「JK ラッチ」を開いたところ |
+| [sandbox_mixed.png](sandbox_mixed.png) | 画面4。例「LS から HC へつなぐ」で注意の 1 行目を選んだところ |
+| [cpu_elapsed.png](cpu_elapsed.png) | 画面5。検証例の TD4 で `JNC 14` を選んだところ |
+
+`npm run gui` を起動したまま、[shoot.mjs](shoot.mjs) で撮る。幅 1,440 px の 2 倍で、`.temp/shots/` に出る。64 色に減色してからここに置く。サンドボックスの書体は端末の BIZ UDGothic を使うので、入っていない端末では字の形が変わる。
+
+```powershell
+node docs/design/images/shoot.mjs .temp/shots
+```
 
 ## 値の確認と下書き
 
