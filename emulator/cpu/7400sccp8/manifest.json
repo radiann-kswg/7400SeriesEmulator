@@ -3,7 +3,7 @@
   "id":"7400sccp8",
   "name":"7400sCCP8",
   "source":"7400SeriesProcessor SYSTEM.md §4–5 / Machine・Structural",
-  "revision":"b4cb9ed",
+  "revision":"21385a7",
   "format":"bench",
   "tests":["sccp8_mul","sccp8_ops"],
   "circuit":"sccp8.mjs#sccp8",
