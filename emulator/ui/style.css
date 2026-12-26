@@ -4,6 +4,8 @@ body{margin:0;background:var(--bg);color:#edf5fa;font:15px/1.6 system-ui,"Yu Got
 header,main{max-width:1380px;margin:auto;padding:0 4vw}
 header,nav,.row,.bar,.toolbar{display:flex;align-items:center;gap:12px}
 header{height:82px}
+.wiring{font-size:14px;font-weight:650;color:var(--green);white-space:nowrap;text-underline-offset:4px}
+@media(max-width:450px){header h1 span{display:none}.wiring{margin-left:auto}}
 h1,h2,h3,p{margin:0}
 h1{font:700 22px var(--mono);letter-spacing:-.6px}
 h1 span,small,p,.foot{color:var(--muted)}

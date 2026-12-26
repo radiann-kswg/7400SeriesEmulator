@@ -4,6 +4,7 @@ import { pins } from './compare.mjs'
 import { vectors } from './cases.mjs'
 import { patterns } from './patterns.mjs'
 import { cpuRegistry } from './cpu/registry.mjs'
+import { wiringPage } from './wiring.mjs'
 
 // Cache the checked card for interactive input. Opening or resetting it rechecks Git.
 const cards=new Map()
@@ -18,6 +19,7 @@ const routes = new Map([
   ...['half_adder','ripple','counter','jk_latch','mixed_family'].map(id=>['/sandbox/'+id+'.json','examples/sandbox/'+id+'.json']),
   ...['x12y12pxMaruMinya.woff2','x8y12pxDenkiChip.woff2','x14y24pxHeadUpDaisy.ttf'].map(f=>['/fonts/'+f,'ui/fonts/'+f]),
   ['/examples', 'ui/index.html'], ['/ui.css','ui/style.css'], ['/ui.mjs','ui/app.mjs'],
+  ['/emulator/ui/wiring.mjs','ui/wiring.mjs'], ['/emulator/ui/wiring.css','ui/wiring.css'],
   ['/behavior.mjs','behavior.mjs'], ['/behavior.json','behavior.json'],
   ['/timeline.mjs','ui/timeline.mjs'],
   ['/td4.mjs','td4.mjs'], ['/processor.mjs','ui/processor.mjs'],
@@ -36,6 +38,11 @@ const server=createServer(async(req,res)=>{
     res.writeHead(403).end(); return
   }
   try {
+    if(req.method==='GET' && req.url==='/wiring'){
+      const page=wiringPage()
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(page)
+      return
+    }
     // 素子図と教材の図は、両 Structure の families と patterns の SVG だけを渡す。
     const path=routes.get(req.url) ?? (/^\/structure(?:s|4000)\/(?:families|patterns)\/\w+\/svg\/\w+\.svg$/.test(req.url) ? '..'+req.url : null)
     if (path && req.method==='GET') {
@@ -105,6 +112,10 @@ const server=createServer(async(req,res)=>{
     res.writeHead(404).end()
   } catch(e) {
     console.error(e.message)
+    if(req.url==='/wiring'){
+      res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8'}).end('基準版 df2dcd7 の配線を照合できません。processor または隣の 7400SeriesProcessor の履歴と端末のログを確認してください。')
+      return
+    }
     const detail=e.code==='ERR_ASSERTION' || /^(Missing, dirty|Upstream pin|No pinned|未登録の CPU|開けない回路です|(?:manifest|isa|program\/demo|circuit\/(?:taps|logic)|tests\/demo)\.json)/.test(e.message)
       ? e.message.split('\n')[0] : e.code==='ENOENT' ? '参照ファイルがありません。' : '入力または参照版を確認してください。'
     res.writeHead(400,{'Content-Type':'text/plain; charset=utf-8'}).end(req.url.split('?')[0]+'　'+detail)
