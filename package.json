@@ -7,6 +7,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "gui": "node emulator/cli.mjs gui",
+    "wiring": "node emulator/wiring.mjs",
     "test": "node --test emulator/test/*.test.mjs",
     "compare": "node emulator/cli.mjs compare",
     "demo": "node emulator/cli.mjs run emulator/examples/ripple.json"

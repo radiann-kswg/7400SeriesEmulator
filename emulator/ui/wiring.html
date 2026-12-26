@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>7400sCCP8 配線確認 · 7400 Series Emulator</title>
+  <link rel="stylesheet" href="../emulator/ui/wiring.css">
+  <script id="snapshot" type="application/json"><!--snapshot--></script>
+  <script defer src="../emulator/ui/wiring.mjs"></script>
+</head>
+<body>
+  <header>
+    <b>74</b><h1>7400sCCP8　配線確認</h1>
+    <span id="item"></span><a id="home" hidden href="/">Emulator に戻る</a>
+  </header>
+  <p class="edition" id="edition">配線表を読み込んでいます。表示されない場合は npm run wiring で .temp/wiring.html を作成してください。</p>
+  <main hidden>
+    <aside>
+      <h2>起点を選ぶ</h2>
+      <select id="board" aria-label="カード"><option value="">全カード・接続口</option></select>
+      <input type="search" id="filter" aria-label="端子・信号を検索" placeholder="例　U1.2　A0　LBUF_n">
+      <div id="hits" role="status"></div>
+      <div id="pins" aria-label="起点の候補"></div>
+    </aside>
+    <article>
+      <div class="info">
+        <div class="row"><h2 id="selected"></h2><span id="status"></span></div>
+        <p id="description"></p>
+        <div id="links"></div>
+        <div class="compare">
+          <label for="comparePin">別の端子と照合</label>
+          <input id="comparePin" list="suggest" placeholder="例　main.J4.14" autocomplete="off" spellcheck="false">
+          <datalist id="suggest"></datalist>
+          <output id="answer" for="comparePin"></output>
+        </div>
+      </div>
+      <section>
+        <div class="row"><h2 id="net"></h2><span id="total"></span></div>
+        <p>線は同じ配線に属する端子を示します。端子を選ぶと起点が移ります。</p>
+        <div id="trace"></div>
+      </section>
+      <details><summary>版・出典と確認範囲</summary>
+        <p>要件 v0.50（df2dcd7）の card.json・system.json と生成配線表 WIRING.md を端子ごとに照合。カード内はネット名、本体 J1〜J13 と io J3 は対応する接続口の同番端子でたどります。NC は個別の開放端子です。</p>
+        <p>loader_port・panel_port は接続口のみです。nixie_141 は表示側だけで扱います。部品内部や抵抗の先、未実装の保護案、基板の銅箔・実機導通・遅延・電圧はこの表示の対象外です。高圧部の通電は保留です。</p>
+        <p>波形の参照版は <span id="wave"></span>。この画面は静的な接続のみを示し、本人票の読み書きは行いません。出典リンクは GitHub の固定版を開きます。</p>
+      </details>
+    </article>
+  </main>
+</body>
+</html>
