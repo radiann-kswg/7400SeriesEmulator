@@ -1,7 +1,7 @@
 import {behavior,bit} from './behavior.mjs'
 
 // ns と Δ 段で進むイベント駆動の模擬。IC の論理と遅延は library.open が返す部品に任せる。
-// 部品: {pins:[{pin,name,direction}], float, evaluate(Map pin→値, 変化した pin) → Map pin→値,
+// 部品: {pins:[{pin,name,direction}], float, evaluate(Map pin→値, 変化した pin, {time,delta}) → Map pin→値,
 //        delay(変化した pin[], 出力 pin, 前, 後) → {ns, from, source, borrowed}（出典のない遅延は ns:null、別の電圧の値での代用は borrowed）,
 //        reach(出力 pin) → その出力に届く入力 pin の集合（省くと全部）}
 // 出典のない遅延は 0 と数えない。時刻は分かっている分だけ進め、その変化と、そこから先の変化に unknown を付ける。
@@ -115,7 +115,7 @@ export function open(doc, library) {
   let now=0, started=false, halted=false
 
   function react(d,changed,time,delta) {
-    for (const [pin,value] of d.evaluate(d.seen,changed)) {
+    for (const [pin,value] of d.evaluate(d.seen,changed,{time,delta})) {
       const id=d.ref+'.'+pin
       const queue=d.pending.get(pin).filter(t=>!t.dropped && !t.done)
       const before=queue.at(-1)?.value ?? d.out.get(pin)

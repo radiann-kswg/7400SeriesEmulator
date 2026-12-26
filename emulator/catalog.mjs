@@ -206,7 +206,7 @@ export function open(part,{supply,delay}) {
   const cones=new Map()
   const reach=pin=>cones.get(pin) ?? cones.set(pin,cone(feeds,net.get(pin),new Map(ins.map(p=>[net.get(p.pin),p.pin])))).get(pin)
 
-  return {title:d.id,family,float:rule.float,pins:d.pins,evaluate,reach,delay:delayOf}
+  return {title:d.id,family,float:rule.float,pins:d.pins,evaluate,reach,delay:delayOf,read:net=>LEVEL[circuit.read(net)]}
 }
 
 // 出す側の保証値（VOH 最小・VOL 最大）と受ける側の保証値（VIH 最小・VIL 最大）を比べる。

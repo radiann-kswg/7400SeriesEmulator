@@ -441,19 +441,50 @@ const DEPTH={
 // ~{Q} の形の端子名は、上に線を引いて出す。
 const signal=name=>name.split(/(~\{.*?\})/).filter(Boolean).map(t=>/^~\{/.test(t) ? h('span',{class:'bar'},t.slice(2,-1)) : t)
 const signals=names=>names.flatMap((n,i)=>[i ? '　' : null,...signal(n)])
+const LETTER={0:'L',1:'H',X:'X',Z:'Z'}
+const level=v=>h('i',{class:'level v'+v,title:WORDS['v'+v]},LETTER[v])
+// 図は 1 度だけ読み、名前の書かれた場所を覚える。
+const plans=new Map()
+const spots=src=>plans.get(src) ?? plans.set(src,fetch(src).then(r=>r.ok ? r.text() : Promise.reject(Error('図を読めません: '+src))).then(inside.places)).get(src)
 function openInside(p) {
-  const info=catalog.get(p.ic), family=p.family ?? info.family, name=library.families[family].title, groups=inside(info,family)
+  const info=catalog.get(p.ic), family=p.family ?? info.family, name=library.families[family].title, groups=inside.inside(info,family)
   const size=g=>['AND','NAND','OR','NOR','XOR'].includes(g.op) ? g.inputs+' 入力' : OPS[g.op]
-  const show=g=>{
-    const [label,why]=DEPTH[g.level]
+  const log=inside.watch(doc,library,p.ref,groups,at,moment), now=log.at(-1)
+  // 名前と値の組。値は、部品が読んでいる入力と、遅延を除いて求めた出力。
+  const terms=(names,nets)=>names.flatMap((n,i)=>[i ? '　' : null,h('b',{},signal(n)),level(now[nets[i]])])
+  // 読み終えた図を使い回し、値を替えてもスクロールの位置を保つ。
+  const images=new Map()
+  const show=(g,gate=g.gates[0],picked={},scroll=0)=>{
+    const [label,why]=DEPTH[g.level], can=g.level==='element' || Boolean(g.pattern), shown=can ? inside.overlay(g,gate,log) : null
     for (const b of $('gates').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.group===g))
-    $('figure').replaceChildren(h('p',{},h('b',{},g.op),'　'+size(g)+'　'+label),h('p',{class:'dim'},why(g,name)),
-      h('ol',{'aria-label':'つながり'},g.gates.map(({outs,ins})=>h('li',{},h('b',{},signals(outs)),' ← ',h('b',{},signals(ins))))),
-      ...g.figures.map(f=>h('figure',{},h('figcaption',{},(f.op ? f.op+'　' : '')+f.note),h('a',{href:f.src,target:'_blank'},h('img',{src:f.src,alt:(f.op ?? g.op)+' の図　'+f.note})))))
-    $('figure').scrollTop=0
+    const again=(...change)=>{ const key=document.activeElement?.dataset?.key; show(g,...change,$('figure').scrollTop); $('figure').querySelector(`[data-key="${key}"]`)?.focus({preventScroll:true}) }
+    const figure=f=>{
+      // 教材を分けた先の素子の図には、選んだゲート 1 個の値を重ねる。
+      const same=f.op ? shown?.parts.filter(q=>q.op===f.op) ?? [] : [], part=same.find(q=>q.ref===picked[f.op]) ?? same[0], marks=f.op ? part?.marks : shown?.marks
+      const values=marks ? Object.entries(marks).map(([n,v])=>plain(n)+' = '+LETTER[v]).join('、') : ''
+      const img=images.get(f.src) ?? images.set(f.src,h('img',{src:f.src})).get(f.src)
+      img.alt=(f.op ?? g.op)+' の図　'+f.note+(values && '　いまの値 '+values)
+      const sheet=h('a',{href:f.src,target:'_blank',class:'sheet'},img)
+      if (marks) spots(f.src).then(list=>sheet.append(...list.filter(m=>Object.hasOwn(marks,m.name)).map(m=>{
+        // style 属性は CSP で止まるので、要素の style に入れる。
+        const mark=h('span',{class:'at'+(m.left ? ' left' : /^[GU]\d+$/.test(m.name) ? ' gate' : ''),'aria-hidden':'true'},level(marks[m.name]))
+        Object.assign(mark.style,{left:m.x*100+'%',top:m.y*100+'%'})
+        return mark
+      }))).catch(e=>say(e.message,true))
+      return h('figure',{},h('figcaption',{},(f.op ? f.op+'　' : '')+f.note,same.length>1 ? h('span',{class:'seg',role:'group','aria-label':'値を重ねる '+f.op},
+        same.map(q=>h('button',{'aria-pressed':String(q===part),'data-key':f.src+q.ref,onclick:()=>again(gate,{...picked,[f.op]:q.ref})},q.ref))) : part && '　'+part.ref),sheet)
+    }
+    $('figure').replaceChildren(h('p',{},h('b',{},g.op),'　'+size(g)+'　'+label),h('p',{class:'dim'},why(g,name),
+        can ? shown ? '' : g.op+' の教材の図は、この入力では収束しないか、モデルと違う値になります。図に値は重ねていません。' : g.figures.length ? 'この図には値を重ねません。' : ''),
+      h('ul',{'aria-label':'つながりと、いまの値',class:'links'},g.gates.map((x,i)=>{
+        const text=[...terms(x.outs,x.nets.outs),' ← ',...terms(x.ins,x.nets.ins)]
+        return h('li',{},can && g.gates.length>1 ? h('button',{class:'plain','aria-pressed':String(x===gate),'data-key':'gate'+i,onclick:()=>again(x,picked)},text) : text)
+      })),
+      ...g.figures.map(figure))
+    $('figure').scrollTop=scroll
   }
   $('insideTitle').replaceChildren(h('b',{},p.ref),model(title(p)),'の等価モデル')
-  $('insideNote').textContent='仕様の動きをゲートで表した等価モデルです。この IC の内部回路ではありません。図は '+name+' の代表例か教材で、いまの信号は重ねていません。'
+  $('insideNote').textContent='仕様の動きをゲートで表した等価モデルです。この IC の内部回路ではありません。図は '+name+' の代表例か教材です。値は '+(at+1)+' 回目の入力　'+when(clampMoment()[moment],frames[at])+' のもので、遅延を除いて求めています。素子の電圧と電流は計算していません。'
   $('gates').replaceChildren(...groups.map(g=>{
     const b=h('button',{onclick:()=>show(g)},h('b',{},g.op),h('i',{},g.gates.length+' 個'),h('span',{},size(g)+'　'+DEPTH[g.level][0]))
     b.group=g
@@ -704,7 +735,7 @@ try {
   console.error(e)
 }
 // 図の索引がなくても、回路は動かせる。
-try { inside=(await import('/inside.mjs')).inside } catch (e) { console.error(e) }
+try { inside=await import('/inside.mjs') } catch (e) { console.error(e) }
 drawParts()
 let saved=null
 try { saved=JSON.parse(localStorage.getItem(STORE)) } catch { /* 壊れた保存は使わない */ }

@@ -6,7 +6,8 @@ const root=new URL('../../',import.meta.url)
 const ready=['structures/js/index.mjs','structures/families/r48.json','structure4000/families/r48.json','series4000/docs/design/pinouts.json',
   'collection/seriesK1/overview','collection/seriesVariousDIP/overview'].every(p=>existsSync(new URL(p,root)))
 const parts=ready ? new Map((await import('../catalog.mjs')).list().filter(p=>p.use).map(p=>[p.id,p])) : null
-const {inside}=ready ? await import('../inside.mjs') : {}
+const {inside,watch,overlay,places}=ready ? await import('../inside.mjs') : {}
+const library=ready ? await import('../catalog.mjs') : null
 const icTest=(name,f)=>test(name,{skip:ready ? false : 'サブモジュールが未取得'},f)
 
 const open=(id,family=parts.get(id).family)=>inside(parts.get(id),family)
@@ -16,11 +17,11 @@ const names=g=>g.figures.map(f=>f.src.replace(/^.*\/(\w+)\/svg\/(\w+)\.svg$/,'$1
 icTest('a part opens into the gate rows of its equivalent model, named by its pins',()=>{
   const g=only('74x00','HC')
   assert.deepEqual([g.op,g.inputs,g.gates.length],['NAND',2,4])
-  assert.deepEqual(g.gates[0],{outs:['1Y'],ins:['1A','1B']})
+  assert.deepEqual([g.gates[0].outs,g.gates[0].ins],[['1Y'],['1A','1B']])
   // 4000 系は、使っていない入力とゲートを出さない。
   const nor=only('4002')
   assert.deepEqual([nor.op,nor.inputs,nor.gates.length],['NOR',4,2])
-  assert.deepEqual(nor.gates[1],{outs:['K'],ins:['E','F','G','H']})
+  assert.deepEqual([nor.gates[1].outs,nor.gates[1].ins],[['K'],['E','F','G','H']])
 })
 
 icTest('74HC NAND shows the three-stage product figure and keeps the general one',()=>{
@@ -93,4 +94,95 @@ icTest('every part opens in every family, and every figure exists',()=>{
     for (const g of all) for (const {src} of g.figures) { seen++; assert.ok(existsSync(new URL('.'+src,root)),src) }
   }
   assert.ok(seen>100)
+})
+
+// 1 個の IC の端子にスイッチと同じ名前の線をつなぎ、op のゲートのうち out を出すものの値を求める。
+function look(id,pins,events,op,out,{family=parts.get(id).family,moment=Infinity,delay='typ',at=events.length-1}={}) {
+  const doc={inputs:[...new Set(events.flatMap(Object.keys))],delay,parts:[{ref:'U1',ic:id,family,pins}],events}
+  const groups=inside(parts.get(id),family), group=groups.find(g=>g.op===op && g.gates.some(x=>x.outs[0]===out)), gate=group.gates.find(x=>x.outs[0]===out)
+  const log=watch(doc,library,'U1',groups,at,moment)
+  return {shown:overlay(group,gate,log),out:log.at(-1)[gate.nets.outs[0]],group}
+}
+
+icTest('a gate figure carries the values of the chosen gate',()=>{
+  const pins={1:'A',2:'B',3:'Y'}
+  assert.deepEqual(look('74x00',pins,[{A:1,B:0}],'NAND','1Y',{family:'LS'}).shown,{marks:{A:1,B:0,Y:1},parts:[]})
+  assert.deepEqual(look('74x00',pins,[{A:1,B:1}],'NAND','1Y',{family:'LS'}).shown.marks,{A:1,B:1,Y:0})
+  assert.deepEqual(look('74x00',pins,[{A:1,B:'X'}],'NAND','1Y',{family:'LS'}).shown.marks,{A:1,B:'X',Y:'X'})
+  // 未接続の入力は、部品が読んでいる値（TTL は H）になる。
+  assert.deepEqual(look('74x00',pins,[{A:1,B:1}],'NAND','2Y',{family:'LS'}).shown.marks,{A:1,B:1,Y:0})
+})
+
+icTest('AND, OR and XOR show the values between their teaching gates',()=>{
+  const pins={1:'A',2:'B',3:'Y'}
+  assert.deepEqual(look('74x86',pins,[{A:1,B:1}],'XOR','1Y',{family:'LS'}).shown,{marks:{A:1,B:1,Y:0,G1:0,G2:1,G3:1},parts:[
+    {ref:'G1',op:'NAND',marks:{A:1,B:1,Y:0}},{ref:'G2',op:'NAND',marks:{A:1,B:0,Y:1}},
+    {ref:'G3',op:'NAND',marks:{A:0,B:1,Y:1}},{ref:'G4',op:'NAND',marks:{A:1,B:1,Y:0}}]})
+  assert.deepEqual(look('74x08',pins,[{A:1,B:1}],'AND','1Y').shown.marks,{A:1,B:1,Y:1,G1:0})
+  assert.deepEqual(look('74x32',pins,[{A:0,B:1}],'OR','1Y').shown.marks,{A:0,B:1,Y:1,U1:1,U2:0})
+})
+
+icTest('a latch keeps its history, and is left blank when the teaching figure does not settle',()=>{
+  const pins={2:'D',13:'EN',16:'Q'}, latch=events=>look('74x75',pins,events,'LATCH','1Q0',{family:'HC'})
+  assert.deepEqual(latch([{D:1,EN:1},{EN:0},{D:0}]).shown.marks,{D:0,EN:0,Q:1,'~{Q}':0,G1:1,G2:1,U1:1})
+  // structures/docs/R48.md の例。型番は 1 を保つが、教材は収束しない。
+  for (const v of ['X','Z']) {
+    const odd=latch([{D:1,EN:1},{D:0,EN:0},{D:1,EN:v}])
+    assert.deepEqual([odd.out,odd.shown],[1,null],String(v))
+  }
+  // 決まった入力に戻れば、また重ねる。
+  assert.equal(latch([{D:1,EN:1},{D:0,EN:0},{D:1,EN:'X'},{D:0,EN:1}]).shown.marks.Q,0)
+})
+
+icTest('figures that must not carry signals never do',()=>{
+  const none=(id,op,out,events,pins,family)=>{ const {shown,group}=look(id,pins,events,op,out,{family}); assert.equal(shown,null,id); return group.level }
+  assert.equal(none('74x74','RISE','1Q',[{D:1,CK:0},{CK:1}],{2:'D',3:'CK'},'LS'),'binary')
+  assert.equal(none('74x10','NAND','1Y',[{A:1}],{1:'A'},'TTL'),'two')
+  assert.equal(none('74x11','AND','1Y',[{A:1}],{1:'A'},'LS'),'two')
+  assert.equal(none('74x03','OC','1Y',[{A:1}],{1:'A'},'HC'),'stage')
+  assert.equal(none('74x00','NAND','1Y',[{A:1}],{1:'A'},'HCT'),'none')
+})
+
+icTest('values follow the moment on screen',()=>{
+  // 74LS04 を 2 段。初めの変化の時点では、2 段目はまだ元の値を読んでいる。
+  const pins={1:'A',2:'M',3:'M',4:'Y'}, events=[{A:0},{A:1}]
+  const second=(at,moment)=>look('74x04',pins,events,'NOT','2Y',{family:'LS',at,moment}).shown.marks
+  assert.deepEqual(second(0,Infinity),{A:1,Y:0})
+  assert.deepEqual(second(1,0),{A:1,Y:0})
+  assert.deepEqual(second(1,Infinity),{A:0,Y:1})
+  // 1 段目は、端子の M がまだ変わらないうちに新しい出力を求め終えている（遅延を除いた値）。
+  assert.deepEqual(look('74x04',pins,events,'NOT','1Y',{family:'LS',at:1,moment:0}).shown.marks,{A:1,Y:0})
+})
+
+icTest('every value has a place in its figure, and teaching gates carry the numbers drawn there',()=>{
+  const files=new Map(), text=src=>files.get(src) ?? files.set(src,readFileSync(new URL('.'+src,root),'utf8')).get(src)
+  const done=new Set()
+  let seen=0
+  for (const p of parts.values()) for (const f of p.families) for (const g of inside(p,f)) {
+    const key=g.op+g.figures.map(f=>f.src)
+    if (g.level!=='element' && !g.pattern || done.has(key)) continue
+    const zero=Object.fromEntries([...g.gates[0].nets.ins,...g.gates[0].nets.outs].map(n=>[n,0]))
+    // 出力はどちらかで必ず合う。
+    const shown=[0,1].map(v=>overlay(g,g.gates[0],[{...zero,[g.gates[0].nets.outs[0]]:v}])).find(Boolean)
+    if (!shown) { assert.equal(g.op,'LATCH'); continue }   // 初めから閉じたラッチは X
+    done.add(key)
+    for (const fig of g.figures) {
+      const names=new Set(places(text(fig.src)).map(m=>m.name))
+      const marks=fig.op ? shown.parts.find(q=>q.op===fig.op).marks : shown.marks
+      for (const n of Object.keys(marks)) { seen++; assert.ok(names.has(n),fig.src+' '+n) }
+    }
+    if (g.pattern) {
+      const sheet=text(g.figures[0].src.replace(/svg\/(\w+)\.svg$/,'$1.kicad_sch'))
+      const drawn=[...sheet.matchAll(/\(lib_id "structures:(NAND|NOT)2?"\)[\s\S]*?\(property "Reference" "(\w+)"/g)].map(m=>m[2]+' '+m[1]).sort()
+      assert.deepEqual(shown.parts.map(q=>q.ref+' '+q.op).sort(),drawn)
+    }
+  }
+  assert.ok(seen>60,String(seen))
+})
+
+icTest('every net in the gate rows can be read from the running part',()=>{
+  for (const p of parts.values()) {
+    const device=library.open({ic:p.id},{supply:5,delay:'typ'})
+    for (const g of inside(p,p.family)) for (const {nets} of g.gates) for (const n of [...nets.outs,...nets.ins]) assert.doesNotThrow(()=>device.read(n),p.id+' '+n)
+  }
 })
