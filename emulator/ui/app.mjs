@@ -206,6 +206,7 @@ async function load(key,events,test) {
     $('title').textContent=machine?data.manifest.name+(wave.isa?'　命令と観測点':'　分岐とレジスタ'):profiles[id][1]
     $('origin').textContent=machine?data.manifest.name+' · '+data.manifest.blocks.PC:card?'JSON · PIN':id==='quad'?'4030 · LOGIC':'JSON · LOGIC'
     $('origin').title=machine?data.manifest.source+' / '+data.manifest.revision:''
+    if(machine && data.manifest.id==='7400sccp8')$('origin').textContent+=' · 波形 '+data.manifest.revision
     $('plot').parentElement.scrollTop=0
     configureProgram(wave,selectColumn)
     plot()
