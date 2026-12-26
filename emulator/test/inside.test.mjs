@@ -80,6 +80,9 @@ icTest('output stages are shown only where logic and enable polarity match',()=>
   assert.deepEqual(stage('74x244','HC','TRI'),['stage','cmos_hc/output_three_state'])
   assert.deepEqual(stage('74x240','HC','TRI'),['none'])
   assert.deepEqual(stage('74x126','HC','TRI'),['none'])     // 許可が H で有効
+  assert.deepEqual(stage('74x240','TTL','TRI'),['none'])    // 標準 TTL の図は H で許可
+  // 74x620 は B 側が H で許可、A 側が L で許可。B 側の 8 出力にだけ図が当たる。
+  assert.deepEqual(open('74x620','TTL').filter(g=>g.op==='TRI').map(g=>[g.gates[0].outs[0],g.gates.length,g.level]),[['A1',8,'none'],['B1',8,'stage']])
 })
 
 icTest('every part opens in every family, and every figure exists',()=>{
