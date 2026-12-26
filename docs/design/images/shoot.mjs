@@ -20,7 +20,7 @@ const SHOTS=[
   ['sandbox_jk','/',860,[example('jk_latch')]],
   ['sandbox_mixed','/',860,[example('mixed_family'),click('#diagnostics button')]],
   ['sandbox_symbol','/',860,[example('card-7400sCCP8-acc'),click('#look [data-v=symbol]'),...['R7','R5','R2','R0'].map(net=>press(net,1)),press('ACK',3),click('#fit')]],
-  ['sandbox_inside','/',860,[example('half_adder'),enter('U2'),click('#selected .actions:last-child button')]],
+  ['sandbox_inside','/',860,[example('half_adder'),enter('U1'),click('#selected .actions:last-child button'),click('#figure figcaption button:nth-child(3)'),`document.querySelector('#figure').scrollTop=110`]],
   ['sandbox_cpu','/',860,[example('cpu-td4')]],
   ['cpu_elapsed','/examples',965,[`[...document.querySelectorAll('#profiles button')].find(b=>b.textContent.startsWith('TD4')).click()`,`[...document.querySelectorAll('#branches button')].find(b=>b.textContent.includes('14')).click()`]],
 ]
