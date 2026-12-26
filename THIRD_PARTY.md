@@ -14,9 +14,9 @@ npm の private 設定は GitHub リポジトリの可視性に影響しない�
 | collection | [7400SeriesCollection](https://github.com/radiann-kswg/7400SeriesCollection) | 検証例の端子表、サンドボックスの試験に使う 74x10 の端子表 | MIT |
 | collection/seriesK1 | [K155SeriesCollection](https://github.com/radiann-kswg/K155SeriesCollection)（内部構造は `structures/` の [K155SeriesStructure](https://github.com/radiann-kswg/K155SeriesStructure)） | サンドボックスの一覧の名称と、対応する 74 系の番号。内部構造は資料の参照だけ | MIT |
 | collection/seriesVariousDIP | [VariousDIPSeriesCollection](https://github.com/radiann-kswg/VariousDIPSeriesCollection)（内部構造は `structures/` の [VariousDIPSeriesStructure](https://github.com/radiann-kswg/VariousDIPSeriesStructure)） | サンドボックスの一覧の名称。内部構造は資料の参照だけ | MIT |
-| structures | [7400SeriesStructure](https://github.com/radiann-kswg/7400SeriesStructure) | JS 動作モデル（サンドボックスの 74 系・4000 系の中身）、NAND による XOR の回路と検証器 | MIT |
+| structures | [7400SeriesStructure](https://github.com/radiann-kswg/7400SeriesStructure) | JS 動作モデル（サンドボックスの 74 系・4000 系の中身）、「中を開く」の図と索引、NAND による XOR の回路と検証器 | MIT |
 | series4000 | [4000SeriesCollection](https://github.com/radiann-kswg/4000SeriesCollection) | 4030 の端子表、サンドボックスの 4000 系の端子表 | MIT |
-| structure4000 | [4000SeriesStructure](https://github.com/radiann-kswg/4000SeriesStructure) | 伝送ゲート回路と検証器 | MIT |
+| structure4000 | [4000SeriesStructure](https://github.com/radiann-kswg/4000SeriesStructure) | 伝送ゲート回路と検証器、4000 系の「中を開く」の図と索引 | MIT |
 | processor | [7400SeriesProcessor](https://github.com/radiann-kswg/7400SeriesProcessor) | reg8_574、アセンブラ、乗算例、命令・構造モデル | MIT |
 | decimalist | [7400SeriesDecimalistProcessor](https://github.com/radiann-kswg/7400SeriesDecimalistProcessor) | out、端子表、命令・カードモデル | MIT |
 | decimalist/structure | [BiQuinaryDecimalistStructure](https://github.com/radiann-kswg/BiQuinaryDecimalistStructure) | 二五進モデルと show カード | MIT |
