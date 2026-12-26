@@ -102,7 +102,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;p
 .part text{fill:var(--ink);font:12px var(--font-sign);pointer-events:none}
 .part .on-bar{fill:var(--paper)}
 .part .num{fill:var(--ink-dim)}
-.part .bar{text-decoration:overline}
+.bar{text-decoration:overline}
 .part .cut{stroke:var(--ink);stroke-width:1}
 .part .lead{fill:none;stroke:var(--ink);stroke-width:1.2}
 .part .gate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}

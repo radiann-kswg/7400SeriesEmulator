@@ -10,9 +10,9 @@ const cards=new Map()
 
 const routes = new Map([
   ['/', 'ui/sandbox.html'], ['/sandbox.css','ui/sandbox.css'],['/terminal.css','ui/terminal.css'], ['/sandbox-ui.mjs','ui/sandbox.mjs'], ['/sandbox.mjs','sandbox.mjs'],
-  ...['timed.mjs','observe.mjs','elapsed.mjs','catalog.mjs','parts.json','timing.json','palette.json'].map(f=>['/'+f,f]),
+  ...['timed.mjs','observe.mjs','elapsed.mjs','catalog.mjs','inside.mjs','parts.json','timing.json','palette.json'].map(f=>['/'+f,f]),
   // 仮想 IC・端子表・名称はサブモジュールの正本をそのまま渡す。
-  ...['structures/js/index.mjs','structures/js/catalog.generated.mjs','series4000/docs/design/pinouts.json',
+  ...['structures/js/index.mjs','structures/js/catalog.generated.mjs','structures/families/r48.json','structure4000/families/r48.json','series4000/docs/design/pinouts.json',
     'collection/overview/7400_series_ic_overview.json','series4000/overview/4000_series_ic_overview.json',
     'collection/seriesK1/overview/categories/_unverified.json','collection/seriesVariousDIP/overview/various_dip_series_ic_overview.json'].map(f=>['/'+f,'../'+f]),
   ...['half_adder','ripple','counter','jk_latch','mixed_family'].map(id=>['/sandbox/'+id+'.json','examples/sandbox/'+id+'.json']),
@@ -24,7 +24,7 @@ const routes = new Map([
   ['/phase.mjs','phase.mjs'], ['/bench.mjs','bench.mjs'],
   ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple','feedback'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
 ])
-const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json',woff2:'font/woff2',ttf:'font/ttf'}
+const types={html:'text/html',mjs:'text/javascript',css:'text/css',json:'application/json',woff2:'font/woff2',ttf:'font/ttf',svg:'image/svg+xml'}
 const port=Number(process.env.PORT || 7457)
 const host='127.0.0.1'
 const origin='http://'+host+':'+port
@@ -36,7 +36,8 @@ const server=createServer(async(req,res)=>{
     res.writeHead(403).end(); return
   }
   try {
-    const path=routes.get(req.url)
+    // 素子図と教材の図は、両 Structure の families と patterns の SVG だけを渡す。
+    const path=routes.get(req.url) ?? (/^\/structure(?:s|4000)\/(?:families|patterns)\/\w+\/svg\/\w+\.svg$/.test(req.url) ? '..'+req.url : null)
     if (path && req.method==='GET') {
       const data=await readFile(new URL(path,import.meta.url))
       res.writeHead(200,{'Content-Type':types[path.split('.').pop()]+'; charset=utf-8'}).end(data)

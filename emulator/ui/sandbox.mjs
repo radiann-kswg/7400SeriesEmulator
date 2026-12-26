@@ -16,7 +16,7 @@ const make=(node,attrs,kids)=>{
 const h=(tag,attrs,...kids)=>make(document.createElement(tag),attrs,kids)
 const s=(tag,attrs,...kids)=>make(document.createElementNS(NS,tag),attrs,kids)
 
-let library=null, catalog=new Map()
+let library=null, inside=null, catalog=new Map()
 // at は何回目の入力か、moment はその中の何番目の変化か（Infinity は最後）。
 let doc=edit.empty(), sim=null, frames=[], at=0, moment=Infinity
 let selected=null, from=null, pointer=null, past=[], future=[], view={x:0,y:0,k:1}
@@ -383,7 +383,7 @@ function drawSelected() {
   const net=selected?.startsWith('net:') ? selected.slice(4) : null
   box.hidden=!selected
   if (!selected) return box.replaceChildren()
-  let heading, actions=[]   // heading は文字列か、その並び
+  let heading, actions=[], opened=null   // heading は文字列か、その並び。opened は中を開ける IC
   if (net!==null) {
     const ends=edit.terminals(doc).filter(t=>t.net===net)
     heading='線 '+net
@@ -402,6 +402,7 @@ function drawSelected() {
     heading=p.ic ? [h('b',{},p.ref),'　',model(title(p))] : [p.ref+'　'+p.model]
     if (!p.ic) row('種類','真理値表の素の部品（遅延 0）')
     if (info) {
+      opened=p
       const family=p.family ?? info.family, sheet=info.timing[family], rule=library.families[family], used=library.conditions(p.ic,family,doc.supply)
       const near=(v,verb)=>v===undefined || v===0 || v===doc.supply ? '。' : '。'+doc.supply+' V に対して '+v+' V の列'+verb
       row('機能',info.title || '名称の記録なし')
@@ -423,8 +424,43 @@ function drawSelected() {
       if (info.note) row('扱い',info.note)
     }
   }
-  if (net===null) actions=[h('button',{onclick:drop},'消す')]
+  if (net===null) actions=[opened && inside && h('button',{onclick:()=>openInside(opened)},'中を開く'),h('button',{onclick:drop},'消す')]
   box.replaceChildren(h('h2',{},...[heading].flat()),h('dl',{},...rows),h('div',{class:'actions'},...actions))
+}
+
+// ---- 型番の中 ----
+const OPS={NOT:'反転',BUF:'そのまま通す',LATCH:'ラッチ',RISE:'立ち上がりで記憶',FALL:'立ち下がりで記憶',MUX:'2 つから選ぶ',TRI:'3 ステート出力',OC:'開放形の出力',DEFAULT:'浮いたときの既定値'}
+const DEPTH={
+  element:['素子図',()=>'このゲートを素子で描いた図です。'],
+  elements:['素子層まで',()=>'NAND と NOT に分けた教材の図と、その素子の図です。'],
+  gates:['ゲートまで',(g,f)=>'教材の図までです。'+f+' の '+g.missing.join('・')+' は図なしです。別の族の図では代用しません。'],
+  two:['2 入力の例',(g,f)=>'このゲートは '+g.inputs+' 入力ですが、図は 2 入力の例です。'+(g.missing ? f+' の '+g.missing.join('・')+' は図なしです。' : '')],
+  binary:['2 値の説明例',()=>'H と L だけの動きを説明する例です。不定や浮き、入力の同時変化では、模擬の結果と違うことがあります。'],
+  stage:['出力段の例',()=>'出力段の作りを示す例です。'],
+  none:['図なし',(g,f)=>f+' に、この動きの図はありません。別の族の図では代用しません。']}
+// ~{Q} の形の端子名は、上に線を引いて出す。
+const signal=name=>name.split(/(~\{.*?\})/).filter(Boolean).map(t=>/^~\{/.test(t) ? h('span',{class:'bar'},t.slice(2,-1)) : t)
+const signals=names=>names.flatMap((n,i)=>[i ? '　' : null,...signal(n)])
+function openInside(p) {
+  const info=catalog.get(p.ic), family=p.family ?? info.family, name=library.families[family].title, groups=inside(info,family)
+  const size=g=>['AND','NAND','OR','NOR','XOR'].includes(g.op) ? g.inputs+' 入力' : OPS[g.op]
+  const show=g=>{
+    const [label,why]=DEPTH[g.level]
+    for (const b of $('gates').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.group===g))
+    $('figure').replaceChildren(h('p',{},h('b',{},g.op),'　'+size(g)+'　'+label),h('p',{class:'dim'},why(g,name)),
+      h('ol',{'aria-label':'つながり'},g.gates.map(({outs,ins})=>h('li',{},h('b',{},signals(outs)),' ← ',h('b',{},signals(ins))))),
+      ...g.figures.map(f=>h('figure',{},h('figcaption',{},(f.op ? f.op+'　' : '')+f.note),h('a',{href:f.src,target:'_blank'},h('img',{src:f.src,alt:(f.op ?? g.op)+' の図　'+f.note})))))
+    $('figure').scrollTop=0
+  }
+  $('insideTitle').replaceChildren(h('b',{},p.ref),model(title(p)),'の等価モデル')
+  $('insideNote').textContent='仕様の動きをゲートで表した等価モデルです。この IC の内部回路ではありません。図は '+name+' の代表例か教材で、いまの信号は重ねていません。'
+  $('gates').replaceChildren(...groups.map(g=>{
+    const b=h('button',{onclick:()=>show(g)},h('b',{},g.op),h('i',{},g.gates.length+' 個'),h('span',{},size(g)+'　'+DEPTH[g.level][0]))
+    b.group=g
+    return h('li',{},b)
+  }))
+  show(groups[0])
+  $('inner').showModal()
 }
 
 function drawDiagnostics() {
@@ -556,7 +592,7 @@ $('board').addEventListener('keydown',e=>{
   else if (move && part && !pin) { e.preventDefault(); const [x,y]=doc.layout[part]; commit({...doc,layout:{...doc.layout,[part]:[x+move[0],y+move[1]]}}); select(part) }
 })
 addEventListener('keydown',e=>{
-  if (e.target.closest?.('input,select')) return
+  if (e.target.closest?.('input,select,dialog')) return
   if (e.key==='Escape') { from=null; pointer=null; say(''); select(null) }
   else if (e.key==='Delete' || e.key==='Backspace') drop()
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); if (e.shiftKey) travel(future,past); else travel(past,future) }
@@ -667,6 +703,8 @@ try {
 } catch (e) {
   console.error(e)
 }
+// 図の索引がなくても、回路は動かせる。
+try { inside=(await import('/inside.mjs')).inside } catch (e) { console.error(e) }
 drawParts()
 let saved=null
 try { saved=JSON.parse(localStorage.getItem(STORE)) } catch { /* 壊れた保存は使わない */ }

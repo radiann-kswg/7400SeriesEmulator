@@ -58,6 +58,13 @@
       <form id="group" class="prompt"><input id="groupNets" aria-label="線の名前" placeholder="上の桁から Q2 Q1 Q0" autocomplete="off"><button>並べる</button></form></section>
     <section class="pane"><h2>注意 <span id="alerts"></span></h2><ul id="diagnostics" class="notes"></ul></section>
   </aside>
+  <dialog id="inner" aria-labelledby="insideTitle">
+    <div class="pane"><h2 id="insideTitle"></h2>
+      <p id="insideNote"></p>
+      <ul id="gates" class="list" aria-label="ゲートの種類"></ul>
+      <div id="figure"></div>
+      <form method="dialog"><button>閉じる</button></form></div>
+  </dialog>
   <footer class="status"><span id="mode"></span><output id="message" role="status"></output><span class="keys">Enter 端子を選ぶ　Esc やめる　Del 消す　矢印 動かす　Ctrl+Z 元に戻す</span></footer>
   <script type="module" src="/sandbox-ui.mjs"></script>
 </body>
