@@ -114,7 +114,7 @@ Node.js 22 以上と Git を使います。動作確認に使った Node.js は 
 ```sh
 git clone https://github.com/radiann-kswg/7400SeriesEmulator.git
 cd 7400SeriesEmulator
-git submodule update --init -- structures series4000 collection
+git submodule update --init -- structures structure4000 series4000 collection
 git -C collection submodule update --init -- seriesK1 seriesVariousDIP
 npm run gui
 ```
@@ -157,6 +157,24 @@ npm run gui
 注意に出るのは、出力どうしの競合、浮いた入力、未接続の入力、電源電圧の範囲外、族をまたぐ配線の電圧、プルアップの抵抗値、遅延の値がない段です。資料で電圧を確かめていない組は、値をそのまま伝え、そこから先の時刻を「不明」にします。5 V の 74HC は、資料に 5 V の列がないので、4.5 V の列で判定します。つないでいない入力は、TTL の族なら H、CMOS の族なら不定と読みます。
 
 次のことは扱いません。セットアップ時間とホールド時間、最高周波数、出力電流、電源と GND の配線、単安定マルチバイブレータと発振器です。置けない型番は、検索すると理由が出ます。決まりの全体は[設計仕様の「サンドボックス」](docs/design/EMULATOR.md#サンドボックス)にあります。
+
+### 型番の中を見る
+
+置いた IC を選んで「中を開く」を押すと、その型番を動かしているゲートの一覧と、ゲートごとの図が出ます（画面8）。
+
+![画面8　74HC08 の「中を開く」。左に AND が 4 個、右に 1Y ← 1A 1B などのつながりと、NAND と NOT に分けた図が並ぶ。見出しに「等価モデル」、説明に「この IC の内部回路ではありません」と出る](docs/design/images/sandbox_inside.png)
+
+ここに出るのは、データシートの動きをゲートで表した等価モデルです。実物の IC の中の配線ではありません。図は同じ族の代表例か教材で、回路の今の値はまだ重ねていません。どこまで図で追えるかは、ゲートごとに書きます。
+
+| 表示 | 意味 |
+| --- | --- |
+| 素子図 | そのゲートをトランジスタで描いた図がある |
+| 素子層まで | NAND と NOT に分けた図と、その NAND・NOT の素子図がある |
+| ゲートまで | 分けた図はあるが、その族の素子図がない |
+| 2 入力の例 | 3 入力以上のゲートを、2 入力の図で説明している |
+| 2 値の説明例 | `H` と `L` だけの動きの説明。`X`・`Z` のときは模擬の結果と違うことがある |
+| 出力段の例 | 開放形や 3 ステートの出力の作りを示す図がある |
+| 図なし | その族の図がない。別の族の図では代用しない |
 
 ### カードと CPU を開く
 
@@ -463,6 +481,7 @@ Windows の既設パイロット環境は `%USERPROFILE%\AppData\Local\7400-Digi
 | [`emulator/`](emulator/) | CLI、論理回路の実行部、カードの読み込み、比較試験 |
 | [`emulator/timed.mjs`](emulator/timed.mjs)・[`catalog.mjs`](emulator/catalog.mjs) | サンドボックスの実行部（ns と Δ）と、部品の一覧・遅延と電圧の引き当て |
 | [`emulator/parts.json`](emulator/parts.json)・[`timing.json`](emulator/timing.json) | 族の条件、4000 系などの組み立て、出典つきの遅延 |
+| [`emulator/inside.mjs`](emulator/inside.mjs) | 型番の中のゲートと、上流の図の対応 |
 | [`emulator/sandbox.mjs`](emulator/sandbox.mjs)・[`observe.mjs`](emulator/observe.mjs) | 回路の編集と、途中の値・整定値の読み分け |
 | [`emulator/elapsed.mjs`](emulator/elapsed.mjs) | 最後に実行してからの命令数 |
 | [`emulator/cpu.mjs`](emulator/cpu.mjs) | 機種の選択、Digital の起動、誤配線の試験 |
