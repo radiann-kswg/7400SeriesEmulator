@@ -22,6 +22,7 @@ const routes = new Map([
   ['/emulator/ui/wiring.mjs','ui/wiring.mjs'], ['/emulator/ui/wiring.css','ui/wiring.css'],
   ['/behavior.mjs','behavior.mjs'], ['/behavior.json','behavior.json'],
   ['/timeline.mjs','ui/timeline.mjs'],
+  ['/lustroussignal','ui/lustrous.html'], ['/lustrous.css','ui/lustrous.css'], ['/lustrous-ui.mjs','ui/lustrous.mjs'], ['/lustrous.mjs','lustrous.mjs'],
   ['/td4.mjs','td4.mjs'], ['/processor.mjs','ui/processor.mjs'],
   ['/phase.mjs','phase.mjs'], ['/bench.mjs','bench.mjs'],
   ['/engine.mjs','engine.mjs'], ...['nand','bus','ripple','feedback'].map(id=>['/'+id+'.json','examples/'+id+'.json'])
