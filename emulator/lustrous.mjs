@@ -116,7 +116,10 @@ const place=e=>{
   const p=Math.max(-9,Math.min(6,3*Math.floor(e/3)))
   return { p, point:Math.max(1,e-p+1) }
 }
-/** 灯 1 は正確、2 は内部か表示で丸めた有理数、3 は無理数またはアナログ。 */
+/**
+ * 灯 1 は正確、2 は内部か表示で丸めた有理数、3 は無理数またはアナログ。
+ * 仮: 10⁸ 以上でも値を失わない整数は灯 1 にする（要件 9.2 節コ）。
+ */
 export function show(v,{ irrational=false }={}){
   if(v.reason) return dark(v.reason)
   const sign=v.n<0n?'-':''
