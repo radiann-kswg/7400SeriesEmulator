@@ -22,6 +22,11 @@
 - [参照元と権利](THIRD_PARTY.md) と [.gitmodules](.gitmodules) を参照する。サブモジュール内を編集・コミットしない。上流の修正は独立した作業コピーで行い、上流への反映後に必要な参照だけ更新する。
 - カタログは Collection、動作モデルと回路例は Structures / Structure、カードと命令の仕様は各 Processor で確認する。型番・端子・極性・電気特性を推測しない。一次資料照合は対象の正本側で実施し、不明な型番は停止する。
 - CPU の論理は CPU 固有試験と Wolfram で独立に照合する。Wolfram が使えない間は親の `CPU_DESIGN.md` 1.4 節に従い、演算には Jupyter MCP、回路比較には Digital MCP（Digital 0.31、別プロセス）を使う。既存試験も続け、「Wolfram 未実行」と代替結果・未確認範囲を記す。シミュレーションと実機結果は分ける。
+- Wolfram の独立照合は、所有者の PC（Halvan）では、ローカルの Wolfram Engine 15.0（公式の [AgentTools](https://github.com/WolframResearch/AgentTools) 経由）を先に使う。無料版の同時起動は 4 つまで。次の 4 つの MCP は導入済みで、検算と、Engine が満員のときやつながらないときの代わりに使う。どちらも使えない環境（クラウドなど）では、使えないと報告し、CPU 固有試験までの結果とする。`.wl` はこれらの MCP では評価できない。代わりに使うときは、同じ仕様・入力範囲で検査を書き直し、Wolfram は未実行、代わりに使った道具と範囲を記録する。
+  1. [Jupyter MCP](https://github.com/datalayer/jupyter-mcp-server): 4 つのうち主に使う。SymPy・SciPy・Z3 による式の検算、真理値表の総当たり、等価性の証明。
+  2. [Digital MCP](https://github.com/yakupkahraman/digital-mcp): 論理回路のシミュレーション（Digital 0.31 と同じ版、Windows 対応）。
+  3. [SageMath MCP](https://github.com/XBP-Europe/sagemath-mcp): 数論と代数。実行制限と検算の機能がある。Docker Desktop の起動が必要。
+  4. [ngspice MCP](https://github.com/pavlol/mcp-ngspice): アナログ回路。`.meas` の値は返らないので、波形から読む。
 - 判断・検証・未了事項を日付付きの作業ログに書き、末尾に「残課題」を置く。依頼された場合のみ対象の差分を検証してコミットする。push と PR は個別の指示に従う。
 
 ## Code Review Rules
