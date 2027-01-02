@@ -125,7 +125,7 @@ export function show(v,{ irrational=false }={}){
   if(!v.n) return { ...lay('0',{ sign }), lamp:lamp(false) }
   // 先に 8 桁へ丸めてから接頭辞を選ぶ。
   let { e }=significant(v,8), digits
-  // 仮: 上の端の直下で 9 桁に増える値は、切り捨てて 99999999 M と出す（要件 9.2 節ウ）。
+  // 上の端の直下で 9 桁に増える値は、切り捨てて 99999999 M と出す（要件 9.2 節ウ）。
   if(e>13){ e=13; digits=99999999n }
   const { p, point }=place(e), last=p+point-8
   digits??=roundAt(v,last)
