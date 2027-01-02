@@ -361,7 +361,9 @@ node emulator/cli.mjs verify-cpu mini4 --negative
 | [Phase 4　対象拡張](https://github.com/radiann-kswg/7400SeriesEmulator/issues/5) | TTM8・7400sCCP8・X5Y2DP でも、命令と回路の観測点を切り替えられる | 実装済み。[検証記録](work-in-progress/2026-12-21_phase4.md) |
 | [Phase 5　JK ラッチ](https://github.com/radiann-kswg/7400SeriesEmulator/issues/4) | 3 入力 NAND を組んだ JK ラッチで、反転が続く場合、X のまま落ち着く場合、正常に保持する場合を見分けられる | 実装済み（サンドボックスの例）。[検証記録](work-in-progress/2026-12-24_sandbox.md) |
 
-Phase 4 の 3 機種は、登録済みの入力列を観察する範囲です。任意の ROM、ローダからの書き込み、7400sCCP16 の全列比較は含めていません。TTM8・7400sCCP8・X5Y2DP は観察だけにし、入力や配線を変えて試すときはサンドボックスで組みます。
+Phase 4 の 3 機種は、登録済みの入力列を観察する範囲です。任意の ROM と、ローダからの書き込みは含めていません。TTM8・7400sCCP8・X5Y2DP は観察だけにし、入力や配線を変えて試すときはサンドボックスで組みます。
+
+7400 シリーズで作る鑑賞用の CPU は 7400sCCP8 です。TD4・TTM8・X5Y2DP は比較と教材のために残します。7400sCCP16 は 2027 年 1 月 1 日にアナログ・ディジタル両対応の CPU [LustrousSignal](https://github.com/radiann-kswg/LustrousSignalProcessor) へ変わったので、CPU の一覧に足す予定を取りやめました。LustrousSignal は 7400 の CPU とは別の画面で扱います。
 
 このあとは、遅延を照合した型番を増やし、[7400sCCP8 の自己診断ベンチ](https://github.com/radiann-kswg/7400SeriesEmulator/issues/8)と [IEEE-488 風ハンドシェイクのベンチ](https://github.com/radiann-kswg/7400SeriesEmulator/issues/10)に進みます。作った回路を 1 個の部品として使い回す階層化も、サンドボックスの動作が安定してから加えます。任意の KiCad 図の読み込みは、同じ時期に検討し直します。Digital 形式との往復編集は範囲外です。
 
