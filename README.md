@@ -21,6 +21,7 @@
 | 部品の動きを JSON で読む・書く | 論理ゲートとフリップフロップの動作表、IC 6 種の端子と結線、境界条件 9 ケース | [動作表](emulator/behavior.json)、[IC の定義](emulator/packages.json)、[境界条件](emulator/boundary.json) |
 | 自作 CPU の出力を追う | 7400sCCP8 の 8 ビット出力と、X5Y2DP の十進 2 桁・桁上がり・出力有効信号 | [出力カードの読み込み](emulator/cards.mjs)、[操作手順](#どこから触るか) |
 | 命令と波形を見比べる | TD4 の回路（論理素子 258 個）を画面で動かします。命令を選ぶと、クロック前後の 2 列と、その命令の前後の値に移ります。入力 `IN` を変えると、その行から先を計算し直します。各番地が何命令前に実行されたかも並びます。TTM8・7400sCCP8・X5Y2DP も、既設の回路に固定の試験を流して同じ画面で追えます | [TD4 の命令を追う](#td4-の命令を追う)、[4 機種の命令と波形を開く](#4-機種の命令と波形を開く)、検証記録（[TD4](work-in-progress/2026-12-21_phase2.md)、[4 機種](work-in-progress/2026-12-21_phase4.md)） |
+| LustrousSignal の計算を机上で見比べる | アナログ・ディジタル両対応の CPU LustrousSignal の段階 0 です。同じ式を十進の層とアナログの層で計算し、答えと誤差の幅を並べます。7400 シリーズの CPU とは別の画面です | [LustrousSignal を机上で試す](#lustroussignal-を机上で試す)、[検証記録](work-in-progress/2027-01-02_lustroussignal.md) |
 | CPU を登録する | `emulator/cpu/<id>/` に JSON を置くと、画面のタブと検証コマンドに加わります。登録例は検証用の Mini4 です。TTM8・7400sCCP8・X5Y2DP は固定試験の形式（bench v1）で登録しています | [CPU を登録する](#cpu-を登録する)、[検証記録](work-in-progress/2026-12-21_phase3.md) |
 | CPU のプログラムを実行する | TD4 の分岐、TTM8 のサブルーチン、7400sCCP8 の乗算、X5Y2DP の桁上がりと表示を Digital で確認します | [CPU の比較試験](#cpu-の比較試験)、[検証記録](work-in-progress/2026-12-16_cpu.md) |
 | 回路図と動作モデルを照合する | KiCad の回路図から取り出した NAND 4 個の XOR、伝送ゲートの切り替えと保持 | [回路図の読み込み](emulator/reference.py)、[照合方法](emulator/patterns.mjs) |
@@ -50,6 +51,7 @@ CPU は命令を実行する論理モデルです。未設計のカードは同�
 | 4030 や CPU カードを触る | [詳しく](#詳しく)の「追加の回路」で参照先を取得し、「4030 · XOR」「7400sCCP8 · 574」「X5Y2DP · OUT」から選びます |
 | 命令ごとの信号の変化を追う | 「TD4 · 命令と波形」で「JNC 15」を押し、7・8 行目の CF と PC を見ます（図5） |
 | 別の CPU で書き込みの位相を見る | 「7400sCCP8 · 命令と波形」で試験を「全 16 OP」、観測点を「RAM15」にし、「ST 15」の 28〜30 行目を見ます（図7） |
+| アナログの答えの桁がどこまで信じられるかを見る | 「LustrousSignal」で「a × b」を選び、乗算 IC を AD633 と AD734A で切り替えます（画面9） |
 | Digital で CPU を動かす | [CPU の比較試験](#cpu-の比較試験)で機種を選び、生成した `.dig` を Digital で開きます |
 | CPU を追加する | [CPU を登録する](#cpu-を登録する)の順に `emulator/cpu/mini4/` を手本にして書き、`verify-cpu` で確かめます（図8） |
 | 回路を JSON で書く | [NAND の JSON](emulator/examples/nand.json) と「詳しく」の「自作回路と波形」を開きます |
@@ -320,6 +322,19 @@ node emulator/exchange-check.mjs
 
 ローダの停止と再開、8 番の選択、9・A 番の比較、16 bit の左右シフトと部分積の保存を、[機能回路と誤配線の対照試験](work-in-progress/2026-12-18_exchange.md)で確認します。既存の CPU 比較とは別に実行します。
 
+### LustrousSignal を机上で試す
+
+画面上部の「LustrousSignal」で [http://127.0.0.1:7457/lustroussignal](http://127.0.0.1:7457/lustroussignal) を開きます。サブモジュールを取得しなくても動きます。
+
+1. 開いたときの式は 2(a − b)、a は 0.75、b は 0.25 です。十進の層はちょうど `1` で、灯は「正確」です。アナログの層は、誤差の幅から信じてよい桁だけを点けます。「実物の位置」を「上の端」にすると `1.0` の 2 桁になります（画面9）。
+2. 「a × b」を選び、a と b を 0.5 にします。乗算 IC が AD633 の最大値では先頭の桁も決まらず、数字が消えます。AD734A にすると `0.25` が点きます。
+3. 「配線の誤り」を「尺度が半分」にすると、差が誤差の幅を超え、アナログの層が止まります。「届く答え」を「前の試行の答え」にすると、古い答えを採らずに消灯します。
+4. 下の「入力した順の電卓」で `1 ÷ 3 × 3` を計算すると、途中は `333.33333 m` で「丸め」、最後はちょうど `1` で「正確」に戻ります。
+
+![画面9　LustrousSignal の画面。2(a − b) の答えが、十進の層では 1、アナログの層では 1.0 と並び、差 +0.00502 が誤差の幅 ±0.00502 の端にある。下の電卓は 1 ÷ 3 × 3 がちょうど 1](docs/design/images/lustroussignal.png)
+
+机上のモデルで、実機の精度ではありません。抵抗・時定数・A/D の幅は仮定です。単位、電力、対数・指数、手順部はまだ扱いません。前提は[設計仕様](docs/design/EMULATOR.md#lustroussignal-の模擬画面)にあります。
+
 ## CPU を登録する
 
 4 ビットの PC・A・B・IN・OUT と 1 ビットの CF で表せる CPU は、`emulator/cpu/<id>/` に JSON を置くと、画面のタブと検証コマンドに加わります。実行部や画面に機種別の処理は足しません。登録例の [Mini4](emulator/cpu/mini4/manifest.json) は、この手順を確かめるために用意した独自の命令セットです。
@@ -363,7 +378,7 @@ node emulator/cli.mjs verify-cpu mini4 --negative
 
 Phase 4 の 3 機種は、登録済みの入力列を観察する範囲です。任意の ROM と、ローダからの書き込みは含めていません。TTM8・7400sCCP8・X5Y2DP は観察だけにし、入力や配線を変えて試すときはサンドボックスで組みます。
 
-7400 シリーズで作る鑑賞用の CPU は 7400sCCP8 です。TD4・TTM8・X5Y2DP は比較と教材のために残します。7400sCCP16 は 2027 年 1 月 1 日にアナログ・ディジタル両対応の CPU [LustrousSignal](https://github.com/radiann-kswg/LustrousSignalProcessor) へ変わったので、CPU の一覧に足す予定を取りやめました。LustrousSignal は 7400 の CPU とは別の画面で扱います。
+7400 シリーズで作る鑑賞用の CPU は 7400sCCP8 です。TD4・TTM8・X5Y2DP は比較と教材のために残します。7400sCCP16 は 2027 年 1 月 1 日にアナログ・ディジタル両対応の CPU [LustrousSignal](https://github.com/radiann-kswg/LustrousSignalProcessor) へ変わったので、CPU の一覧に足す予定を取りやめました。LustrousSignal は 7400 の CPU とは[別の画面](#lustroussignal-を机上で試す)で扱います。
 
 このあとは、遅延を照合した型番を増やし、[7400sCCP8 の自己診断ベンチ](https://github.com/radiann-kswg/7400SeriesEmulator/issues/8)と [IEEE-488 風ハンドシェイクのベンチ](https://github.com/radiann-kswg/7400SeriesEmulator/issues/10)に進みます。作った回路を 1 個の部品として使い回す階層化も、サンドボックスの動作が安定してから加えます。任意の KiCad 図の読み込みは、同じ時期に検討し直します。Digital 形式との往復編集は範囲外です。
 

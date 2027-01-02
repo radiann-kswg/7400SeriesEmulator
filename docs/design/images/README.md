@@ -19,7 +19,7 @@
 
 ## 画面の画像
 
-README の画面1〜8 は、動いている画面をそのまま撮ったもの。図とは番号を分けている。画面の見た目や例を変えたら撮り直す。
+README の画面1〜9 は、動いている画面をそのまま撮ったもの。図とは番号を分けている。画面の見た目や例を変えたら撮り直す。
 
 | 画像 | 撮る画面 |
 | --- | --- |
@@ -31,6 +31,7 @@ README の画面1〜8 は、動いている画面をそのまま撮ったもの�
 | [sandbox_cpu.png](sandbox_cpu.png) | 画面6。例「TD4 の全回路」を開いたところ |
 | [sandbox_inside.png](sandbox_inside.png) | 画面8。例「半加算器」の 74HC86 で「中を開く」を押し、`G3` を選んだところ |
 | [cpu_elapsed.png](cpu_elapsed.png) | 画面7。検証例の TD4 で `JNC 14` を選んだところ |
+| [lustroussignal.png](lustroussignal.png) | 画面9。LustrousSignal の画面で「実物の位置」を「上の端」にしたところ |
 
 `npm run gui` を起動したまま、[shoot.mjs](shoot.mjs) で撮る。幅 1,280 px の 2 倍で、`.temp/shots/` に出る。サンドボックスの画面は 256 色（64 色では凡例と線の色が崩れる）、画面7 は 64 色に減色してからここに置く。サンドボックスの書体は [emulator/ui/fonts/](../../../emulator/ui/fonts/) のものを使うので、端末によって字の形は変わらない。画面7 は端末の書体で描く。
 
